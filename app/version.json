@@ -1,6 +1,6 @@
 {
-    "versionCode":  2,
-    "versionName":  "1.1",
-    "apk":  "https://koreadata240707-glitch.github.io/app/kd-dashboard.apk",
-    "notes":  "앱 아이콘을 KD 글씨로 바꿨어요."
+    "versionCode": 3,
+    "versionName": "1.2",
+    "apk": "https://koreadata240707-glitch.github.io/app/kd-dashboard.apk",
+    "notes": "폰 알림이 생겼어요. 대시보드 종을 눌러 [폰 알림 켜기]를 누르면 새 Wing 알림·문의를 15분마다 확인해서 알려 줘요."
 }
