@@ -521,6 +521,10 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 .bit b{font-size:13px;display:block}.bit p{margin:2px 0 0;font-size:12px;color:var(--sub);line-height:1.4}.bit small{font-size:11px;color:var(--sub);white-space:nowrap;margin-left:auto}
 .bnew{width:6px;height:6px;border-radius:3px;background:var(--bad);display:inline-block;margin-left:4px;vertical-align:middle}.bempty{padding:28px;text-align:center;color:var(--sub);font-size:13px}
 .bpf{padding:10px 14px;font-size:12px;color:var(--sub)}
+.bntf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:12.5px}
+.bntf button{flex:none;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12.5px;cursor:pointer}
+.bntf button.on{background:#2563eb;border-color:#2563eb;color:#fff}
+.bwarn{margin:8px 14px 0;padding:8px 10px;border-radius:8px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.5}
 </style><style>
 /* ===== 휴대폰·폴드 화면 (v1.7) ===== */
 .mmore{display:none;font-size:18px;line-height:1}
@@ -556,7 +560,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
   tbody tr:hover{background:#fff}
 }
 @media (max-width:360px){ /* 폴드 접은 화면 */
-  .top h2 small{display:none}main{padding-left:8px;padding-right:8px}.kpi .v{font-size:16px}
+  .top h2 small{font-size:10px!important}main{padding-left:8px;padding-right:8px}.kpi .v{font-size:16px}
   table.mc tr{grid-template-columns:1fr}
 }
 @media (min-width:560px) and (max-width:700px){ /* 폴드 펼친 화면: 카드 두 줄 */
@@ -631,7 +635,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.2';
+const APP_VER='6.3';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -763,7 +767,7 @@ async function doChangePw(){
 }
 function logout(silent){
   if(TOKEN && !silent) call('logout',TOKEN).catch(()=>{});
-  TOKEN=null;ME=null;DATA=null;store.del('cd_token');store.del('cd_me');store.del('cd_data');store.del('cd_cs');
+  TOKEN=null;ME=null;DATA=null;appPushSync();store.del('cd_token');store.del('cd_me');store.del('cd_data');store.del('cd_cs');
   $('pwModal').classList.add('hidden');
   $('app').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -2180,7 +2184,53 @@ let BELL_TAB='전체';
 function bellData(){try{return JSON.parse((DATA&&DATA.kpi&&DATA.kpi['알림'])||'{}')}catch(e){return {}}}
 function bellKey(it){return it.type+'|'+it.title+'|'+(it.text||'')+'|'+(it.count||'')}
 function bellSeen(){try{return JSON.parse(localStorage.getItem('cd_bell_seen')||'[]')}catch(e){return []}}
+/* 새 알림이 오면 PC 화면에 알림 창 띄우기 (이 브라우저에서 [PC 알림 켜기]를 누른 경우만).
+   대시보드 창을 내려 두거나 다른 탭을 봐도 3분마다 알림만 가볍게 확인함 (창을 닫으면 안 옴) */
+const IN_APP=!!window.KDApp,IN_PC=/[?&]pc=\d/.test(location.search);   // IN_PC: PC 프로그램(2.0)으로 연 창 → 알림은 프로그램이 보냄
+function ntfOn(){try{return !IN_APP&&!IN_PC&&localStorage.getItem('cd_ntf')==='1'&&'Notification' in window&&Notification.permission==='granted'}catch(e){return false}}
+function ntfDone(){try{return JSON.parse(localStorage.getItem('cd_ntf_done')||'[]')}catch(e){return []}}
+function ntfMark(keys){try{localStorage.setItem('cd_ntf_done',JSON.stringify(keys.slice(-300)))}catch(e){}}
+function ntfCheck(){
+  if(!ntfOn())return;
+  const items=bellData().items||[],done=ntfDone(),ds=new Set(done),fresh=items.filter(it=>!ds.has(bellKey(it)));
+  if(!fresh.length)return;
+  ntfMark(done.concat(fresh.map(bellKey)));   // 창을 여러 개 켜 둬도 한 번만
+  const pop=(t,b,tag)=>{try{const n=new Notification(t,{body:b||'',tag});n.onclick=()=>{window.focus();n.close();if($('bellPanel').hidden)toggleBell()}}catch(e){}};
+  fresh.slice(0,3).forEach(it=>pop(`[${it.type==='센터'?'고객센터':it.type}] ${it.title}`,it.text,bellKey(it)));
+  if(fresh.length>3)pop(`새 알림 ${fresh.length-3}개가 더 있어요`,'대시보드 종에서 확인해 주세요','kd-more');
+}
+async function ntfToggle(){
+  if(ntfOn()){try{localStorage.setItem('cd_ntf','0')}catch(e){}toast('이 PC 알림을 껐어요');drawBell();return}
+  if(!('Notification' in window)){toast('이 브라우저는 알림 창을 지원하지 않아요');return}
+  let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();
+  if(p!=='granted'){toast('브라우저가 알림을 막았어요. 주소창 왼쪽 아이콘 → 알림 → 허용 후 다시 눌러 주세요');return}
+  try{localStorage.setItem('cd_ntf','1')}catch(e){}
+  ntfMark((bellData().items||[]).map(bellKey));   // 지금 있는 알림은 이미 본 것으로 (켜자마자 쏟아지지 않게)
+  try{new Notification('PC 알림을 켰어요',{body:'새 Wing 알림·문의가 오면 여기 떠요. 대시보드 창은 닫지 말고 내려 두세요.',tag:'kd-on'})}catch(e){}
+  drawBell();
+}
+async function bellPull(){   // 창을 내려 둔 동안: 알림 칸만 받아 봄
+  try{const r=await call('bellPoll',TOKEN);if(!DATA||!DATA.kpi||!r||r.alert===DATA.kpi['알림'])return;
+    DATA.kpi['알림']=r.alert;drawBell();}catch(e){}
+}
+/* 폰 앱(1.2 이상): 앱이 15분마다 직접 확인해서 폰 알림으로 띄움. 로그인 정보는 앱 안에만 저장 */
+function appPush(){try{return IN_APP&&KDApp.pushState?KDApp.pushState():''}catch(e){return ''}}
+function appPushSync(){try{if(IN_APP&&KDApp.pushToken)KDApp.pushToken(TOKEN||'',API_URL)}catch(e){}}
+function appPushToggle(){try{const on=appPush()==='on';KDApp.pushOn(!on);toast(on?'폰 알림을 껐어요':'폰 알림을 켰어요 · 15분마다 확인해요');}catch(e){}setTimeout(drawBell,1200)}
+function bellOpts(B){
+  let h='';
+  const at=B.at?new Date(B.at+':00Z'):null;
+  if(ME&&ME.role==='관리자'&&(!at||Date.now()-at>3*3600e3))
+    h+=`<div class="bwarn">Wing 알림 확인이 ${at?'멈춰 있어요 (마지막 '+at.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':'안 되고 있어요'}. 지금은 미답변 문의만 들어와요.<br>사무실 PC 크롬에서 Wing 로그인과 [광고·정산 자동 받기] 확장을 확인해 주세요.</div>`;
+  if(IN_APP){const st=appPush();
+    h+=st?`<div class="bntf"><span>${st==='on'?'폰 알림 켜짐 · 15분마다 확인':st==='denied'?'폰 설정에서 이 앱 알림이 꺼져 있어요':'새 알림을 폰 알림으로 받기'}</span><button class="${st==='on'?'on':''}" onclick="appPushToggle()">${st==='on'?'끄기':'폰 알림 켜기'}</button></div>`
+      :`<div class="bntf"><span>폰 알림은 앱 새 버전(1.2)부터 돼요. 앱을 다시 열면 받기 안내가 떠요.</span></div>`;}
+  else if(IN_PC)h+=`<div class="bntf"><span>이 PC는 매출 대시보드 프로그램이 알림을 보내요. 창을 닫아도 와요 (시계 옆 아이콘 → 로그인해서 알림 받기)</span></div>`;
+  else h+=`<div class="bntf"><span>${ntfOn()?'이 PC 알림 켜짐 · 창을 내려 둬도 3분마다 확인':'새 알림을 PC 화면 알림으로 받기'}</span><button class="${ntfOn()?'on':''}" onclick="ntfToggle()">${ntfOn()?'끄기':'PC 알림 켜기'}</button></div>`;
+  return h;
+}
 function drawBell(){
+  ntfCheck();
   const B=bellData(),items=B.items||[],seen=new Set(bellSeen());
   const unread=items.filter(it=>!seen.has(bellKey(it))).length;
   const c=$('bellCnt');if(c){c.hidden=!unread;c.textContent=unread>99?'99+':unread;}
@@ -2192,7 +2242,7 @@ function drawBell(){
   p.innerHTML=`<div class="bph"><b>알림</b><span>Wing 확인 ${esc(at)}</span></div>
     <div class="btabs">${kinds.map(k=>`<button data-k="${k}" class="${k===BELL_TAB?'on':''}">${k==='센터'?'고객센터':k} ${k==='전체'?items.length:items.filter(it=>it.type===k).length}</button>`).join('')}</div>
     ${list.length?list.map(it=>`<a class="bit" href="${esc(it.url||'https://wing.coupang.com')}" target="_blank" rel="noopener"><div class="bdot t${esc(it.type)}">${esc(it.type==='센터'?'센터':it.type)}</div><div style="min-width:0"><b>${esc(it.title)}${seen.has(bellKey(it))?'':'<span class="bnew"></span>'}</b>${it.text?`<p>${esc(it.text)}</p>`:''}</div>${it.at?`<small>${esc(it.at.slice(5).replace('T',' '))}</small>`:''}</a>`).join(''):'<div class="bempty">새 알림이 없어요</div>'}
-    <div class="bpf">누르면 Wing 해당 화면이 열려요 · 답변·처리는 Wing에서 해 주세요</div>`;
+    ${bellOpts(B)}<div class="bpf">누르면 Wing 해당 화면이 열려요 · 답변·처리는 Wing에서 해 주세요</div>`;
   p.querySelector('.btabs').onclick=e=>{const k=e.target.dataset.k;if(k){BELL_TAB=k;drawBell();}};
 }
 function toggleBell(){
@@ -2202,6 +2252,7 @@ function toggleBell(){
 }
 document.addEventListener('click',e=>{const p=$('bellPanel');if(p&&!p.hidden&&!e.target.closest('.bellw'))p.hidden=true;});
 async function startApp(){
+  appPushSync();
   {const v=$('appVer');if(v)v.textContent='v'+APP_VER;let f=null;try{f=sessionStorage.getItem('cd_upd_from');sessionStorage.removeItem('cd_upd_from')}catch(e){}
    if(f)setTimeout(()=>toast(f===APP_VER?`지금이 최신 화면이에요 (v${APP_VER})`:`v${f} → v${APP_VER}로 업데이트했어요`),600);}
   {const h0=decodeURIComponent(location.hash.slice(1)).split('/')[0];if(h0&&TABS.some(x=>x.id===h0))TAB=h0;}
@@ -2226,7 +2277,9 @@ async function startApp(){
 /* 화면을 켜 두면 3분마다 새 데이터를 확인해서 바뀌었으면 자동으로 다시 그림 (입력 화면은 제외) */
 function autoRefresh(){
   if(window.__ar)return;window.__ar=setInterval(async()=>{
-    if(document.hidden||!TOKEN||document.querySelector('.modal'))return;
+    if(!TOKEN)return;
+    if(document.hidden){if(ntfOn())bellPull();return}
+    if(document.querySelector('.modal'))return;
     try{const fresh=await call('getData',TOKEN);if(JSON.stringify(fresh)===JSON.stringify(DATA))return;
       DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
       if(['costs','staff','warranty','contract'].includes(TAB))return;
