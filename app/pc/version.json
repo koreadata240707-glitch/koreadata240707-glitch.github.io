@@ -1,6 +1,6 @@
 {
-  "version": "6.7.0.0",
+  "version": "6.8.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "2DD825570295DE330F9EA5413373DB145DA433B1BB6C146FDF2D0546B06A154E",
-  "notes": "버전 번호를 대시보드와 같게(6.7)"
+  "sha256": "5B900C6F2214CFC3A4F1565F414E3D82AC9F464F2775CEF371791EFE7369C7E6",
+  "notes": "대시보드 로그인을 그대로 받아 써서 따로 로그인 안 해도 됨"
 }
