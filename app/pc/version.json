@@ -1,0 +1,6 @@
+{
+  "version": "2.3.1.0",
+  "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
+  "sha256": "4577A67A6B142A5877C9C4669535089E7838693A74554B1F299A80B9B046B8C4",
+  "notes": "대시보드 창이 꼭 열리게(크롬 → 엣지 → 기본 브라우저), 로그인 창 새 디자인, 자동 업데이트"
+}
