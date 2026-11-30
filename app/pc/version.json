@@ -1,6 +1,6 @@
 {
-  "version": "6.8.0.0",
+  "version": "6.9.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "5B900C6F2214CFC3A4F1565F414E3D82AC9F464F2775CEF371791EFE7369C7E6",
-  "notes": "대시보드 로그인을 그대로 받아 써서 따로 로그인 안 해도 됨"
+  "sha256": "B67DE35C3D4C6B0409F980209474065BA9F2A2B3F8B97C6FD99BBCB88F709555",
+  "notes": "쿠팡 로그인 팝업이 로그인되면 저절로 닫힘"
 }
