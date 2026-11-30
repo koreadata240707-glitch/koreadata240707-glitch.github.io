@@ -635,7 +635,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1809,23 +1809,31 @@ async function csReadDrop(dt){const out=[],ens=[...(dt.items||[])].map(i=>i.webk
   for(const en of ens)await walk(en,'');return out}
 async function csUpload(plan,rerender){
   if(CS_BUSY){toast('지금 올리는 중이에요');return}if(!plan.length){toast('올릴 파일이 없어요');return}
-  CS_BUSY=true;const k=CS.cur,total=plan.reduce((a,x)=>a+x.file.size,0)||1;let done=0;const fail=[];
-  // 화면 오른쪽 아래에 고정된 진행 상자 (스크롤·탭을 옮겨도 보임) + 올리는 동안 창 닫기 경고
+  CS_BUSY=true;const k=CS.cur,total=plan.reduce((a,x)=>a+x.file.size,0)||1,fail=[],t0=Date.now();
+  // 빠르게: 업로드 준비(서버)는 BATCH 개씩 한 번에 받아 두고, 실제 전송은 LANES 개씩 동시에
+  const LANES=3,BATCH=10,loaded=new Array(plan.length).fill(0),now=new Set();let next=0,fin=0;
   const box=document.getElementById('csUpBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'csUpBox'}));
-  const upd=(cur,i,stage)=>{const p=Math.min(100,Math.floor(cur/total*100)),x=plan[Math.max(0,i-1)];box.className='cs-upbox';
-    box.innerHTML=`<b>📤 올리는 중 ${p}%</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${i}/${plan.length}개 · ${csSize(cur)} / ${csSize(total)}</span>${x?`<span class="f">${esc(csSlotName(k,x.slot))} ← ${esc(x.file.name)}</span>`:''}<small>${stage||'다 올라갈 때까지 창을 닫거나 새로고침하지 마세요'}</small>`};
+  const upd=stage=>{const cur=loaded.reduce((a,b)=>a+b,0),p=Math.min(100,Math.floor(cur/total*100)),sec=(Date.now()-t0)/1000,sp=sec>1?cur/sec:0;
+    const x=plan[[...now][0]];box.className='cs-upbox';
+    box.innerHTML=`<b>📤 올리는 중 ${p}%</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${fin}/${plan.length}개 · ${csSize(cur)} / ${csSize(total)}${sp?` · 초당 ${csSize(sp)}`:''}</span>${x?`<span class="f">${esc(csSlotName(k,x.slot))} ← ${esc(x.file.name)}${now.size>1?` 외 ${now.size-1}개`:''}</span>`:''}${stage?`<span class="muted">${esc(stage)}</span>`:''}`;};
   const stay=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',stay);
-  upd(0,0);
-  for(let i=0;i<plan.length;i++){const x=plan[i];
-    upd(done,i+1,'드라이브 준비 중…');
-    try{const s=await call('rsUpStart',TOKEN,k.id,x.slot,x.rel,x.file.name,x.file.type||'application/octet-stream',x.file.size);
-      await new Promise((res,rej)=>{const xh=new XMLHttpRequest();xh.open('PUT',s.url);if(x.file.type)xh.setRequestHeader('Content-Type',x.file.type);
-        xh.upload.onprogress=e=>upd(done+e.loaded,i+1);xh.onload=()=>xh.status>=200&&xh.status<300?res():rej(new Error('올리기 실패 '+xh.status));
-        xh.onerror=()=>rej(new Error('연결 오류'));xh.send(x.file)});}
+  const one=x=>call('rsUpStart',TOKEN,k.id,x.slot,x.rel,x.file.name,x.file.type||'application/octet-stream',x.file.size).then(s=>s,e=>({error:e.message}));
+  const getBatch=async b=>{const part=plan.slice(b*BATCH,(b+1)*BATCH);
+    try{const r=await call('rsUpStartMany',TOKEN,k.id,part.map(x=>({slot:x.slot,rel:x.rel,name:x.file.name,mime:x.file.type||'application/octet-stream',size:x.file.size})));return r.list}
+    catch(e){if(/알 수 없는 기능/.test(e.message||''))return Promise.all(part.map(one));return part.map(()=>({error:e.message}))}};   // 서버가 예전 버전이면 하나씩
+  const bp={};const urlFor=i=>{const b=Math.floor(i/BATCH);if(!bp[b])bp[b]=getBatch(b);if(!bp[b+1]&&(b+1)*BATCH<plan.length)bp[b+1]=getBatch(b+1);return bp[b].then(l=>l[i-b*BATCH]||{error:'업로드 준비를 못 했어요'})};
+  const put=(i,url)=>new Promise((res,rej)=>{const x=plan[i],xh=new XMLHttpRequest();xh.open('PUT',url);if(x.file.type)xh.setRequestHeader('Content-Type',x.file.type);
+    xh.upload.onprogress=e=>{loaded[i]=e.loaded;upd()};xh.onload=()=>xh.status>=200&&xh.status<300?res():rej(new Error('올리기 실패 '+xh.status));
+    xh.onerror=()=>rej(new Error('연결 오류'));xh.send(x.file)});
+  const lane=async()=>{while(next<plan.length){const i=next++,x=plan[i];now.add(i);upd(fin?'':'드라이브 준비 중…');
+    try{const s=await urlFor(i);if(!s||s.error)throw new Error((s&&s.error)||'업로드 준비를 못 했어요');await put(i,s.url)}
     catch(e){fail.push(`${x.file.name} — ${e.message}`)}
-    done+=x.file.size;upd(done,i+1);}
+    loaded[i]=x.file.size;now.delete(i);fin++;upd()}};
+  upd('드라이브 준비 중…');
+  await Promise.all(Array.from({length:Math.min(LANES,plan.length)},lane));
   CS_BUSY=false;window.removeEventListener('beforeunload',stay);
-  box.innerHTML=`<b>${fail.length?'⚠️':'✅'} ${plan.length-fail.length}개 올렸어요${fail.length?` · ${fail.length}개 실패`:''}</b><div class="cs-pbar"><i style="width:100%"></i></div><span>${csSize(total)} · ${esc(k.name)}</span>`;
+  const sec=Math.max(1,Math.round((Date.now()-t0)/1000));
+  box.innerHTML=`<b>${fail.length?'⚠️':'✅'} ${plan.length-fail.length}개 올렸어요${fail.length?` · ${fail.length}개 실패`:''}</b><div class="cs-pbar"><i style="width:100%"></i></div><span>${csSize(total)} · ${sec}초 · ${esc(k.name)}</span>`;
   setTimeout(()=>{if(!CS_BUSY)box.remove()},5000);
   try{await csLoadFiles(k.id)}catch(e){}
   rerender();
