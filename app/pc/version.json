@@ -1,6 +1,6 @@
 {
-  "version": "6.5.0.0",
+  "version": "6.7.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "5A701AA32E568FF781B64389048C3D26C8A8F024E2C0A281FB9157927DC04A51",
-  "notes": "버전 번호를 대시보드와 같게(6.5)"
+  "sha256": "2DD825570295DE330F9EA5413373DB145DA433B1BB6C146FDF2D0546B06A154E",
+  "notes": "버전 번호를 대시보드와 같게(6.7)"
 }
