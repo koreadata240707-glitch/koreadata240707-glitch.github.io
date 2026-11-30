@@ -635,7 +635,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.3';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -845,7 +845,7 @@ function ctCalc(f){
   const svc=Math.round(base*rate/100),trip=days*unit,pay=f.type==='pay';
   const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:'1',unit:base,amt:base,basis:'기준 금액'},
     {k:'svc',name:pay?'결제대행수수료':'서비스 비용',qty:rate+'%',unit:svc,amt:svc,basis:`기준 금액 × ${rate}%`}];
-  if(trip)lines.push({k:'trip',name:'출장·작업비',qty:days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
+  if(trip)lines.push({k:'trip',name:'출장·작업비',qty:'최소 '+days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
   if(extra)lines.push({k:'extra',name:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:'추가 작업'});
   lines.forEach(l=>{l.vat=Math.round(l.amt/10);l.total=l.amt+l.vat});
   const supply=lines.reduce((s,l)=>s+l.amt,0),vat=lines.reduce((s,l)=>s+l.vat,0);
@@ -856,7 +856,7 @@ function ctToday(){const d=new Date(Date.now()+9*3600e3);return d.toISOString().
 function ctAddYear(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');if(!m)return '';const x=new Date(Date.UTC(+m[1]+1,+m[2]-1,+m[3]-1));return x.toISOString().slice(0,10)}
 function ctValues(c){
   const f=c.f,k=ctCalc(f);
-  const v={};Object.keys(CT_FL).forEach(x=>v[x]=String(f[x]||'').trim());
+  const v={};Object.keys(CT_FL).forEach(x=>{const t=String(f[x]||'').trim();v[x]=/^(undefined|null)$/.test(t)?'':t});
   v.date=ctKDate(f.date);v.recDate=ctKDate(f.recDate||f.date);v.ndaFrom=ctKDate(f.ndaFrom||f.date);v.ndaTo=ctKDate(f.ndaTo);
   v.total=k.total?won(k.total):'';
   if(ctIsInd(c)){const e=((CT&&CT.inds)||{})[f.eul]||{};
@@ -934,6 +934,25 @@ function ctFill(col,c,vals,k,opt){
             const s=document.createElement('span');s.className='ctin-seal';s.innerHTML=`<img alt="직인" src="${img}">`;rest.parentNode.insertBefore(s,rest);break;}pos+=x.data.length;}}}}}
 }
 /* 본문을 A4 페이지로 나눔. 원본 양식의 섹션(페이지 묶음)·여백을 그대로 따름 */
+/* 서명란: "대표자 성명"·"서명 또는 날인" 줄을 갑·을 모두 같은 왼쪽 위치에서 시작 (위아래 줄 맞춤) */
+function ctAlignSign(col){
+  const ps=[...col.querySelectorAll('td p')].filter(p=>/^\s*(대표자\s*성명|서명\s*또는\s*날인)/.test(p.textContent.replace(/ /g,' ')));
+  if(!ps.length)return;
+  ps.forEach(p=>{p.removeAttribute('align');p.style.textAlign='left';p.style.marginLeft='0';p.style.marginRight='0'});
+  let L=Infinity;
+  ps.forEach(p=>{const td=p.closest('td'),rg=document.createRange();rg.selectNodeContents(p);
+    const w=rg.getBoundingClientRect().width,tw=td.getBoundingClientRect().width,cs=getComputedStyle(td);
+    L=Math.min(L,tw-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0)-w-16)});
+  if(!isFinite(L)||L<0)L=0;
+  ps.forEach(p=>p.style.marginLeft=L+'px');
+}
+/* 비용 표: 칸보다 긴 글자(예: "최소 3일")는 칸 안에 들어가게 글자만 조금 줄임 */
+function ctFitCells(col){
+  col.querySelectorAll('table[data-ct=pay] td').forEach(td=>{const rg=document.createRange();rg.selectNodeContents(td);
+    const cs=getComputedStyle(td),w=rg.getBoundingClientRect().width,
+      room=td.getBoundingClientRect().width-Math.max(parseFloat(cs.paddingLeft)||0,3)-Math.max(parseFloat(cs.paddingRight)||0,3);
+    if(w>room&&room>0){const sp=td.querySelector('span')||td,fs=parseFloat(getComputedStyle(sp).fontSize)||13;sp.style.fontSize=(fs*room/w).toFixed(2)+'px';sp.style.whiteSpace='nowrap'}});
+}
 async function ctBuild(c,opt){
   opt=opt||{};
   const key=ctTplKey(c),t=await ctTpl(key,c.tplVer);
@@ -944,8 +963,8 @@ async function ctBuild(c,opt){
   const vals=ctValues(c),k=ctCalc(c.f),pages=[];
   for(const s of (c.body||t.sections)){
     const [mt,mr,mb,ml]=ctMargins(s.margin),W=CT_PW-ml-mr,H=CT_PH-mt-mb;
-    const col=document.createElement('div');col.className=`ctcol tpl-${key}`;col.style.width=W+'px';col.innerHTML=ctLH(s.html,lh);host.appendChild(col);
-    ctFill(col,c,vals,k,opt);
+    const col=document.createElement('div');col.className=`ctcol tpl-${key}`;col.style.width=W+'px';col.innerHTML=ctLH(s.html,lh).replace(/와\s*을\s*(?=(?:<[^>]*>)*(?:“|")(?:<[^>]*>)*을(?:<[^>]*>)*(?:”|")(?:<[^>]*>)*의)/g,'와 ');host.appendChild(col);
+    ctFill(col,c,vals,k,opt);ctAlignSign(col);ctFitCells(col);
     const top0=col.getBoundingClientRect().top;
     const blocks=[...col.children].map(b=>{const r=b.getBoundingClientRect(),cs=getComputedStyle(b);
       return {b,top:r.top-top0-(parseFloat(cs.marginTop)||0),bot:r.bottom-top0+(parseFloat(cs.marginBottom)||0)}});
@@ -1052,6 +1071,8 @@ function ctBlank(prev){
   return {id:'',company:f.company,type:f.type,status:'작성중',ver:0,f,body:null,tplVer:0,approval:{},files:[],log:[],versions:[]};
 }
 function ctIsFinal(c){return ['승인','발행','체결'].includes(c.status)}
+function ctDirect(c){return !!(c&&c.id&&ctAdm()&&['작성중','검토요청'].includes(c.status))}   // 관리자: 검토 없이 바로 발행
+function ctSaveArg(c){return {id:c.id,company:c.company,type:c.type,f:c.f,body:c.body,tplVer:c.tplVer||(CT.templates[ctTplKey(c)]||{}).ver||0,calc:c.type==='nda'?null:ctCalc(c.f)}}
 
 /* ---------- 화면 ---------- */
 async function renderContract(m,head){
@@ -1082,7 +1103,7 @@ async function renderContract(m,head){
   if(sub==='list')ctListView(b,m);else if(sub==='tpl')ctTplView(b,m);else ctFormView(b,m);
 }
 function ctMineList(x){return (x.sec==='ind')===(CT_MODE==='ind')}
-function ctIn(id,label,val,o){o=o||{};return `<label class="${o.wide?'wide':''}">${label}<input id="ct_${id}" value="${esc(val==null?'':val)}"${o.num?' class="num" inputmode="numeric"':''}${o.type?` type="${o.type}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.ro?' readonly':''}></label>`}
+function ctIn(id,label,val,o){o=o||{};return `<label class="${o.wide?'wide':''}">${label}<input id="ct_${id}" value="${esc(val==null||val==='undefined'||val==='null'?'':val)}"${o.num?' class="num" inputmode="numeric"':''}${o.type?` type="${o.type}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.ro?' readonly':''}></label>`}
 function ctFormView(b,m){
   const c=CT.cur,f=c.f,lock=c.status==='체결'||c.status==='취소',nda=c.type==='nda',ind=ctIsInd(c);
   const vs=(c.versions||[]).slice().reverse();
@@ -1181,10 +1202,10 @@ function ctFormView(b,m){
   const rh=$('ctRateHint');if(rh)rh.onclick=e=>{if(e.target.id!=='ctRateAuto')return;e.preventDefault();f.rateAuto=true;drawCalc();};
   if(ind)[['ctGapPick',['mgr','tel','email']],['ctOurPick',['our_mgr','our_tel','our_email']]].forEach(([id,ks])=>{const sel=$(id);if(!sel)return;
     sel.onchange=()=>{const kj=ctKj(),on=sel.value==='kj'&&kj,vals=on?[kj.mgr,kj.tel,kj.email]:['','',''];
-      ks.forEach((k,i)=>{f[k]=vals[i];const e=$('ct_'+k);if(e){e.value=vals[i];e.readOnly=!!on}});if(!on){const e=$('ct_'+ks[0]);if(e)e.focus()}drawCalc();};});
+      ks.forEach((k,i)=>{f[k]=vals[i]||'';const e=$('ct_'+k);if(e){e.value=vals[i]||'';e.readOnly=!!on}});if(!on){const e=$('ct_'+ks[0]);if(e)e.focus()}drawCalc();};});
   const op=$('ctOurPick');if(op&&!ind){
     op.onchange=()=>{const o=(CT.ours||[])[op.value];if(!o)return;
-      [['our_mgr',o.mgr],['our_tel',o.tel],['our_email',o.email]].forEach(([k,v])=>{f[k]=v;const e=$('ct_'+k);if(e)e.value=v});drawCalc();
+      [['our_mgr',o.mgr],['our_tel',o.tel],['our_email',o.email]].forEach(([k,v])=>{f[k]=v||'';const e=$('ct_'+k);if(e)e.value=v||''});drawCalc();
       if(!ind){CT.mine=Object.assign({},o);call('ctOurPref',TOKEN,o).catch(()=>{});}};
     ['our_mgr','our_tel','our_email'].forEach(k=>{const e=$('ct_'+k);if(e)e.addEventListener('input',()=>{const i=(CT.ours||[]).findIndex(o=>o.mgr===$('ct_our_mgr').value&&o.tel===$('ct_our_tel').value&&o.email===$('ct_our_email').value);op.value=i<0?'':String(i)})});}
   const bz=$('ctBiz');if(bz)bz.onchange=()=>{const file=bz.files[0];bz.value='';ctBizRead(file,f,lock,drawCalc)};
@@ -1210,6 +1231,7 @@ function ctApprView(c,m){
   else if(c.status==='작성중')act.push(['request','검토 요청']);
   else if(c.status==='검토요청'){if(!a.legal)act.push(['legal','법률 검토 완료']);if(!a.tax)act.push(['tax','세무 검토 완료']);if(a.legal&&a.tax&&ctAdm())act.push(['approve','발행 승인']);if(ctAdm())act.push(['reject','반려(다시 작성)']);}
   if(c.id&&!['체결','취소'].includes(c.status))act.push(['cancel','계약 취소']);
+  if(ctDirect(c))html+='<div class="muted" style="font-size:12px;margin-top:6px">관리자는 검토 없이 [PDF 계약서 생성]을 누르면 바로 정식 PDF(직인 포함)로 발행돼요.</div>';
   if(c.id&&c.status==='취소'){act.push(['reopen','다시 작성']);act.push(['delete','계약서 지우기'])}   // 지우기는 취소된 계약서만
   html+=act.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${act.map(([k,l])=>`<button class="btn ${k==='approve'?'':'sec'}" style="padding:6px 10px;font-size:12.5px${k==='delete'?';color:#b91c1c':''}" data-ca="${k}">${l}</button>`).join('')}</div>`:'';
   if(c.id&&c.status==='취소')html+='<div class="muted" style="font-size:12px;margin-top:6px">취소된 계약서만 지울 수 있어요. 지우면 계약 이력에서 사라지고, PDF·서명본과 1. 사건 자료함 '+ctCaseSlot(c)+' 칸의 사본은 드라이브 휴지통으로 가요 (30일 안에 되살릴 수 있어요).</div>';
@@ -1239,7 +1261,7 @@ async function ctSaveNow(b,m){
   if(ctIsFinal(c)&&!confirm('승인된 계약서를 고치면 검토·승인을 처음부터 다시 받아야 해요. 저장할까요?'))return;
   const btn=$('ctSave');btn.disabled=true;btn.textContent='저장 중…';
   try{
-    const r=await call('ctSave',TOKEN,{id:c.id,company:c.company,type:c.type,f:c.f,body:c.body,tplVer:c.tplVer||(CT.templates[ctTplKey(c)]||{}).ver||0,calc:c.type==='nda'?null:ctCalc(c.f)});
+    const r=await call('ctSave',TOKEN,ctSaveArg(c));
     CT.cur=r.contract;ctSyncList(r.contract);toast(`저장했어요 · ${r.contract.id} v${r.contract.ver}`);ctFormView(b,m);
     const nav=document.querySelector('.ctsub [data-cs=new]');if(nav)nav.textContent='계약서 작성 · '+r.contract.id;
   }catch(e){toast(e.message);btn.disabled=false;btn.textContent='저장'}
@@ -1276,7 +1298,7 @@ async function ctUploadSigned(c,file,b,m){
 }
 /* 미리보기 · PDF · 인쇄 */
 async function ctPreview(c,mode,readonly){
-  const final=ctIsFinal(c);
+  const direct=!readonly&&ctDirect(c),final=ctIsFinal(c)||direct;
   const ov=document.createElement('div');ov.className='ctmodal';
   ov.innerHTML=`<div class="ctmbar"><b>${esc(CT_TYPES[c.type])} · ${esc(ctIsInd(c)?(ctCase(c.f.caseName)||'건명 미입력'):(c.f.cname||'고객사 미입력'))} ${final?'':'<span class="ctst" style="background:#dc2626;margin-left:6px">검토용 초안</span>'}</b>
     ${final&&CT.seals[ctSealKey(c)]?'<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ctSeal" checked> 직인 넣기</label><label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ctGan" checked> 페이지마다 간인</label>':''}
@@ -1294,7 +1316,7 @@ async function ctPreview(c,mode,readonly){
     wrap.querySelectorAll('.ctpwrap').forEach((x,i)=>{const cl=built.pages[i].cloneNode(true);cl.style.transform=`scale(${sc})`;x.appendChild(cl)});
     const ck=built.checks;
     $('ctChecks').innerHTML=`<h4>필수 검증</h4>${ck.map(x=>`<div>${x.ok?'<span class="ctok">✓</span>':'<span class="ctbad">✗</span>'} ${esc(x.msg)}</div>`).join('')}
-      <div class="muted" style="margin-top:8px;font-size:12px">${final?'승인된 계약서예요. PDF를 만들면 계약 이력에 발행본으로 저장돼요.':'검토·승인 전이라 "검토용 초안" 표시가 들어가고 직인·간인이 빠져요. 초안 PDF도 이력에 저장돼요.'}</div>
+      <div class="muted" style="margin-top:8px;font-size:12px">${final?(direct?'관리자라서 검토·승인 없이 바로 발행돼요. PDF를 만들면 지금 내용으로 저장하고 발행본으로 남겨요.':'승인된 계약서예요. PDF를 만들면 계약 이력에 발행본으로 저장돼요.'):'검토·승인 전이라 "검토용 초안" 표시가 들어가고 직인·간인이 빠져요. 초안 PDF도 이력에 저장돼요.'}</div>
       ${final?(CT.seals[ctSealKey(c)]?'<div class="muted" style="margin-top:6px;font-size:12px">간인: 모든 페이지 오른쪽 가운데에 우리 직인이 찍혀요. 위쪽 "페이지마다 간인"으로 끄고 켤 수 있어요.</div>'
         :'<div class="ctwarn" style="margin-top:8px;font-size:12px">직인이 아직 등록되지 않아 서명란 직인과 페이지 간인이 빠져요. [양식·직인 관리]에서 직인 PNG를 올려 주세요.</div>'):''}
       <div class="muted" style="margin-top:6px;font-size:12px">파일명: ${esc(ctFileName(c))}</div>`;
@@ -1311,6 +1333,7 @@ async function ctPreview(c,mode,readonly){
     try{
       const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c);
       ctSaveBlob(blob,name);
+      if(direct){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);}
       if(c.id&&!readonly){btn.textContent='이력에 저장 중…';
         const r=await call('ctUpload',TOKEN,c.id,final?'pdf':'draft',name,'application/pdf',await ctB64(blob),c.ver);
         Object.assign(c,r.contract);ctSyncList(r.contract);toast(final?'PDF를 받고 발행본으로 저장했어요':'초안 PDF를 받고 이력에 저장했어요');
