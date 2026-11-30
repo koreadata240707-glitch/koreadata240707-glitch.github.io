@@ -637,7 +637,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -779,9 +779,14 @@ function cpWing(out){
   try{p.opener=null}catch(e){}
   if(out){toast('쿠팡 로그아웃 중…');setTimeout(()=>{try{p.close()}catch(e){}cpSet(false);toast('쿠팡에서 로그아웃했어요')},4000);return}
   try{p.focus()}catch(e){}
-  toast('쿠팡 로그인 창에서 로그인한 뒤 그 창을 닫아 주세요');
-  // 로그인 창을 닫으면 로그인했는지 물어보고 단추를 바꿈 (쿠팡 쪽 로그인 여부는 다른 사이트라 직접 확인할 수 없음)
-  const iv=setInterval(()=>{let c=true;try{c=p.closed}catch(e){}if(c){clearInterval(iv);if(confirm('쿠팡(Wing)에 로그인했나요?\n\n[확인] 로그인했어요 → 단추가 [쿠팡 로그아웃]으로 바뀌어요\n[취소] 안 했어요 (나중에)'))cpSet(true);else cpSet(false)}},800);
+  if(IN_PC){toast('쿠팡에 로그인하면 창이 저절로 닫혀요');try{fetch('http://127.0.0.1:47823/wing-watch',{method:'POST',mode:'no-cors',targetAddressSpace:'loopback'}).catch(()=>{})}catch(e){}}
+  else toast('쿠팡 로그인 창에서 로그인한 뒤 그 창을 닫아 주세요');
+  // 팝업이 닫히면: PC 프로그램이 '로그인돼서 닫았다'고 하면 바로 바꾸고, 아니면 로그인했는지 물어봄 (쿠팡은 다른 사이트라 직접 확인할 수 없음)
+  const iv=setInterval(()=>{let c=true;try{c=p.closed}catch(e){}if(c){clearInterval(iv);cpAfterClose()}},800);
+}
+async function cpAfterClose(){
+  if(IN_PC){try{const r=await fetch('http://127.0.0.1:47823/wing',{targetAddressSpace:'loopback'});const j=await r.json();if(j&&j.ok){cpSet(true);toast('쿠팡에 로그인했어요');return}}catch(e){}}
+  if(confirm('쿠팡(Wing)에 로그인했나요?\n\n[확인] 로그인했어요 → 단추가 [쿠팡 로그아웃]으로 바뀌어요\n[취소] 안 했어요 (나중에)'))cpSet(true);else cpSet(false);
 }
 function logout(silent){
   if(TOKEN && !silent) call('logout',TOKEN).catch(()=>{});
