@@ -621,8 +621,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
       <button class="bell mmore" title="메뉴" onclick="event.stopPropagation();document.getElementById('hbtns').classList.toggle('show')">⋯</button>
       <span class="hbtns" id="hbtns">
       <button class="btn-ghost" id="staffBtn" hidden onclick="show('staff')">직원 관리</button>
-      <button class="btn-ghost" id="cpInBtn" hidden onclick="cpWing(false)">쿠팡 로그인</button>
-      <button class="btn-ghost" id="cpOutBtn" hidden onclick="cpWing(true)">쿠팡 로그아웃</button>
+      <button class="btn-ghost" id="cpBtn" hidden onclick="cpToggle()">쿠팡 로그인</button>
       <button class="btn-ghost" onclick="openPwModal(false)">비밀번호 변경</button>
       <button class="btn-ghost" onclick="refreshData()">새로고침</button>
       <button class="btn-ghost" onclick="checkUpdate(true)">업데이트</button>
@@ -638,7 +637,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -769,13 +768,20 @@ async function doChangePw(){
   }catch(e){$('pwErr').textContent=e.message}
 }
 /* 쿠팡(Wing) 로그인·로그아웃: Wing 화면은 쿠팡 정책상 다른 사이트 안에 넣을 수 없어서 작은 팝업 창으로 엶 */
+function cpOn(){try{return localStorage.getItem('cd_cp')==='1'}catch(e){return false}}
+function cpSet(v){try{localStorage.setItem('cd_cp',v?'1':'0')}catch(e){}cpPaint()}
+function cpPaint(){const b=document.getElementById('cpBtn');if(b)b.textContent=cpOn()?'쿠팡 로그아웃':'쿠팡 로그인'}
+function cpToggle(){cpWing(cpOn())}
 function cpWing(out){
   const W=Math.min(1100,screen.availWidth-40),H=Math.min(820,screen.availHeight-40),L=Math.round((screen.availWidth-W)/2),T=Math.round((screen.availHeight-H)/2);
   const p=window.open(out?'https://wing.coupang.com/logout':'https://wing.coupang.com/',out?'kdwingout':'kdwing',`popup=yes,width=${W},height=${H},left=${L},top=${T}`);
   if(!p){toast('팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 표시를 눌러 허용해 주세요');return}
   try{p.opener=null}catch(e){}
-  if(out){toast('쿠팡 로그아웃 중…');setTimeout(()=>{try{p.close()}catch(e){}toast('쿠팡에서 로그아웃했어요')},4000)}
-  else try{p.focus()}catch(e){}
+  if(out){toast('쿠팡 로그아웃 중…');setTimeout(()=>{try{p.close()}catch(e){}cpSet(false);toast('쿠팡에서 로그아웃했어요')},4000);return}
+  try{p.focus()}catch(e){}
+  toast('쿠팡 로그인 창에서 로그인한 뒤 그 창을 닫아 주세요');
+  // 로그인 창을 닫으면 로그인했는지 물어보고 단추를 바꿈 (쿠팡 쪽 로그인 여부는 다른 사이트라 직접 확인할 수 없음)
+  const iv=setInterval(()=>{let c=true;try{c=p.closed}catch(e){}if(c){clearInterval(iv);if(confirm('쿠팡(Wing)에 로그인했나요?\n\n[확인] 로그인했어요 → 단추가 [쿠팡 로그아웃]으로 바뀌어요\n[취소] 안 했어요 (나중에)'))cpSet(true);else cpSet(false)}},800);
 }
 function logout(silent){
   if(TOKEN && !silent) call('logout',TOKEN).catch(()=>{});
@@ -2215,7 +2221,7 @@ function ctSecShow(t){const ct=t==='contract';if(!ct)CT_LAST=t;else ctSec.seen=1
 /* ---------- 앱 ---------- */
 function buildNav(){
   const tabs=TABS.filter(t=>(!t.admin||ME.role==='관리자')&&(!t.need||Number((DATA.kpi||{})[t.need])===1));
-  {const sb=document.getElementById('staffBtn');if(sb)sb.hidden=ME.role!=='관리자';}['cpInBtn','cpOutBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.hidden=false});   // 쿠팡 로그인·로그아웃은 직원 모두
+  {const sb=document.getElementById('staffBtn');if(sb)sb.hidden=ME.role!=='관리자';}{const b=document.getElementById('cpBtn');if(b){b.hidden=false;cpPaint()}}   // 쿠팡 로그인·로그아웃은 직원 모두
   document.getElementById('nav').innerHTML=tabs.filter(t=>t.id!=='contract'&&t.id!=='staff').map(t=>`<button data-t="${t.id}">${t.label}</button>`).join('');
   document.getElementById('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
   if(!tabs.some(t=>t.id===TAB))TAB='home';
