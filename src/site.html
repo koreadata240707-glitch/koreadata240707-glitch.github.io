@@ -581,6 +581,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
       <button class="btn fld-btn" id="lbtn">로그인</button>
       <div class="login-err" id="loginErr"></div>
       <p class="muted" style="margin:14px 0 0">처음이신가요? <a href="#" id="toSignup">회원가입</a></p>
+      <p class="muted" style="margin:8px 0 0;font-size:13px"><a href="https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe" download>PC버전 다운로드</a> · <a href="https://koreadata240707-glitch.github.io/app/kd-dashboard.apk" download>모바일(APK) 다운로드</a></p>
     </div>
     <div id="signupForm" class="hidden">
       <p>가입 후 관리자가 승인하면 사용할 수 있어요</p>
@@ -620,6 +621,8 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
       <button class="bell mmore" title="메뉴" onclick="event.stopPropagation();document.getElementById('hbtns').classList.toggle('show')">⋯</button>
       <span class="hbtns" id="hbtns">
       <button class="btn-ghost" id="staffBtn" hidden onclick="show('staff')">직원 관리</button>
+      <button class="btn-ghost" id="cpInBtn" hidden onclick="cpWing(false)">쿠팡 로그인</button>
+      <button class="btn-ghost" id="cpOutBtn" hidden onclick="cpWing(true)">쿠팡 로그아웃</button>
       <button class="btn-ghost" onclick="openPwModal(false)">비밀번호 변경</button>
       <button class="btn-ghost" onclick="refreshData()">새로고침</button>
       <button class="btn-ghost" onclick="checkUpdate(true)">업데이트</button>
@@ -635,7 +638,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -764,6 +767,15 @@ async function doChangePw(){
     await call('changePassword',TOKEN,$('opw').value,$('npw').value);
     ME.mustChange=false;$('pwModal').classList.add('hidden');toast('비밀번호를 바꿨어요');
   }catch(e){$('pwErr').textContent=e.message}
+}
+/* 쿠팡(Wing) 로그인·로그아웃: Wing 화면은 쿠팡 정책상 다른 사이트 안에 넣을 수 없어서 작은 팝업 창으로 엶 */
+function cpWing(out){
+  const W=Math.min(1100,screen.availWidth-40),H=Math.min(820,screen.availHeight-40),L=Math.round((screen.availWidth-W)/2),T=Math.round((screen.availHeight-H)/2);
+  const p=window.open(out?'https://wing.coupang.com/logout':'https://wing.coupang.com/',out?'kdwingout':'kdwing',`popup=yes,width=${W},height=${H},left=${L},top=${T}`);
+  if(!p){toast('팝업이 막혔어요. 주소창 오른쪽의 팝업 차단 표시를 눌러 허용해 주세요');return}
+  try{p.opener=null}catch(e){}
+  if(out){toast('쿠팡 로그아웃 중…');setTimeout(()=>{try{p.close()}catch(e){}toast('쿠팡에서 로그아웃했어요')},4000)}
+  else try{p.focus()}catch(e){}
 }
 function logout(silent){
   if(TOKEN && !silent) call('logout',TOKEN).catch(()=>{});
@@ -2203,7 +2215,7 @@ function ctSecShow(t){const ct=t==='contract';if(!ct)CT_LAST=t;else ctSec.seen=1
 /* ---------- 앱 ---------- */
 function buildNav(){
   const tabs=TABS.filter(t=>(!t.admin||ME.role==='관리자')&&(!t.need||Number((DATA.kpi||{})[t.need])===1));
-  {const sb=document.getElementById('staffBtn');if(sb)sb.hidden=ME.role!=='관리자';}
+  {const sb=document.getElementById('staffBtn');if(sb)sb.hidden=ME.role!=='관리자';}['cpInBtn','cpOutBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.hidden=false});   // 쿠팡 로그인·로그아웃은 직원 모두
   document.getElementById('nav').innerHTML=tabs.filter(t=>t.id!=='contract'&&t.id!=='staff').map(t=>`<button data-t="${t.id}">${t.label}</button>`).join('');
   document.getElementById('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
   if(!tabs.some(t=>t.id===TAB))TAB='home';
