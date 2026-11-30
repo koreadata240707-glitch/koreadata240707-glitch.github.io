@@ -637,7 +637,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='6.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -2264,7 +2264,9 @@ async function bellPull(){   // 창을 내려 둔 동안: 알림 칸만 받아 �
 }
 /* 폰 앱(1.2 이상): 앱이 15분마다 직접 확인해서 폰 알림으로 띄움. 로그인 정보는 앱 안에만 저장 */
 function appPush(){try{return IN_APP&&KDApp.pushState?KDApp.pushState():''}catch(e){return ''}}
-function appPushSync(){try{if(IN_APP&&KDApp.pushToken)KDApp.pushToken(TOKEN||'',API_URL)}catch(e){}}
+function appPushSync(){try{if(IN_APP&&KDApp.pushToken)KDApp.pushToken(TOKEN||'',API_URL)}catch(e){}pcPushSync()}
+function pcPushSync(){if(!IN_PC||!TOKEN)return;   // PC 프로그램에 로그인 넘겨주기 (프로그램이 이 사이트 주소에서 온 것만 받고 서버에 확인함)
+  try{fetch('http://127.0.0.1:47823/token',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:TOKEN,name:(ME&&ME.name)||''}),targetAddressSpace:'loopback'}).catch(()=>{})}catch(e){}}
 function appPushToggle(){try{const on=appPush()==='on';KDApp.pushOn(!on);toast(on?'폰 알림을 껐어요':'폰 알림을 켰어요 · 15분마다 확인해요');}catch(e){}setTimeout(drawBell,1200)}
 function bellOpts(B){
   let h='';
