@@ -455,6 +455,8 @@ tr.click{cursor:pointer}
 .cs-open{color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-open small{font-size:11.5px;font-weight:600;color:#0f766e;margin-left:4px}.cs-open:hover{color:#0f766e;text-decoration:underline}
 .cs-slot.over{background:#dbeafe;border-color:var(--brand)}
 .cs-upbox{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(340px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:12px 14px;font-size:12.5px;color:#334155;display:flex;flex-direction:column;gap:4px}
+.cs-upstack{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:8px}.cs-upstack .cs-upbox{position:static;width:auto}
+.cs-upbox .cs-btns{display:flex;gap:6px;margin-top:4px}.cs-upbox .cs-btns button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 0;font:inherit;font-weight:700;cursor:pointer}.cs-upbox .cs-btns button.pri{background:var(--brand);border-color:var(--brand);color:#fff}.cs-upbox.stop{border-color:#f59e0b;background:#fffbeb}.cs-upbox.ok{border-color:#86efac}.cs-upbox .fl{color:#b91c1c;font-size:11.5px;white-space:normal}
 .cs-upbox b{font-size:16px;color:#0f172a}.cs-upbox .cs-pbar{height:10px;margin:2px 0}.cs-upbox .f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}.cs-upbox small{color:#b45309;font-size:11.5px}
 .cs-pbar{height:8px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-bottom:4px}.cs-pbar i{display:block;height:100%;background:var(--brand);transition:width .2s}
 .ct-casenote{font-size:12.5px;line-height:1.6;color:#334155;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px}.ct-casenote a{color:#0f766e;font-weight:700;cursor:pointer;text-decoration:underline}.ct-casenote .btn{display:block;width:100%;margin-top:8px;padding:7px 10px;font-size:13px}
@@ -514,10 +516,10 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 .bell svg{width:18px;height:18px}.bell .bcnt{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:18px}
 .bpanel{position:absolute;right:0;top:42px;width:380px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(15,23,42,.16);overflow:hidden;z-index:30}
 .bph{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.bph span{font-size:12px;color:var(--sub)}
-.btabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}.btabs button{border:0;background:none;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--sub);cursor:pointer}.btabs button.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
+.btabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.btabs button{flex:none;white-space:nowrap;border:0;background:none;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--sub);cursor:pointer}.btabs button.on{background:var(--brand-soft);color:var(--brand);font-weight:700}
 .bit{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:inherit}.bit:hover{background:#fafcff}
 .bdot{flex:none;width:34px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:700}
-.bdot.t문의,.bdot.t센터{background:#eaf1ff;color:var(--brand)}.bdot.tWing{background:#fef3c7;color:var(--warn)}.bdot.t위반{background:#fee2e2;color:var(--bad)}.bdot.t재고{background:#dcfce7;color:var(--good)}.bdot.t가격{background:#f3e8ff;color:#7c3aed}
+.bdot.t문의,.bdot.t센터{background:#eaf1ff;color:var(--brand)}.bdot.tWing{background:#fef3c7;color:var(--warn)}.bdot.t위반{background:#fee2e2;color:var(--bad)}.bdot.t재고{background:#dcfce7;color:var(--good)}.bdot.t가격{background:#f3e8ff;color:#7c3aed}.bdot.t배송,.bdot.t반품{background:#ffedd5;color:#c2410c}.bdot.t리뷰{background:#fce7f3;color:#be185d}
 .bit b{font-size:13px;display:block}.bit p{margin:2px 0 0;font-size:12px;color:var(--sub);line-height:1.4}.bit small{font-size:11px;color:var(--sub);white-space:nowrap;margin-left:auto}
 .bnew{width:6px;height:6px;border-radius:3px;background:var(--bad);display:inline-block;margin-left:4px;vertical-align:middle}.bempty{padding:28px;text-align:center;color:var(--sub);font-size:13px}
 .bpf{padding:10px 14px;font-size:12px;color:var(--sub)}
@@ -637,7 +639,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='6.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='7.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -790,7 +792,7 @@ async function cpAfterClose(){
 }
 function logout(silent){
   if(TOKEN && !silent) call('logout',TOKEN).catch(()=>{});
-  TOKEN=null;ME=null;DATA=null;appPushSync();store.del('cd_token');store.del('cd_me');store.del('cd_data');store.del('cd_cs');
+  TOKEN=null;ME=null;DATA=null;BELL_SRV=null;appPushSync();store.del('cd_token');store.del('cd_me');store.del('cd_data');store.del('cd_cs');
   $('pwModal').classList.add('hidden');
   $('app').classList.add('hidden');
   $('login').classList.remove('hidden');
@@ -1822,7 +1824,20 @@ async function csPrefetch(){   // 로그인 뒤 뒤에서 미리 받아 둠: 계
       const r=await call('rsFiles',TOKEN,c.id);if(r.case.removed||CS_GONE.has(c.id))continue;CS_CACHE[c.id]={cur:r.case,files:r.files,folderUrl:r.folderUrl};}
     csSave()}catch(e){}}
 function csSize(b){b=Number(b)||0;return b>=1073741824?(b/1073741824).toFixed(2)+'GB':b>=1048576?(b/1048576).toFixed(1)+'MB':b>=1024?Math.round(b/1024)+'KB':b+'B'}
-let CS_BUSY=false;
+let CS_BUSY=false,CS_UPN=0;   // CS_BUSY: 전체 받기·폴더 불러오기 중 · CS_UPN: 지금 올리는 중인 칸 수 (여러 칸에 동시에 올릴 수 있음)
+/* 오른쪽 아래 알림 카드: 칸마다 한 장씩 쌓임 */
+function csCard(){let st=document.getElementById('csUpBox');if(!st){st=document.createElement('div');st.id='csUpBox';st.className='cs-upstack';document.body.appendChild(st)}
+  const c=document.createElement('div');c.className='cs-upbox';st.appendChild(c);return c}
+function csCardOff(c,ms){setTimeout(()=>{c.remove();const st=document.getElementById('csUpBox');if(st&&!st.children.length)st.remove()},ms)}
+/* 창을 내려 두었으면 PC 화면 알림으로도 (브라우저 알림을 허용한 경우) */
+/* 올리기·받기 중에 창을 닫거나 새로고침하려 하면: 브라우저가 "사이트에서 나가시겠습니까?"를 묻고(문구는 브라우저가 정해서 못 바꿈),
+   그 뒤에 무엇이 멈추는지 카드로 보여 줌. [취소]를 누르면 계속 진행됨 */
+window.addEventListener('beforeunload',e=>{const rp=(typeof RP_BUSY!=='undefined'&&RP_BUSY)||0,up=CS_UPN+rp,dn=!!window.__csZip;if(!up&&!dn)return;
+  e.preventDefault();e.returnValue='';
+  let c=document.getElementById('csLeave');if(!c){c=csCard();c.id='csLeave';c.className='cs-upbox stop'}
+  c.innerHTML=`<b>⚠️ 정말 창을 닫을까요?</b><span>${[CS_UPN?`파일을 올리는 중이에요 (${CS_UPN}칸)`:rp?'사진을 올리는 중이에요':'',dn?'전체 받기(zip) 중이에요':''].filter(Boolean).join(' · ')}</span><small>지금 닫으면 멈추고, 다시 열면 처음부터 해야 해요. 계속하려면 [취소]를 눌러 주세요.</small>`;
+  clearTimeout(c._t);c._t=setTimeout(()=>csCardOff(c,0),12000);});
+function csPing(title,body){try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){const n=new Notification(title,{body:body||'',tag:'kd-cs-'+Date.now()});n.onclick=()=>{window.focus();n.close()}}}catch(e){}}
 /* 끌어다 놓은 폴더·파일 읽기 (폴더 안까지) */
 async function csReadDrop(dt){const out=[],ens=[...(dt.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
   if(!ens.length){[...(dt.files||[])].forEach(f=>out.push({file:f,path:f.name}));return out}
@@ -1831,14 +1846,14 @@ async function csReadDrop(dt){const out=[],ens=[...(dt.items||[])].map(i=>i.webk
     for(const e of all)await walk(e,pre+en.name+'/')};
   for(const en of ens)await walk(en,'');return out}
 async function csUpload(plan,rerender){
-  if(CS_BUSY){toast('지금 올리는 중이에요');return}if(!plan.length){toast('올릴 파일이 없어요');return}
-  CS_BUSY=true;const k=CS.cur,total=plan.reduce((a,x)=>a+x.file.size,0)||1,fail=[],t0=Date.now();
+  if(!plan.length){toast('올릴 파일이 없어요');return}
+  CS_UPN++;const k=CS.cur,total=plan.reduce((a,x)=>a+x.file.size,0)||1,fail=[],t0=Date.now(),slotNm=csSlotName(k,plan[0].slot)||'칸';
   // 빠르게: 업로드 준비(서버)는 BATCH 개씩 한 번에 받아 두고, 실제 전송은 LANES 개씩 동시에
   const LANES=3,BATCH=10,loaded=new Array(plan.length).fill(0),now=new Set();let next=0,fin=0;
-  const box=document.getElementById('csUpBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'csUpBox'}));
+  const box=csCard();
   const upd=stage=>{const cur=loaded.reduce((a,b)=>a+b,0),p=Math.min(100,Math.floor(cur/total*100)),sec=(Date.now()-t0)/1000,sp=sec>1?cur/sec:0;
     const x=plan[[...now][0]];box.className='cs-upbox';
-    box.innerHTML=`<b>📤 올리는 중 ${p}%</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${fin}/${plan.length}개 · ${csSize(cur)} / ${csSize(total)}${sp?` · 초당 ${csSize(sp)}`:''}</span>${x?`<span class="f">${esc(csSlotName(k,x.slot))} ← ${esc(x.file.name)}${now.size>1?` 외 ${now.size-1}개`:''}</span>`:''}${stage?`<span class="muted">${esc(stage)}</span>`:''}`;};
+    box.innerHTML=`<b>📤 ${esc(slotNm)} · 올리는 중 ${p}%</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${fin}/${plan.length}개 · ${csSize(cur)} / ${csSize(total)}${sp?` · 초당 ${csSize(sp)}`:''}</span>${x?`<span class="f">${esc(csSlotName(k,x.slot))} ← ${esc(x.file.name)}${now.size>1?` 외 ${now.size-1}개`:''}</span>`:''}${stage?`<span class="muted">${esc(stage)}</span>`:''}`;};
   const stay=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',stay);
   const one=x=>call('rsUpStart',TOKEN,k.id,x.slot,x.rel,x.file.name,x.file.type||'application/octet-stream',x.file.size).then(s=>s,e=>({error:e.message}));
   const getBatch=async b=>{const part=plan.slice(b*BATCH,(b+1)*BATCH);
@@ -1854,14 +1869,17 @@ async function csUpload(plan,rerender){
     loaded[i]=x.file.size;now.delete(i);fin++;upd()}};
   upd('드라이브 준비 중…');
   await Promise.all(Array.from({length:Math.min(LANES,plan.length)},lane));
-  CS_BUSY=false;window.removeEventListener('beforeunload',stay);
-  const sec=Math.max(1,Math.round((Date.now()-t0)/1000));
-  box.innerHTML=`<b>${fail.length?'⚠️':'✅'} ${plan.length-fail.length}개 올렸어요${fail.length?` · ${fail.length}개 실패`:''}</b><div class="cs-pbar"><i style="width:100%"></i></div><span>${csSize(total)} · ${sec}초 · ${esc(k.name)}</span>`;
-  setTimeout(()=>{if(!CS_BUSY)box.remove()},5000);
+  CS_UPN--;window.removeEventListener('beforeunload',stay);
+  const sec=Math.max(1,Math.round((Date.now()-t0)/1000)),okN=plan.length-fail.length;
+  // 칸마다 끝났다는 알림 (실패가 있으면 [닫기]를 누를 때까지 남김)
+  box.className='cs-upbox'+(fail.length?' stop':' ok');
+  box.innerHTML=`<b>${fail.length?'⚠️':'✅'} ${esc(slotNm)} · ${okN}개 올렸어요${fail.length?` · ${fail.length}개 실패`:''}</b><div class="cs-pbar"><i style="width:100%"></i></div><span>${csSize(total)} · ${sec}초 · ${esc(k.name)}</span>${
+    fail.length?`<span class="fl">${fail.slice(0,5).map(esc).join('<br>')}${fail.length>5?'<br>…':''}<br>안 되는 파일은 칸 이름을 눌러 드라이브 폴더에 직접 넣어도 돼요.</span><div class="cs-btns"><button type="button">닫기</button></div>`:''}`;
+  if(fail.length)box.querySelector('button').onclick=()=>csCardOff(box,0);else csCardOff(box,8000);
+  csPing(fail.length?`${slotNm}: ${okN}개 올림 · ${fail.length}개 실패`:`${slotNm}에 ${okN}개 올렸어요`,k.name);
+  toast(fail.length?`${slotNm}: ${fail.length}개 못 올렸어요`:`${slotNm}에 ${okN}개 올렸어요`);
   try{await csLoadFiles(k.id)}catch(e){}
   rerender();
-  if(fail.length)alert(`${plan.length-fail.length}개는 올렸고, ${fail.length}개는 못 올렸어요.\n\n${fail.slice(0,15).join('\n')}${fail.length>15?'\n…':''}\n\n안 되는 파일은 [드라이브 바로가기]로 그 칸 폴더에 직접 넣어도 돼요.`);
-  else toast(`${plan.length}개를 올렸어요`);
 }
 async function csLoad(force){if(CS&&!force)return;const r=await call('rsInit',TOKEN);CS=Object.assign(CS||{},{fresh:true,cases:(r.cases||[]).filter(x=>!CS_GONE.has(x.id)),slots:r.slots||[],rootUrl:r.rootUrl||'',rootName:r.rootName||'랜섬웨어 진행폴더'});csSave();}
 /* 한 번 연 사건은 기억해 두고 다시 누르면 바로 보여 줌 (뒤에서 새 목록 받아 바뀐 게 있으면 다시 그림) */
@@ -1958,7 +1976,7 @@ function csImpBind(re){const I=CS.imp,L=I.list||[],go=$('csImpGo');
   $('csImpRe').onclick=()=>csImpLoad(re);$('csImpX').onclick=()=>{CS.imp=null;re()};
   if(go)go.onclick=async()=>{const sel=L.filter(f=>I.pick[f.id]);if(!sel.length)return;
     const no=sel.find(f=>!String(f.cname||'').trim());if(no){toast('고객사명을 넣어 주세요: '+no.name);return}
-    if(CS_BUSY){toast('지금 다른 작업 중이에요');return}
+    if(CS_BUSY||CS_UPN){toast('지금 다른 작업 중이에요');return}
     CS_BUSY=true;I.msg={};I.note='';let ok=0;const left=[];
     for(let i=0;i<sel.length;i++){const f=sel[i];I.busy=`불러오는 중 ${i+1}/${sel.length}…`;if(CS.imp===I&&!CS.cur)re();
       try{const r=await call('rsImport',TOKEN,{folderId:f.id,cname:f.cname.trim(),date:f.date||'',kind:I.kind||'랜섬웨어',tidy:!!I.tidy}),s=r.case;ok++;
@@ -2026,7 +2044,7 @@ function csBind(m,re){const k=CS.cur;
     sl.ondragover=e=>{e.preventDefault();e.stopPropagation();sl.classList.add('over')};
     sl.ondragleave=e=>{if(!sl.contains(e.relatedTarget))sl.classList.remove('over')};
     sl.ondrop=async e=>{e.preventDefault();e.stopPropagation();sl.classList.remove('over');
-      if(CS_BUSY){toast('지금 올리는 중이에요');return}
+      if(CS_BUSY){toast('전체 받기가 끝난 뒤에 올려 주세요');return}   // 다른 칸이 올라가는 중이어도 됨
       const list=(await csReadDrop(e.dataTransfer)).filter(x=>!/^(\.|~\$)|^thumbs\.db$|^desktop\.ini$/i.test(x.file.name));
       csUpload(list.map(x=>({file:x.file,slot:i,rel:x.path.split('/').slice(0,-1).join('/')})),re)};});
   const sv=async(contracts)=>{try{const r=await call('rsSave',TOKEN,k.id,{name:$('cs_name').value,cname:$('cs_cname').value,date:$('cs_date').value,kind:$('cs_kind').value,memo:$('cs_memo').value,contracts:contracts||k.contracts||[]});
@@ -2058,16 +2076,31 @@ function csBind(m,re){const k=CS.cur;
 /* 전체 파일 다운로드(zip): 서버에서 8MB씩 받아 브라우저에서 바로 zip으로 묶음 (압축 없이 묶기만 → 빠르고 큰 파일도 됨).
    PC 크롬·엣지는 저장 위치를 먼저 고르고 받는 대로 디스크에 씀(메모리 부담 없음). 그 밖에는 다 받은 뒤 한 번에 저장 */
 async function csZipAll(k){
-  if(CS_BUSY){toast('지금 올리거나 받는 중이에요');return}
+  if(CS_BUSY||CS_UPN){toast('지금 올리거나 받는 중이에요');return}
   const zname=(String(k.name||'사건').replace(/[\\/:*?"<>|]+/g,'_'))+'.zip';
   let writer=null;
   if(window.showSaveFilePicker){
     try{const h=await window.showSaveFilePicker({suggestedName:zname,types:[{description:'ZIP 파일',accept:{'application/zip':['.zip']}}]});writer=await h.createWritable()}
     catch(e){if(e&&e.name==='AbortError')return;writer=null}
   }
-  CS_BUSY=true;
-  const box=document.getElementById('csUpBox')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'csUpBox'}));box.className='cs-upbox';
-  const paint=(title,p,line,f,stage)=>{box.innerHTML=`<b>${title}</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${line}</span>${f?`<span class="f">${esc(f)}</span>`:''}${stage?`<small>${stage}</small>`:''}`};
+  CS_BUSY=true;window.__csZip=true;
+  const box=csCard(),title0=document.title;
+  /* 연결이 끊기면: 저절로 3번 다시 잇고(인터넷이 돌아오길 기다림), 그래도 안 되면 알림을 띄우고 [이어받기]를 기다림.
+     받던 파일의 받던 자리부터 이어서 받음 (창을 닫거나 새로고침하면 처음부터) */
+  const waitNet=ms=>new Promise(r=>{if(navigator.onLine)setTimeout(r,ms);else window.addEventListener('online',()=>setTimeout(r,1500),{once:true})});
+  const stopAsk=(msg,p,line,f)=>new Promise(res=>{box.className='cs-upbox stop';document.title='⚠️ 받기 멈춤 · '+title0;
+    box.innerHTML=`<b>⚠️ 받기가 멈췄어요 ${p}%</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${line}</span>${f?`<span class="f">${esc(f)}</span>`:''}<small>${esc(msg)} · 받은 데까지는 그대로 있어요</small><div class="cs-btns"><button type="button" class="pri" data-z="1">이어받기</button><button type="button" data-z="0">그만두기</button></div>`;
+    const on=()=>done(true),done=v=>{window.removeEventListener('online',on);document.title=title0;res(v)};
+    window.addEventListener('online',on,{once:true});   // 인터넷이 돌아오면 저절로 이어받기
+    box.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>done(b.dataset.z==='1'));
+    csPing('전체 받기가 멈췄어요',`${k.name} · [이어받기]를 눌러 주세요`);toast('받기가 멈췄어요 · [이어받기]를 눌러 주세요');});
+  const chunk=async(fid,s,p,line,f)=>{for(let n=1;;n++){
+      try{return await call('rsChunk',TOKEN,k.id,fid,s)}
+      catch(e){if(!TOKEN||/다시 로그인/.test(e.message||''))throw e;
+        if(n<=3){paint(`🔌 연결이 끊겨서 다시 잇는 중… ${p}%`,p,line,f,`${n}/3번째 다시 시도 · 창은 그대로 두세요`);await waitNet(n*4000);continue}
+        if(!(await stopAsk(e.message||'연결이 끊겼어요',p,line,f)))throw new Error('STOP');
+        n=0;}}};
+  const paint=(title,p,line,f,stage)=>{box.className='cs-upbox';box.innerHTML=`<b>${title}</b><div class="cs-pbar"><i style="width:${p}%"></i></div><span>${line}</span>${f?`<span class="f">${esc(f)}</span>`:''}${stage?`<small>${stage}</small>`:''}`};
   const stay=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',stay);
   try{
     paint('📦 전체 파일 다운로드 준비 중…',0,'파일 목록을 불러오는 중','','');
@@ -2081,7 +2114,7 @@ async function csZipAll(k){
       if(!f.size){ent.push(new Uint8Array(0),true);continue}
       for(let s=0;;){
         paint(`📦 받는 중 ${Math.min(99,Math.floor(done/total*100))}%`,Math.floor(done/total*100),`${i+1}/${L.files.length}개 · ${csSize(done)} / ${csSize(total)}`,f.path+f.name,'다 받을 때까지 창을 닫거나 새로고침하지 마세요');
-        const r=await call('rsChunk',TOKEN,k.id,f.id,s),bin=atob(r.b64||''),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+        const r=await chunk(f.id,s,Math.floor(done/total*100),`${i+1}/${L.files.length}개 · ${csSize(done)} / ${csSize(total)}`,f.path+f.name),bin=atob(r.b64||''),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
         s+=u.length;done+=u.length;const last=!u.length||s>=f.size;ent.push(u,last);if(werr)throw werr;
         if(last)break;
       }
@@ -2090,9 +2123,9 @@ async function csZipAll(k){
     zip.end();await q;if(werr)throw werr;
     if(writer)await writer.close();else ctSaveBlob(new Blob(parts,{type:'application/zip'}),zname);
     paint(`✅ ${L.files.length}개를 zip으로 받았어요`,100,`${csSize(total)} · ${esc(zname)}`,'',L.skip&&L.skip.length?`구글 문서·시트 ${L.skip.length}개는 zip에 못 넣어요 (드라이브 바로가기에서 받아 주세요)`:'');
-    setTimeout(()=>{if(!CS_BUSY)box.remove()},6000);
-  }catch(e){box.remove();toast('전체 다운로드 실패: '+e.message);if(writer){try{await writer.abort()}catch(e2){}}}
-  finally{CS_BUSY=false;window.removeEventListener('beforeunload',stay)}
+    box.classList.add('ok');csCardOff(box,8000);csPing('전체 받기 끝',`${k.name} · ${L.files.length}개`);
+  }catch(e){csCardOff(box,0);toast(e.message==='STOP'?'전체 받기를 그만뒀어요':'전체 다운로드 실패: '+e.message);if(writer){try{await writer.abort()}catch(e2){}}}
+  finally{CS_BUSY=false;window.__csZip=false;document.title=title0;window.removeEventListener('beforeunload',stay)}
 }
 
 /* ═══════ 9. 누적 계약 진행사항 ═══════
@@ -2235,7 +2268,8 @@ function buildNav(){
 }
 /* 알림 종: 수집 프로그램이 요약지표 '알림' 칸에 넣은 Wing 알림·미답변 문의·계정 제재 */
 let BELL_TAB='전체';
-function bellData(){try{return JSON.parse((DATA&&DATA.kpi&&DATA.kpi['알림'])||'{}')}catch(e){return {}}}
+let BELL_SRV=null;   // 서버 bellPoll 결과 (크롬 'KD 윙 알림' 확장이 보낸 것과 수집 프로그램 것 중 새것)
+function bellData(){try{return JSON.parse(BELL_SRV||(DATA&&DATA.kpi&&DATA.kpi['알림'])||'{}')}catch(e){return {}}}
 function bellKey(it){return it.type+'|'+it.title+'|'+(it.text||'')+'|'+(it.count||'')}
 function bellSeen(){try{return JSON.parse(localStorage.getItem('cd_bell_seen')||'[]')}catch(e){return []}}
 /* 새 알림이 오면 PC 화면에 알림 창 띄우기 (이 브라우저에서 [PC 알림 켜기]를 누른 경우만).
@@ -2263,9 +2297,9 @@ async function ntfToggle(){
   try{new Notification('PC 알림을 켰어요',{body:'새 Wing 알림·문의가 오면 여기 떠요. 대시보드 창은 닫지 말고 내려 두세요.',tag:'kd-on'})}catch(e){}
   drawBell();
 }
-async function bellPull(){   // 창을 내려 둔 동안: 알림 칸만 받아 봄
-  try{const r=await call('bellPoll',TOKEN);if(!DATA||!DATA.kpi||!r||r.alert===DATA.kpi['알림'])return;
-    DATA.kpi['알림']=r.alert;drawBell();}catch(e){}
+async function bellPull(){   // 알림 칸만 가볍게 받아 봄 (창을 내려 둔 동안에도)
+  try{const r=await call('bellPoll',TOKEN);if(!r||typeof r.alert!=='string'||r.alert===BELL_SRV)return;
+    BELL_SRV=r.alert;drawBell();}catch(e){}
 }
 /* 폰 앱(1.2 이상): 앱이 15분마다 직접 확인해서 폰 알림으로 띄움. 로그인 정보는 앱 안에만 저장 */
 function appPush(){try{return IN_APP&&KDApp.pushState?KDApp.pushState():''}catch(e){return ''}}
@@ -2277,7 +2311,7 @@ function bellOpts(B){
   let h='';
   const at=B.at?new Date(B.at+':00Z'):null;
   if(ME&&ME.role==='관리자'&&(!at||Date.now()-at>3*3600e3))
-    h+=`<div class="bwarn">Wing 알림 확인이 ${at?'멈춰 있어요 (마지막 '+at.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':'안 되고 있어요'}. 지금은 미답변 문의만 들어와요.<br>사무실 PC 크롬에서 Wing 로그인과 [광고·정산 자동 받기] 확장을 확인해 주세요.</div>`;
+    h+=`<div class="bwarn">Wing 알림 확인이 ${at?'멈춰 있어요 (마지막 '+at.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+')':'안 되고 있어요'}. <br>크롬에 Wing이 로그인돼 있는지, [KD 윙 알림] 확장이 켜져 있는지 확인해 주세요.</div>`;
   if(IN_APP){const st=appPush();
     h+=st?`<div class="bntf"><span>${st==='on'?'폰 알림 켜짐 · 15분마다 확인':st==='denied'?'폰 설정에서 이 앱 알림이 꺼져 있어요':'새 알림을 폰 알림으로 받기'}</span><button class="${st==='on'?'on':''}" onclick="appPushToggle()">${st==='on'?'끄기':'폰 알림 켜기'}</button></div>`
       :`<div class="bntf"><span>폰 알림은 앱 새 버전(1.2)부터 돼요. 앱을 다시 열면 받기 안내가 떠요.</span></div>`;}
@@ -2291,7 +2325,7 @@ function drawBell(){
   const unread=items.filter(it=>!seen.has(bellKey(it))).length;
   const c=$('bellCnt');if(c){c.hidden=!unread;c.textContent=unread>99?'99+':unread;}
   const p=$('bellPanel');if(!p||p.hidden)return;
-  const kinds=['전체','문의','센터','재고','가격','Wing','위반'].filter(k=>k==='전체'||items.some(it=>it.type===k));
+  const kinds=['전체','문의','센터','배송','반품','재고','가격','리뷰','Wing','위반'].filter(k=>k==='전체'||items.some(it=>it.type===k));
   if(!kinds.includes(BELL_TAB))BELL_TAB='전체';
   const list=items.filter(it=>BELL_TAB==='전체'||it.type===BELL_TAB);
   const at=B.at?new Date(B.at+':00Z').toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
@@ -2327,7 +2361,7 @@ async function startApp(){
     const changed=!cached||JSON.stringify(fresh)!==JSON.stringify(cached);
     DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
     if(!cached||(changed&&!['costs','staff','warranty','contract'].includes(TAB))){buildNav();show(TAB,'replace');}
-    autoRefresh();
+    bellPull();autoRefresh();
   }catch(e){if(!cached)document.getElementById('main').innerHTML=`<div class="banner err">${esc(e.message)} <button class="btn" style="margin-left:8px;padding:5px 12px" onclick="startApp()">다시 시도</button></div>`}
 }
 /* 화면을 켜 두면 3분마다 새 데이터를 확인해서 바뀌었으면 자동으로 다시 그림 (입력 화면은 제외) */
@@ -2335,6 +2369,7 @@ function autoRefresh(){
   if(window.__ar)return;window.__ar=setInterval(async()=>{
     if(!TOKEN)return;
     if(document.hidden){if(ntfOn())bellPull();return}
+    bellPull();
     if(document.querySelector('.modal'))return;
     try{const fresh=await call('getData',TOKEN);if(JSON.stringify(fresh)===JSON.stringify(DATA))return;
       DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
@@ -2342,7 +2377,7 @@ function autoRefresh(){
       const y=window.scrollY;buildNav();show(TAB,'replace');window.scrollTo(0,y);
     }catch(e){}
   },180000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN&&Date.now()-(window.__arLast||0)>60000){window.__arLast=Date.now();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN&&Date.now()-(window.__arLast||0)>60000){window.__arLast=Date.now();bellPull();
     call('getData',TOKEN).then(fresh=>{if(JSON.stringify(fresh)===JSON.stringify(DATA))return;DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
       if(!['costs','staff','warranty','contract'].includes(TAB)){const y=window.scrollY;buildNav();show(TAB,'replace');window.scrollTo(0,y)}}).catch(()=>{})}});
 }
@@ -3835,7 +3870,7 @@ async function checkUpdate(manual){
 function updGo(){try{sessionStorage.setItem('cd_upd_from',APP_VER)}catch(e){}location.reload()}
 function updBusy(){   // 지금 바로 새로고침하면 쓰던 내용이 날아갈 수 있으면 그 이유
   if(typeof CDIRTY!=='undefined'&&CDIRTY)return '저장하지 않은 비용 내용이 있어요';
-  if((typeof RP_BUSY!=='undefined'&&RP_BUSY>0)||(typeof CS_BUSY!=='undefined'&&CS_BUSY)||document.getElementById('csUpBox'))return '파일을 올리는 중이에요';
+  if((typeof RP_BUSY!=='undefined'&&RP_BUSY>0)||(typeof CS_BUSY!=='undefined'&&(CS_BUSY||CS_UPN))||document.getElementById('csUpBox'))return '파일을 올리는 중이에요';
   if(UPD.typed&&TAB==='contract'&&typeof CT_MODE!=='undefined'&&((CT_MODE==='rep'&&RP_SUB==='new')||(CT_MODE!=='rep'&&CT_MODE!=='case'&&CT&&CT.sub==='new')))return '쓰는 중인 계약서·보고서가 있어요';
   const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.closest('#main'))return '입력하는 중이에요';
   return '';
