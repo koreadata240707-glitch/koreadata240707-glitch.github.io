@@ -1,6 +1,6 @@
 {
-  "version": "7.0.0.0",
+  "version": "7.1.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "E64A12AA114FA13F857AB5E811934E34A666F5DAECCE89645D8F20AD8B01673C",
-  "notes": "번호를 7.0으로 맞춤 (크롬 KD 윙 알림 확장과 연결)"
+  "sha256": "9FA77F8E937B5AB4B888DA0BC8A930053B1498D3FB33805C3D724AC91BCF9E5B",
+  "notes": "알림을 누르면 새 창 대신 떠 있는 대시보드 창을 앞으로"
 }
