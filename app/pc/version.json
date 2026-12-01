@@ -1,6 +1,6 @@
 {
-  "version": "6.9.0.0",
+  "version": "7.0.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "B67DE35C3D4C6B0409F980209474065BA9F2A2B3F8B97C6FD99BBCB88F709555",
-  "notes": "쿠팡 로그인 팝업이 로그인되면 저절로 닫힘"
+  "sha256": "E64A12AA114FA13F857AB5E811934E34A666F5DAECCE89645D8F20AD8B01673C",
+  "notes": "번호를 7.0으로 맞춤 (크롬 KD 윙 알림 확장과 연결)"
 }
