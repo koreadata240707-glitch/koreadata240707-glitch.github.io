@@ -1,6 +1,6 @@
 {
-  "version": "7.2.0.0",
+  "version": "7.3.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "6FA7D09BD7B503BD2DDA7DBF3C7BD9914C4285736B0AA81B8EE6AD0F6F66ADB0",
-  "notes": "작업표시줄·시계 옆 아이콘을 KD매로 선명하게"
+  "sha256": "BC2F351008B4A298E9944BB8C99F4AC6D430318F8A9094E952FA0F9EDD651C7D",
+  "notes": "번호를 7.3으로 맞춤 (대시보드 종에 Wing 확인 버튼)"
 }
