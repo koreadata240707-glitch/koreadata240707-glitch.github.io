@@ -1,6 +1,6 @@
 {
-  "version": "7.3.0.0",
+  "version": "7.4.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "BC2F351008B4A298E9944BB8C99F4AC6D430318F8A9094E952FA0F9EDD651C7D",
-  "notes": "번호를 7.3으로 맞춤 (대시보드 종에 Wing 확인 버튼)"
+  "sha256": "9EDFC64ED1C6F9919FB3DBB07879E0F54A0BB39FF1036D973D4294759D1022EF",
+  "notes": "번호를 7.4로 맞춤 (창 아이콘 KD매로 통일, 종 탭 닫힘 고침)"
 }
