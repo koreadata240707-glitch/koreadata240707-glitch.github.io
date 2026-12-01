@@ -1,6 +1,6 @@
 {
-  "version": "7.1.0.0",
+  "version": "7.2.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "9FA77F8E937B5AB4B888DA0BC8A930053B1498D3FB33805C3D724AC91BCF9E5B",
-  "notes": "알림을 누르면 새 창 대신 떠 있는 대시보드 창을 앞으로 가져와요"
+  "sha256": "6FA7D09BD7B503BD2DDA7DBF3C7BD9914C4285736B0AA81B8EE6AD0F6F66ADB0",
+  "notes": "작업표시줄·시계 옆 아이콘을 KD매로 선명하게"
 }
