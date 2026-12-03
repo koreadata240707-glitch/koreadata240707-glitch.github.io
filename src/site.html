@@ -101,7 +101,7 @@ tbody tr:hover{background:#fafcff}
 .pill.bad{background:#fee2e2;color:#991b1b}
 .muted{color:var(--sub);font-size:13px}
 .wsub{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}.wsub button{border:0;background:none;padding:10px 14px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.wsub button.on{color:var(--brand);border-bottom-color:var(--brand)}.wbadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;line-height:18px;margin-left:4px}
-.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
+.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpd{width:86px;flex:none;display:flex;flex-direction:column;line-height:1.35;font-size:12px}.wprow .wpb{min-width:150px}.wpd b{font-size:13px;font-variant-numeric:tabular-nums}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}@media (max-width:700px){.wpn{width:calc(100% - 98px)}}@media (max-width:900px){.wprow{flex-wrap:wrap}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
 #bin input,#bin select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}#bin td{vertical-align:middle}
 .wres{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
 .r2{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--sub);padding:3px 0}.r2 b{color:var(--ink);font-weight:600;text-align:right}
@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='7.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='7.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -3802,6 +3802,8 @@ function wProdRow(p){
   let bl;if(bs.length)bl=(bs.length===1?esc(bs[0].name):esc(bs[0].name)+' ~ '+esc(bs[bs.length-1].name))+` · ${bs.length}회 입고 · 총 ${wnum(inTot)}개`;
   else{const sb=wSerials(p).map(x=>x.batch).filter(Boolean).sort((a,b)=>(wBatchDate(a)||a)<(wBatchDate(b)||b)?-1:1);bl=sb.length?(sb.length===1?esc(sb[0]):esc(sb[0])+' ~ '+esc(sb[sb.length-1]))+` · ${sb.length}회 입고`:'입고 차수 없음';}
   return `<div class="wprow" data-prow="${esc(p.id)}">
+    <div class="wpd"><small class="muted">입고일</small>${(()=>{const ds=[...new Set(bs.map(b=>b.date).concat(wSerials(p).map(x=>x.date||wBatchDate(x.batch))).filter(Boolean))].sort();
+      return ds.length?`<b>${esc(ds[0])}</b>${ds.length>1?`<span class="muted">~ ${esc(ds[ds.length-1])}</span>`:''}`:'<b>-</b>'})()}</div>
     <div class="wpn"><b>${esc(p.name||'(이름 없음)')}</b><div class="muted">${esc(p.model||'')} · 보증 ${esc(p.years||'?')}년</div></div>
     <div class="wpb"><span class="pill">${bl}</span>${sp.inQ?`<span class="pill ${sp.now<=2?'bad':''}">교환 예비 ${wnum(sp.now)}</span>`:''}${ser<inTot?`<span class="pill warn">시리얼 ${wnum(inTot-ser)}개 미등록</span>`:''}</div>
     <div class="wpk"><small class="muted">쿠팡 재고</small><b>${k.has?wnum(k.st):'-'}</b></div>
@@ -3815,8 +3817,8 @@ function wMarkRow(){const v=renderWarranty._pf||'';document.querySelectorAll('[d
 function wLoadXlsx(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');
   sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('엑셀 읽기 도구를 불러오지 못했어요'));document.head.appendChild(sc)})}
 function wTemplate(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const L=[['입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간'],['예시) 2026-11-02','SSD 1차','US75 1TB','="00000000000000"','SP01KGBP44US7505','보증 5년']];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='시리얼_입력양식.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
+  const L=[['입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간','박스번호','상태','출고일','거래처','비고']];   // 기본 양식: 제목 한 줄만 (사용자 양식 '제품시리얼_입력양식'과 같은 칸)
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='제품시리얼_입력양식.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 function wDateStr(v){if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
   if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
   const m=String(v||'').trim().match(/(\d{4})[.\-\/년\s]+(\d{1,2})[.\-\/월\s]+(\d{1,2})/);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):String(v||'').trim()}
