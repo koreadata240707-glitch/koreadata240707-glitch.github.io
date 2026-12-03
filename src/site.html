@@ -101,7 +101,7 @@ tbody tr:hover{background:#fafcff}
 .pill.bad{background:#fee2e2;color:#991b1b}
 .muted{color:var(--sub);font-size:13px}
 .wsub{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}.wsub button{border:0;background:none;padding:10px 14px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.wsub button.on{color:var(--brand);border-bottom-color:var(--brand)}.wbadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;line-height:18px;margin-left:4px}
-.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpd{width:86px;flex:none;display:flex;flex-direction:column;line-height:1.35;font-size:12px}.wprow .wpb{min-width:150px}.wpd b{font-size:13px;font-variant-numeric:tabular-nums}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}@media (max-width:700px){.wpn{width:calc(100% - 98px)}}@media (max-width:900px){.wprow{flex-wrap:wrap}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
+.wdrop{border:2px dashed #cbd5e1;border-radius:10px;padding:14px;text-align:center;color:#64748b;font-size:13px;margin:0 0 10px}.wdrop.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpd{width:86px;flex:none;display:flex;flex-direction:column;line-height:1.35;font-size:12px}.wprow .wpb{min-width:150px}.wpd b{font-size:13px;font-variant-numeric:tabular-nums}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}@media (max-width:700px){.wpn{width:calc(100% - 98px)}}@media (max-width:900px){.wprow{flex-wrap:wrap}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
 #bin input,#bin select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}#bin td{vertical-align:middle}
 .wres{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
 .r2{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--sub);padding:3px 0}.r2 b{color:var(--ink);font-weight:600;text-align:right}
@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='7.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='7.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -3845,16 +3845,24 @@ async function wImport(){
     같은 상품명은 한 보증 상품으로 묶이고, 없는 상품은 새로 만들어져요. 이미 있는 시리얼은 건너뛰어요.<br>
     상품명이 원가·마진 품목 이름과 같으면 그 품목에 자동으로 연결돼요.</div>
     <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><label class="btn" style="cursor:pointer">엑셀 파일 고르기<input type="file" id="xf" accept=".xlsx,.xls,.csv" style="display:none"></label><button class="btn-ghost" id="xt">양식 받기</button></div>
+    <div class="wdrop" id="xdrop">또는 엑셀 파일을 이 창에 끌어다 놓으세요</div>
     <div id="xr"></div>`,async d=>{if(!plan){toast('먼저 엑셀 파일을 골라 주세요');return false}await doSave(d);});
   d.querySelector('[data-s]').textContent='넣기';
   let plan=null;
   d.querySelector('#xt').onclick=e=>{e.preventDefault();wTemplate()};
-  d.querySelector('#xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const box=d.querySelector('#xr');box.innerHTML='<div class="muted">읽는 중…</div>';
+  const readF=async f=>{if(!f)return;const box=d.querySelector('#xr');box.innerHTML='<div class="muted">읽는 중…</div>';
     try{await wLoadXlsx();const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:false});
       const ws=wb.Sheets[wb.SheetNames[0]];const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
       const r=wParseRows(aoa);if(r.err){box.innerHTML=`<div class="banner err">${esc(r.err)}</div>`;plan=null;return}
       plan=wPlan(r.rows);plan.bad=r.bad;box.innerHTML=wPlanHtml(plan);}
     catch(err){box.innerHTML=`<div class="banner err">${esc(err.message||err)}</div>`;plan=null}};
+  d.querySelector('#xf').onchange=e=>readF(e.target.files[0]);
+  // 끌어다 놓기: 창 어디에 놓아도 됨 (놓는 동안 안내 칸이 파랗게)
+  const dz=d.querySelector('#xdrop'),isF=e=>[...((e.dataTransfer||{}).types||[])].includes('Files');
+  d.addEventListener('dragover',e=>{if(!isF(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';dz.classList.add('on')});
+  d.addEventListener('dragleave',e=>{if(!d.contains(e.relatedTarget))dz.classList.remove('on')});
+  d.addEventListener('drop',e=>{if(!isF(e))return;e.preventDefault();dz.classList.remove('on');const f=e.dataTransfer.files[0];
+    if(f&&!/\.(xlsx|xls|csv)$/i.test(f.name)){toast('엑셀(.xlsx, .xls) 또는 .csv 파일만 돼요');return}dz.textContent='📄 '+(f?f.name:'');readF(f)});
   const doSave=async d=>{
     const b=d.querySelector('[data-s]');let n=0;const total=plan.prods.length;
     for(const pp of plan.prods){n++;b.textContent=`넣는 중… ${n}/${total}`;
