@@ -224,7 +224,7 @@ tr.click{cursor:pointer}
 .ctform .ctrin input{width:64px;margin:0;padding:7px 8px;text-align:right;font-weight:700}
 .ctform h3.cth{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .ctform label.ctocr{display:inline-flex;align-items:center;border:1px solid var(--brand);color:var(--brand);background:#fff;border-radius:9px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.ctform label.ctocrs{display:inline-flex;gap:6px;flex-wrap:wrap}.cth button.ctclr{background:#fff;border:1px solid #cbd5e1;color:#475569;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 11px;box-shadow:none;line-height:normal}.cth button.ctclr:hover{background:#f8fafc}.ctocr.busy{opacity:.6;pointer-events:none}
+.ctform .ctbtc{grid-column:1/-1}.ctbtc{border:1px solid #fde68a;background:#fffbeb;border-radius:8px;padding:6px 8px;margin:0 0 2px;container-type:inline-size}.ctbtcrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;align-items:end}.ctbtcrow .btn{grid-column:1/-1}.ctform .ctbtcrow .ctbtcwon input{font-weight:700}@container (min-width:400px){.ctbtcrow{grid-template-columns:repeat(3,minmax(0,1fr))}.ctbtcrow .btn{grid-column:auto;justify-self:start}.ctbtcrow .ctbtcwon{grid-column:span 2}}.ctform .ctbtcrow label{font-size:11px;margin:0;white-space:nowrap}.ctbtcrow label a{font-weight:600;color:#92400e}.ctform .ctbtcrow input,.ctform .ctbtcrow select{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:4px 7px;font-size:13px;height:30px;border-radius:7px}.ctbtcrow .btn{padding:0 10px;height:30px;font-size:12.5px;white-space:nowrap}.ctbtcsrc{font-size:11.5px;color:#57534e;line-height:1.5;margin-top:4px;word-break:keep-all}.ctocrs{display:inline-flex;gap:6px;flex-wrap:wrap}.cth button.ctclr{background:#fff;border:1px solid #cbd5e1;color:#475569;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 11px;box-shadow:none;line-height:normal}.cth button.ctclr:hover{background:#f8fafc}.ctocr.busy{opacity:.6;pointer-events:none}
 .ctform input.ctfilled{background:#fef9c3;border-color:#eab308}
 .ctside{position:sticky;top:120px;display:flex;flex-direction:column;gap:12px}
 .ctcalc table{width:100%;border-collapse:collapse;font-size:13px}
@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -865,17 +865,24 @@ const CT_PW=794,CT_PH=1123;   // A4 (96dpi)
 let CT=null;                  // {templates, seals, contracts, cur, sub, tplCache}
 
 /* ---------- 계산 (화면과 PDF 가 같은 함수를 씀) ---------- */
+/* 해커비 BTC: 숫자(소수 8자리까지)와 시세가 둘 다 있을 때만 */
+function ctBtcNum(v){const n=Number(String(v==null?'':v).replace(/[^\d.]/g,''));return isFinite(n)&&n>0?Math.round(n*1e8)/1e8:0}
+function ctBtcStr(v){const n=ctBtcNum(v);return n?n.toFixed(8).replace(/\.?0+$/,''):''}
+function ctBtcOn(f){return !!(f&&ctBtcNum(f.btc)&&ctInt(f.btcPrice)>0)}
+function ctBtcAtTxt(at){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(at||''));if(!m)return '';const h=+m[2];return `${m[1]} ${String(h).padStart(2,'0')}:00~${String((h+1)%24).padStart(2,'0')}:00`}
+function ctBtcNote(b){return `※ 해커비 환산 기준: 해커 요구액 ${b.btc} BTC × 빗썸(KRW-BTC) ${ctBtcAtTxt(b.at)||'기준 시각'} 1시간 평균 시세 ${won(b.price)}원 = ${won(b.calc||b.base)}원 (원 미만 반올림)${b.calc&&b.calc!==b.base?` · 해커비는 ${won(b.base)}원으로 정함`:''}`}
 function ctInt(v){v=Number(String(v==null?'':v).replace(/[^\d.-]/g,''));return isFinite(v)?Math.round(v):0}
 function ctCalc(f){
   const base=ctInt(f.base),rate=Number(f.rate)||0,days=ctInt(f.tripDays),unit=ctInt(f.tripUnit),extra=ctInt(f.extra);
   const svc=Math.round(base*rate/100),trip=days*unit,pay=f.type==='pay';
-  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:'1',unit:base,amt:base,basis:'기준 금액'},
+  const bt=pay&&ctBtcOn(f),btc=bt?ctBtcStr(f.btc):'',bp=bt?ctInt(f.btcPrice):0;
+  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt?btc+' BTC':'1',unit:bt?bp:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
     {k:'svc',name:pay?'결제대행수수료':'서비스 비용',qty:rate+'%',unit:svc,amt:svc,basis:`기준 금액 × ${rate}%`}];
   if(trip)lines.push({k:'trip',name:'출장·작업비',qty:'최소 '+days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
   if(extra)lines.push({k:'extra',name:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:'추가 작업'});
   lines.forEach(l=>{l.vat=Math.round(l.amt/10);l.total=l.amt+l.vat});
   const supply=lines.reduce((s,l)=>s+l.amt,0),vat=lines.reduce((s,l)=>s+l.vat,0);
-  return {base,rate,svc,days,unit,trip,extra,lines,supply,vat,total:supply+vat};
+  return {base,rate,svc,days,unit,trip,extra,lines,supply,vat,total:supply+vat,btc:bt?{btc,price:bp,at:String(f.btcAt||''),base,calc:Math.round(ctBtcNum(f.btc)*bp)}:null};
 }
 function ctKDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''}
 function ctToday(){const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)}
@@ -931,14 +938,15 @@ function ctFill(col,c,vals,k,opt){
         [l.name,l.qty,won(l.unit),won(l.vat),won(l.total)].forEach((x,i)=>td[i]&&ctCellSet(td[i],x));sum.before(r);});
       it.remove();const sc=[...sum.cells];const tail=[won(k.supply),won(k.vat),won(k.total)];
       for(let i=0;i<3;i++){const td=sc[sc.length-3+i];if(td)ctCellSet(td,tail[i]);}
-      sum.setAttribute('data-sum',k.total);}}
+      sum.setAttribute('data-sum',k.total);}
+    if(k.btc){const p=document.createElement('p');p.className='MsoNormal';p.setAttribute('data-ct','btc');p.style.cssText='margin:4pt 0 0;font-size:9pt;line-height:140%';p.textContent=ctBtcNote(k.btc);tb.after(p);}}
   col.querySelectorAll('div[data-ct=gen]').forEach(d=>{
     const cell='border:solid windowtext 1.0pt;padding:2.5pt 6pt;font-size:10pt;line-height:140%';
     d.innerHTML=`<p class=MsoNormal style="margin:8pt 0 4pt;font-size:10pt;font-weight:bold">[비용 계산표]</p>
       <table class=MsoTableGrid style="border-collapse:collapse;width:100%;font-family:inherit" data-sum="${k.total}">
       <tr>${['항목','산정 기준','공급가액(원)','부가세(원)','합계(원)'].map(h=>`<td style="${cell};background:#f2f2f2;text-align:center;font-weight:bold">${h}</td>`).join('')}</tr>
-      ${k.lines.map(l=>`<tr><td style="${cell}">${esc(l.name)}</td><td style="${cell}">${esc(l.k==='base'?'-':l.basis)}</td><td style="${cell};text-align:right">${won(l.amt)}</td><td style="${cell};text-align:right">${won(l.vat)}</td><td style="${cell};text-align:right">${won(l.total)}</td></tr>`).join('')}
-      <tr><td style="${cell};font-weight:bold" colspan=2>합계 (최종 계약 금액, 부가세 포함)</td><td style="${cell};text-align:right;font-weight:bold">${won(k.supply)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.vat)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.total)}</td></tr></table>`;
+      ${k.lines.map(l=>`<tr><td style="${cell}">${esc(l.name)}</td><td style="${cell}">${esc(l.k==='base'?(k.btc?l.basis:'-'):l.basis)}</td><td style="${cell};text-align:right">${won(l.amt)}</td><td style="${cell};text-align:right">${won(l.vat)}</td><td style="${cell};text-align:right">${won(l.total)}</td></tr>`).join('')}
+      <tr><td style="${cell};font-weight:bold" colspan=2>합계 (최종 계약 금액, 부가세 포함)</td><td style="${cell};text-align:right;font-weight:bold">${won(k.supply)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.vat)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.total)}</td></tr></table>${k.btc?`<p class=MsoNormal style="margin:4pt 0 0;font-size:9pt;line-height:140%">${esc(ctBtcNote(k.btc))}</p>`:''}`;
   });
   const lines=String(c.f.special||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
   col.querySelectorAll('div[data-sp]').forEach(d=>{
@@ -1132,6 +1140,16 @@ async function renderContract(m,head){
   if(sub==='list')ctListView(b,m);else if(sub==='tpl')ctTplView(b,m);else ctFormView(b,m);
 }
 function ctMineList(x){return (x.sec==='ind')===(CT_MODE==='ind')}
+function ctBtcFields(f){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(f.btcAt||'')),now=new Date(Date.now()+9*3600e3-3600e3);
+  const day=m?m[1]:now.toISOString().slice(0,10),hr=m?+m[2]:now.getUTCHours();
+  return `<div class="ctbtc wide" title="해커비(원) = BTC × 빗썸 1시간 평균 · 아래 기준 금액에 채워지고, 기준 금액은 직접 고칠 수 있어요"><div class="ctbtcrow">
+    <label>시세 날짜<input id="ct_btcDay" type="date" value="${esc(day)}"></label>
+    <label>시세 시각 <a href="#" id="ctBtcNow">지금 실시간 시세</a><select id="ct_btcHour">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===hr?' selected':''}>${h}~${h+1}시</option>`).join('')}</select></label>
+    <button type="button" class="btn sec" id="ctBtcLoad">${f.btcPrice?'다시 불러오기':'빗썸 불러오기'}</button>
+    <label>해커비 BTC<input id="ct_btc" inputmode="decimal" placeholder="0.35" value="${esc(f.btc||'')}"></label>
+    <label class="ctbtcwon">= 해커비 (원) <a href="#" id="ctBtcChk" hidden>빗썸 확인</a><input id="ct_btcWon" class="num" readonly placeholder="BTC 넣고 [빗썸 불러오기]" value="${ctBtcOn(f)?won(Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice))):''}"></label>
+    <input type="hidden" id="ct_btcPrice" value="${f.btcPrice?won(f.btcPrice):''}">
+    </div><div class="ctbtcsrc" id="ctBtcSrc" hidden></div></div>`}
 function ctIn(id,label,val,o){o=o||{};return `<label class="${o.wide?'wide':''}">${label}<input id="ct_${id}" value="${esc(val==null||val==='undefined'||val==='null'?'':val)}"${o.num?' class="num" inputmode="numeric"':''}${o.type?` type="${o.type}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.ro?' readonly':''}></label>`}
 function ctFormView(b,m){
   const c=CT.cur,f=c.f,lock=c.status==='체결'||c.status==='취소',nda=c.type==='nda',ind=ctIsInd(c);
@@ -1160,7 +1178,7 @@ function ctFormView(b,m){
       :`<label class="wide">우리 담당자 선택<select id="ctOurPick">${(CT.ours||[]).map((o,i)=>`<option value="${i}"${o.mgr===f.our_mgr&&o.tel===f.our_tel?' selected':''}>${esc(o.mgr)} · ${esc(o.tel)}</option>`).join('')}<option value=""${(CT.ours||[]).some(o=>o.mgr===f.our_mgr&&o.tel===f.our_tel)?'':' selected'}>직접 입력</option></select></label>`
         +ctIn('our_mgr','우리 담당자(직책)',f.our_mgr,{ph:'예: 홍길동(대리)'})+ctIn('our_tel','우리 연락처',f.our_tel,{ph:'010-0000-0000'})+ctIn('our_email','우리 Email',f.our_email,{ph:'name@koreadr.kr'})}</div>
     ${nda?'':`<h3>비용 (자동 견적)</h3>
-    <div class="ctrow">${ctIn('base',c.type==='pay'?'기준 금액 (해커비, 원) *':'기준 금액 (원) *',f.base?won(f.base):'',{num:1,ph:'0',wide:1})}
+    <div class="ctrow">${c.type==='pay'?ctBtcFields(f):''}${ctIn('base',c.type==='pay'?'기준 금액 (해커비, 원) *':'기준 금액 (원) *',f.base?won(f.base):'',{num:1,ph:'0',wide:1})}
       <div class="ctlab wide">${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div>
       ${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
       ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}</div>`}
@@ -1195,7 +1213,12 @@ function ctFormView(b,m){
     </div></div>`;
   const read=()=>{const g=id=>{const e=$('ct_'+id);return e?e.value:undefined};
     ['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email','date','recDate','ndaFrom','ndaTo','our_mgr','our_tel','our_email','special','caseName'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=v});
-    ['base','tripDays','tripUnit','extra'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});};
+    ['base','tripDays','tripUnit','extra'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});
+    if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';
+      /* BTC·시세가 바뀔 때만 기준 금액을 다시 채움. 그 뒤 기준 금액은 직접 고칠 수 있음 */
+      const bi=$('ct_base'),key=f.btc+'|'+f.btcPrice;if(bi){if(bi.dataset.btcKey!==undefined&&bi.dataset.btcKey!==key&&ctBtcOn(f)){f.base=Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice));bi.value=won(f.base)}bi.dataset.btcKey=key}
+      const bw=$('ct_btcWon');if(bw)bw.value=ctBtcOn(f)?won(Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice))):'';
+      }};
   const syncRate=()=>{if(nda)return;const b=ctInt(f.base),t=ctTier(b);if(ind)f.rateAuto=false;if(f.rateAuto)f.rate=t[1];
     const r=$('ctRates');if(!r)return;r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',Number(x.dataset.r)===Number(f.rate)));
     const ri=$('ct_rate');if(ri&&document.activeElement!==ri)ri.value=f.rate;
@@ -1239,6 +1262,24 @@ function ctFormView(b,m){
       if(!ind){CT.mine=Object.assign({},o);call('ctOurPref',TOKEN,o).catch(()=>{});}};
     ['our_mgr','our_tel','our_email'].forEach(k=>{const e=$('ct_'+k);if(e)e.addEventListener('input',()=>{const i=(CT.ours||[]).findIndex(o=>o.mgr===$('ct_our_mgr').value&&o.tel===$('ct_our_tel').value&&o.email===$('ct_our_email').value);op.value=i<0?'':String(i)})});}
   const bz=$('ctBiz');if(bz)bz.onchange=()=>{const file=bz.files[0];bz.value='';ctBizRead(file,f,lock,drawCalc)};
+  const bl=$('ctBtcLoad');if(bl)bl.onclick=async()=>{if(lock)return;read();const day=$('ct_btcDay').value,h=+$('ct_btcHour').value;
+    if(!day){toast('시세 기준 날짜를 골라 주세요');return}const st=new Date(`${day}T${String(h).padStart(2,'0')}:00:00+09:00`);
+    if(st.getTime()>Date.now()){toast('아직 오지 않은 시각이에요');return}
+    bl.disabled=true;let t0=bl.textContent;bl.textContent='불러오는 중…';
+    try{const to=new Date(st.getTime()+3600e3+9*3600e3).toISOString().slice(0,19).replace('T',' ');
+      const r=await fetch('https://api.bithumb.com/v1/candles/minutes/60?market=KRW-BTC&count=1&to='+encodeURIComponent(to));if(!r.ok)throw new Error('빗썸 응답 '+r.status);
+      const cd=(await r.json())[0],want=`${day}T${String(h).padStart(2,'0')}`;
+      if(!cd||String(cd.candle_date_time_kst||'').slice(0,13)!==want)throw new Error('그 시각의 거래 기록이 없어요');
+      const avg=Math.round(cd.candle_acc_trade_price/cd.candle_acc_trade_volume);if(!(avg>0))throw new Error('평균을 계산하지 못했어요');
+      $('ct_btcPrice').value=won(avg);read();drawCalc();
+      const sx=$('ctBtcSrc');if(sx)sx.innerHTML=`${esc(ctBtcAtTxt(day+' '+h))} 1시간 봉: 시가 ${won(Math.round(cd.opening_price))} · 고가 ${won(Math.round(cd.high_price))} · 저가 ${won(Math.round(cd.low_price))} · 종가 ${won(Math.round(cd.trade_price))}<br>`+
+        `평균 = 거래대금 ${won(Math.round(cd.candle_acc_trade_price))}원 ÷ 거래량 ${(+cd.candle_acc_trade_volume).toFixed(4)} BTC = ${won(avg)}원 · <a href="https://www.bithumb.com/react/trade/chart/BTC-KRW" target="_blank" rel="noopener">빗썸 차트에서 보기 ↗</a>`;t0='다시 불러오기';const ck=$('ctBtcChk');if(ck)ck.hidden=false;
+      toast(`빗썸 ${ctBtcAtTxt(day+' '+h)} 1시간 평균 ${won(avg)}원${st.getTime()+3600e3>Date.now()?' (아직 진행 중인 1시간이에요)':''}`)}
+    catch(e){toast('시세를 불러오지 못했어요: '+(e.message||e)+' · 직접 넣어도 돼요')}finally{bl.disabled=false;bl.textContent=t0}};
+  ['ct_btcDay','ct_btcHour'].forEach(id=>{const e=$(id);if(e)e.onchange=()=>{const p=$('ct_btcPrice'),ck=$('ctBtcChk'),sx=$('ctBtcSrc');if(ck)ck.hidden=true;if(sx)sx.hidden=true;bl.textContent='빗썸 불러오기';if(p&&p.value){p.value='';read();drawCalc();toast('시각을 바꿨어요 · [빗썸 불러오기]를 다시 눌러 주세요')}}});
+  const nw=$('ctBtcNow');if(nw)nw.onclick=e=>{e.preventDefault();if(lock||!bl)return;const k=new Date(Date.now()+9*3600e3);
+    $('ct_btcDay').value=k.toISOString().slice(0,10);$('ct_btcHour').value=String(k.getUTCHours());bl.onclick()};
+  const ck0=$('ctBtcChk');if(ck0)ck0.onclick=e=>{e.preventDefault();const sx=$('ctBtcSrc');if(sx)sx.hidden=!sx.hidden};
   const bc=$('ctBizClr');if(bc)bc.onclick=()=>{if(lock||!confirm('고객사(갑) 정보 칸을 모두 비울까요? (계약 정보·비용은 그대로)'))return;['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email'].forEach(k=>{f[k]='';const e=$('ct_'+k);if(e){e.value='';e.classList.remove('ctfilled')}});drawCalc();toast('고객사 정보를 비웠어요')};
   $('ctSave').onclick=()=>ctSaveNow(b,m);
   $('ctPrev').onclick=()=>{read();ctPreview(c,'view')};
