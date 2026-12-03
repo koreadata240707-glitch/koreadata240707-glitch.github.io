@@ -460,7 +460,7 @@ tr.click{cursor:pointer}
 .cs-upbox .cs-btns{display:flex;gap:6px;margin-top:4px}.cs-upbox .cs-btns button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 0;font:inherit;font-weight:700;cursor:pointer}.cs-upbox .cs-btns button.pri{background:var(--brand);border-color:var(--brand);color:#fff}.cs-upbox.stop{border-color:#f59e0b;background:#fffbeb}.cs-upbox.ok{border-color:#86efac}.cs-upbox .fl{color:#b91c1c;font-size:11.5px;white-space:normal}
 .cs-upbox b{font-size:16px;color:#0f172a}.cs-upbox .cs-pbar{height:10px;margin:2px 0}.cs-upbox .f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}.cs-upbox small{color:#b45309;font-size:11.5px}
 .cs-pbar{height:8px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-bottom:4px}.cs-pbar i{display:block;height:100%;background:var(--brand);transition:width .2s}
-.ct-casenote{font-size:12.5px;line-height:1.6;color:#334155;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px}.ct-casenote a{color:#0f766e;font-weight:700;cursor:pointer;text-decoration:underline}.ct-casenote .btn{display:block;width:100%;margin-top:8px;padding:7px 10px;font-size:13px}
+.cttax table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;table-layout:fixed}.cttax th{text-align:left!important;background:#f1f5f9!important;color:#334155;font-size:12px;padding:5px 6px;position:static!important}.cttax td{padding:4px 6px;border-top:1px solid #e2e8f0;text-align:left!important;vertical-align:top;white-space:normal!important;overflow-wrap:anywhere}.cttax td:first-child{color:#475569;width:76px}.cttax td:last-child{width:96px;text-align:right!important;padding-right:0}.cttax tr.tot td{font-weight:700}.cttax .cpb{font-size:11.5px;padding:2px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;cursor:pointer;margin-left:3px}.cttax .cpb:active{background:#e2e8f0}.cttax-who{font-size:12.5px;line-height:1.6;color:#334155;background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:7px 10px;margin-top:6px}.cttax .cttrow{display:flex;gap:4px;align-items:center}.cttax .cttin{flex:1;min-width:0;width:100%;box-sizing:border-box;font-size:12.5px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;margin:0 0 2px}.cttax-x{width:100%;margin-top:8px;background:#15803d}.cttax-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.cttax-btns .btn{flex:1;text-align:center;text-decoration:none}.ct-casenote{font-size:12.5px;line-height:1.6;color:#334155;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;padding:8px 10px}.ct-casenote a{color:#0f766e;font-weight:700;cursor:pointer;text-decoration:underline}.ct-casenote .btn{display:block;width:100%;margin-top:8px;padding:7px 10px;font-size:13px}
 .ct-2line{display:flex;flex-direction:column;align-items:center;line-height:1.25}.ct-2line .ct-sub{font-size:11.5px;font-weight:500;opacity:.9;margin-top:2px}
 .rpcase{border:1px solid #99f6e4;background:#f0fdfa;border-radius:12px;padding:10px 12px;margin:12px 0}.rpcase:empty{display:none}
 .rpcase-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}.rpcase-h select{width:auto;max-width:100%;margin:0;padding:6px 8px;font-size:13px}
@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='7.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='7.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1187,6 +1187,7 @@ function ctFormView(b,m){
         <div class="muted" style="font-size:12px;line-height:1.6">PDF 파일명: ${esc(ctFileName(c))}</div>
         <div class="ct-casenote" id="ctCaseNote">📁 [PDF 계약서 생성]을 누르면 <b>1. 사건 자료함</b>의 <b>${ctCaseSlot(c)}</b> 칸에도 자동 저장돼요 (${c.f&&c.f.sec==='ind'?'건명':'고객사명'}이 같은 사건)${c.id?' · 확인 중…':''}</div>
       </div>
+      ${ind&&!nda?'<div class="card cttax" id="ctTax"></div>':''}
       ${c.id?`<div class="card"><b>파일</b><div class="ctfiles" style="font-size:13px;line-height:1.9;margin-top:6px">${(c.files||[]).length?(c.files||[]).slice().reverse().map(x=>`<div>${x.kind==='signed'?'✍️ 서명본':x.kind==='pdf'?'📄 발행본':'📝 초안'} v${x.ver||'-'} · <a data-fid="${esc(x.fid)}" data-fn="${esc(x.name)}">${esc(x.name)}</a> <span class="muted">${esc(x.at||'')}</span></div>`).join(''):'<span class="muted">아직 없어요</span>'}</div>
         <label class="btn sec" style="margin-top:8px;display:flex;justify-content:center;cursor:pointer">서명 완료된 계약서 올리기<input type="file" id="ctSigned" accept=".pdf,.jpg,.jpeg,.png" hidden></label></div>
       <div class="card"><b>버전 (${vs.length})</b><div class="ctlog" style="margin-top:6px">${vs.map(v=>`<div>v${v.ver} · ${esc(v.at)} · ${esc(v.by)}${v.body?' · 본문 수정':''}${v.ver!==c.ver?` · <a href="#" data-vv="${v.ver}">이 버전 보기</a>`:' · <b>지금</b>'}</div>`).join('')}</div>
@@ -1210,7 +1211,7 @@ function ctFormView(b,m){
       <tr><td>추가 작업비</td><td>${won(k.extra)}</td></tr>
       <tr><td><b>공급가액</b></td><td>${won(k.supply)}</td></tr>
       <tr><td>부가세 <span class="muted">10%</span></td><td>${won(k.vat)}</td></tr>
-      <tr class="tot"><td>최종 계약 금액</td><td>${won(k.total)}원</td></tr></table>`;};
+      <tr class="tot"><td>최종 계약 금액</td><td>${won(k.total)}원</td></tr></table>`;if(ind)ctTaxDraw(f,k);};
   drawCalc();ctApprView(c,m);
   const form=$('ctForm');
   if(lock)form.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true);
@@ -1799,6 +1800,67 @@ async function rpPreview(R,mode){
 }
 
 /* 2번·0번 계약서 화면: 만든 PDF(초안·정식·서명본)가 들어갈 1번 사건 안내 (복사는 서버가 PDF 만들 때 자동으로) */
+/* 세금계산서 — 공급자 = 을(개인사업자), 공급받는자 = 갑(법인). 홈택스에는 발급 API가 없어서
+   ① 홈택스 일괄발급 엑셀(공식 '엑셀 업로드 양식(전자세금계산서-일반)'과 같은 칸)  ② 건별 발급에 붙여넣을 값(복사 버튼).
+   예전에 홈택스에서 발급하던 대로 품목 1줄 · 수량 1 · 청구(바꿀 수 있음) */
+const CT_HTX={"head": ["엑셀 업로드 양식(전자세금계산서-일반(영세율)) - 100건 이하", "○ 필수항목(주황색)은 반드시 입력하셔야 합니다.\n     > 아래 '항목설명' 및 '올바른 예시' 시트를 참고하여 작성하시기 바랍니다.", "○ 임의로 양식을 변경[행 또는 열 추가 삭제 등]하는 경우 발급시 오류가 발생할 수 있으므로, 정해진 양식으로 작성하시기 바랍니다\n     > 실제 업로드할 DATA는 7행부터 입력하여야 하며, 최대 100건까지 입력이 가능합니다.(100건 초과 자료는 처리 안되며, 발급은 최대 50건씩 처리가능합니다)", "     > 거래한 재화 또는 용역에 맞는 전자(세금)계산서 종류코드(01, 02)를 정확히 입력하셔야 합니다.\n     > 품목은 1건 이상 입력해야 합니다.\n     > 공급받는자 등록번호는 사업자등록번호, 주민등록번호를 입력할 수 있습니다. \n        외국인의 경우 공급받는자 등록번호(C열)에 '9999999999999'를 입력하시고, 비고란(N열)에  외국인등록번호 또는 여권번호를 입력하시기 바랍니다.\n     > 마지막 열(오른쪽 끝)의 '영수(01), 청구(02)'는 필수 항목이니 누락하지 마시기 바랍니다.(영수 : 대가를 받은 경우, 청구 : 대가를 아직 못 받은 경우)", "○ 처음 사용자께서는 '올바른 예시' 시트에 있는 내용을 복사ᆞ붙여넣기 하신 후 내용을 수정하시면 오류 없이 쉽게 발급하실 수 있습니다.\n     > 오류발생시 '잘못된 예시' 시트에 있는 내용들을 참고하시면 대표적인 오류 원인을 확인할 수 있습니다. \n○ 발급가능한 파일 확장자는 XLS, XLSX 입니다.\n○ 일괄발급에 도움을 받고자 하시면 국세상담센터(국번없이 126번→ 1번 → 2번)로 문의주시기 바랍니다."], "hdr": ["전자(세금)계산서 종류\n(01:일반, 02:영세율)", "작성일자", "공급자 등록번호\n(\"-\" 없이 입력)", "공급자\n 종사업장번호", "공급자 상호", "공급자 성명", "공급자 사업장주소", "공급자 업태", "공급자 종목", "공급자 이메일", "공급받는자 등록번호\n(\"-\" 없이 입력)", "공급받는자 \n종사업장번호", "공급받는자 상호 ", "공급받는자 성명", "공급받는자 사업장주소", "공급받는자 업태", "공급받는자 종목", "공급받는자 이메일1", "공급받는자 이메일2", "공급가액\n합계", "세액\n합계", "비고", "일자1\n(2자리, 작성년월 제외)", "품목1", "규격1", "수량1", "단가1", "공급가액1", "세액1", "품목비고1", "일자2\n(2자리, 작성년월 제외)", "품목2", "규격2", "수량2", "단가2", "공급가액2", "세액2", "품목비고2", "일자3\n(2자리, 작성년월 제외)", "품목3", "규격3", "수량3", "단가3", "공급가액3", "세액3", "품목비고3", "일자4\n(2자리, 작성년월 제외)", "품목4", "규격4", "수량4", "단가4", "공급가액4", "세액4", "품목비고4", "현금", "수표", "어음", "외상미수금", "영수(01),\n청구(02)"], "widths": [18.78, 8.78, 13.78, 12, 12, 10, 23.11, 10, 10, 16.56, 17.67, 11.33, 13.78, 13.78, 19.67, 13.78, 13.78, 16.67, 18.89, 8.78, 6.78, 4.22, 10.44, 10, 13, 5.33, 5.78, 8.78, 6.78, 8.44, 10.33, 10, 13, 5.11, 5.78, 8.78, 6.78, 8.44, 10, 9.33, 10.89, 5.11, 5.78, 8.78, 6.78, 8.44, 9.56, 9.33, 10.89, 5.11, 5.78, 8.78, 6.78, 8.44, 7.78, 6.78, 7.78, 9.33, 8]};   // 공식 양식 1~6행 글자 그대로 {head:[1~5행], hdr:[6행 59칸], widths}
+let CT_TAXV={};         // 계약서별로 화면에서 고친 품목명·작성일자·영수/청구 (저장 안 함)
+function ctTaxVal(f,k){const c=(CT&&CT.cur)||{},V=CT_TAXV[c.id||'new']||(CT_TAXV[c.id||'new']={});
+  const e=((CT&&CT.inds)||{})[f.eul]||{};
+  return {V,e,eno:String(e.bizno||'').replace(/\D/g,''),no:String(f.bizno||'').split('/')[0].replace(/\D/g,''),
+    d:V.date||String(f.date||'').slice(0,10),item:V.item!=null?V.item:(String(f.caseName||'').replace(/\s*의\s*건$/,'').trim()+' 데이터복구').trim(),kind:V.kind||'02'};}
+function ctTaxDraw(f,k){const t=$('ctTax');if(!t)return;
+  const {V,e,no,d,item,kind}=ctTaxVal(f,k);
+  const cp=(lab,v,b)=>v?`<button type="button" class="cpb" data-cp="${esc(v)}" data-lab="${esc(lab)}">${b||'복사'}</button>`:'<span class="muted">비어 있음</span>';
+  const row=(lab,v,show)=>`<tr><td>${lab}</td><td>${esc(show==null?v||'':show)}</td><td>${cp(lab,v)}</td></tr>`;
+  const warn=[no.length!==10?'갑 사업자등록번호가 10자리가 아니에요':'',!f.email?'갑 이메일이 없으면 계산서 메일이 안 가요':'',!d?'작성일자(계약일)가 비어 있어요':'',!(k.supply>0)?'금액이 0원이에요':''].filter(Boolean);
+  t.innerHTML=`<b>🧾 세금계산서 (홈택스)</b>
+    <div class="cttax-who">발급하는 곳: <b>${esc(e.name||'을 미선택')}</b> ${esc(e.bizno||'')} — 홈택스에 <b>이 사업자 인증서</b>로 로그인<br>
+      · <b>엑셀</b>: 계산서·영수증·카드 › 전자(세금)계산서 발급 › <b>일괄발급</b> › 아래 [엑셀 저장] 파일 올리기 › 발급 <span class="muted">(02~21시)</span><br>
+      · 또는 <b>건별 발급</b> 화면에 아래 값을 복사해서 붙여넣기</div>
+    ${warn.length?`<div class="ctwarn" style="margin:6px 0">${warn.map(esc).join('<br>')}</div>`:''}
+    <table><tr><th colspan=3>공급받는자 (갑)</th></tr>
+      ${row('등록번호',no,no?no.replace(/^(\d{3})(\d{2})(\d{5})$/,'$1-$2-$3'):'')}${row('상호',f.cname)}${row('성명',f.ceo)}${row('사업장 주소',f.addr)}${row('업태',f.biztype)}${row('종목',f.bizitem)}${row('이메일',f.email)}
+      <tr><th colspan=3>작성일자 · 품목</th></tr>
+      <tr><td>작성일자</td><td colspan=2><div class="cttrow"><input type="date" class="cttin" data-v="date" value="${esc(d)}">${cp('작성일자',d)}</div></td></tr>
+      <tr><td>품목</td><td colspan=2><div class="cttrow"><input class="cttin" data-v="item" value="${esc(item)}" maxlength="50">${cp('품목',item)}</div><span class="muted">수량 1 · 단가 = 공급가액</span></td></tr>
+      <tr><td>공급가액</td><td>${won(k.supply)}</td><td>${cp('공급가액',String(k.supply))}</td></tr>
+      <tr><td>세액</td><td>${won(k.vat)}</td><td>${cp('세액',String(k.vat))}</td></tr>
+      <tr class="tot"><td>합계</td><td>${won(k.total)}원</td><td></td></tr>
+      <tr><td>영수/청구</td><td colspan=2><select class="cttin" data-v="kind"><option value="02"${kind==='02'?' selected':''}>청구 (아직 대금을 못 받음)</option><option value="01"${kind==='01'?' selected':''}>영수 (대금을 받음)</option></select></td></tr></table>
+    <button type="button" class="btn cttax-x" id="ctTaxX">엑셀 저장 (홈택스 일괄발급용)</button>
+    <div class="cttax-btns"><button type="button" class="btn sec" id="ctTaxAll">전체 복사 (메모용)</button><a class="btn sec" href="https://www.hometax.go.kr" target="_blank" rel="noopener">홈택스 열기</a></div>
+    <div class="muted" style="font-size:11.5px;line-height:1.5;margin-top:6px">금액은 계약서 견적 합계예요 (항목별: ${k.lines.filter(l=>l.amt).map(l=>esc(l.name)+' '+won(l.amt)).join(' · ')}).</div>`;
+  const put=(v,lab)=>{const ok=()=>toast('복사했어요: '+lab),fb=()=>{const a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){toast('복사가 안 돼요. 직접 선택해서 복사해 주세요')}a.remove()};
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(ok,fb);else fb();};
+  t.oninput=t.onchange=ev=>{const x=ev.target;if(!x.dataset||!x.dataset.v)return;V[x.dataset.v]=x.value;
+    const b=x.closest('tr').querySelector('.cpb');if(b)b.dataset.cp=x.value;};
+  t.onclick=ev=>{const b=ev.target.closest('.cpb');if(b){put(b.dataset.cp,b.dataset.lab);return}
+    if(ev.target.id==='ctTaxAll'){const z=ctTaxVal(f,k);put([`[공급자] ${e.name||''} ${e.bizno||''}`,`[공급받는자] 등록번호 ${z.no} / 상호 ${f.cname||''} / 성명 ${f.ceo||''}`,
+      `주소 ${f.addr||''} / 업태 ${f.biztype||''} / 종목 ${f.bizitem||''} / 이메일 ${f.email||''}`,`작성일자 ${z.d} / 품목 ${z.item} / 수량 1`,
+      `공급가액 ${k.supply} / 세액 ${k.vat} / 합계금액 ${k.total} / ${z.kind==='01'?'영수':'청구'}`].join('\n'),'세금계산서 전체');}
+    if(ev.target.id==='ctTaxX')ctTaxXlsx(f,k,ev.target);};
+}
+/* 홈택스 일괄발급 엑셀: 공식 양식과 같은 1~6행 + 7행에 이 계약서 1건. 모든 칸은 글자(텍스트)로 — 양식의 7행도 텍스트 서식(@) */
+async function ctTaxXlsx(f,k,btn){
+  const {e,eno,no,d,item,kind}=ctTaxVal(f,k),ymd=d.replace(/-/g,'');
+  const bad=[eno.length!==10?'을(개인사업자)을 골라 주세요':'',no.length!==10?'갑 사업자등록번호(10자리)를 확인해 주세요':'',!/^\d{8}$/.test(ymd)?'작성일자를 넣어 주세요':'',!item.trim()?'품목을 넣어 주세요':'',!(k.supply>0)?'금액이 0원이에요':''].filter(Boolean);
+  if(bad.length){toast(bad[0]);return}
+  const r=new Array(59).fill(null),S=v=>(v==null||v==='')?null:String(v);
+  Object.entries({0:'01',1:ymd,2:eno,4:e.name,5:e.ceo,6:e.addr,7:e.biztype,8:e.bizitem,9:f.our_email,
+    10:no,12:f.cname,13:f.ceo,14:f.addr,15:f.biztype,16:f.bizitem,17:f.email,19:k.supply,20:k.vat,
+    22:ymd.slice(6,8),23:item.trim(),25:'1',26:k.supply,27:k.supply,28:k.vat,58:kind}).forEach(([i,v])=>r[i]=S(v));
+  if(btn){btn.disabled=true;btn.textContent='만드는 중…'}
+  try{await wLoadXlsx();
+    const ws=XLSX.utils.aoa_to_sheet(CT_HTX.head.map(x=>[x]).concat([CT_HTX.hdr,r]));
+    for(let c=0;c<59;c++){const a=XLSX.utils.encode_cell({r:6,c});if(ws[a]){ws[a].t='s';ws[a].z='@'}}
+    ws['!cols']=CT_HTX.widths.map(w=>({wch:w}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'엑셀업로드양식');
+    const nm=`홈택스일괄발급_${e.name||'을'}_${item.trim()}_${ymd}.xlsx`.replace(/[\\/:*?"<>|]+/g,'_');
+    XLSX.writeFile(wb,nm,{bookType:'xlsx'});toast('엑셀을 저장했어요 · 홈택스 일괄발급에 올리면 돼요');
+  }catch(err){toast('엑셀 저장 실패: '+(err.message||err))}
+  finally{if(btn){btn.disabled=false;btn.textContent='엑셀 저장 (홈택스 일괄발급용)'}}
+}
 async function ctCaseNote(c){const el=$('ctCaseNote');if(!el)return;
   const go=async id=>{ctSetMode('case');try{if(!CS||!CS.slots)await csLoad(true);CS.newForm=null;CS.cur=null;await csLoadFiles(id)}catch(e){toast(e.message)}show('contract')};
   const paint=list=>{if(!el.isConnected)return;
