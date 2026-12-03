@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1870,8 +1870,10 @@ async function ctCaseNote(c){const el=$('ctCaseNote');if(!el)return;
     el.innerHTML=`📁 <b>1. 사건 자료함</b>에 이 고객사 사건이 없어요. 사건을 만들면 PDF가 그 사건의 <b>${ctCaseSlot(c)}</b> 칸에 자동 저장돼요.<button type="button" class="btn sec" id="ctMkCase">1. 사건 자료함에 사건 만들기</button>`;
     $('ctMkCase').onclick=async()=>{const nm=(c.f.sec==='ind'?String(c.f.caseName||'').replace(/\s*의\s*건$/,''):String(c.f.cname||'')).trim();
       if(!nm){toast(c.f.sec==='ind'?'"~의 건"을 먼저 넣고 저장해 주세요':'고객사명을 먼저 넣고 저장해 주세요');return}
-      const d=ctToday();try{toast('사건 만드는 중…');const r=await call('rsCreate',TOKEN,{name:`${d.replace(/-/g,'').slice(2)}.${nm}`,cname:nm,date:d,kind:'랜섬웨어'});
-        await call('rsSave',TOKEN,r.case.id,{contracts:[c.id]});CS=null;paint([{id:r.case.id,name:r.case.name}]);toast('1. 사건 자료함에 사건을 만들었어요')}catch(e){toast(e.message)}}};
+      const b=$('ctMkCase');if(b.disabled)return;b.disabled=true;b.textContent='사건 만드는 중…';
+      const d=ctToday();try{const r=await call('rsCreate',TOKEN,{name:`${d.replace(/-/g,'').slice(2)}.${nm}`,cname:nm,date:d,kind:'랜섬웨어',contracts:[c.id]});
+        if((r.case.contracts||[]).indexOf(c.id)<0)await call('rsSave',TOKEN,r.case.id,{contracts:[c.id]});   // 서버가 예전(49)이면
+        CS=null;paint([{id:r.case.id,name:r.case.name}]);toast('1. 사건 자료함에 사건을 만들었어요')}catch(e){toast(e.message);if(b.isConnected){b.disabled=false;b.textContent='1. 사건 자료함에 사건 만들기'}}}};
   try{const r=await call('rsForCt',TOKEN,c.id);paint(r.cases||[])}catch(e){}}
 
 /* ═══════ 1. 사건 자료함 ═══════
@@ -1952,7 +1954,8 @@ async function csLoad(force){if(CS&&!force)return;const r=await call('rsInit',TO
 /* 한 번 연 사건은 기억해 두고 다시 누르면 바로 보여 줌 (뒤에서 새 목록 받아 바뀐 게 있으면 다시 그림) */
 function csList(k){return (k&&k.slotList)||(CS.slots||[]).map((n,i)=>({key:i,name:n,fixed:true}))}   // 기본 8칸 + 그 사건에서 새로 만든 칸
 function csSlotName(k,key){return (csList(k).find(x=>x.key===+key)||{}).name||''}
-async function csLoadFiles(id){const r=await call('rsFiles',TOKEN,id);if(r.case.removed||CS_GONE.has(id))return;
+async function csLoadFiles(id){csApplyFiles(await call('rsFiles',TOKEN,id))}
+function csApplyFiles(r){const id=r.case.id;if(r.case.removed||CS_GONE.has(id))return;
   CS_CACHE[id]={cur:r.case,files:r.files,folderUrl:r.folderUrl};
   if(!CS.cur||CS.cur.id===id){CS.cur=r.case;CS.files=r.files;CS.folderUrl=r.folderUrl;CS.loading=false}   // 그 사이 다른 사건을 눌렀으면 화면은 그대로
   const s={id:r.case.id,name:r.case.name,cname:r.case.cname,date:r.case.date,kind:r.case.kind,updated:r.case.updated,count:r.case.count,bytes:r.case.bytes,filled:r.case.filled,contracts:(r.case.contracts||[]).length};
@@ -2003,9 +2006,12 @@ async function csView(m,head){
     el('ct').onchange=()=>{const c=csAllContracts().find(x=>x.id===el('ct').value);if(c){el('cname').value=c.sec==='ind'?(ctCase(c.caseName).replace(/의 건$/,'')||c.cname||''):(c.cname||'');if(c.date)el('date').value=c.date}auto()};
     auto();
     f.onsubmit=async e=>{e.preventDefault();if(!el('cname').value.trim()){toast('고객사명을 넣어 주세요');return}
-      try{const r=await call('rsCreate',TOKEN,{name:el('name').value,cname:el('cname').value,date:el('date').value,kind:el('kind').value});
-        if(el('ct').value)await call('rsSave',TOKEN,r.case.id,{contracts:[el('ct').value]});
-        CS.newForm=null;await csLoadFiles(r.case.id);toast('사건 폴더를 만들었어요 · 칸에 파일을 끌어다 놓으면 올라가요');re()}catch(err){toast(err.message)}};
+      const sb=f.querySelector('button:not([type=button])'),sbt=sb&&sb.textContent;if(sb){if(sb.disabled)return;sb.disabled=true;sb.textContent='사건 폴더 만드는 중…'}
+      try{const ct=el('ct').value,r=await call('rsCreate',TOKEN,{name:el('name').value,cname:el('cname').value,date:el('date').value,kind:el('kind').value,contracts:ct?[ct]:[]});
+        const old=ct&&(r.case.contracts||[]).indexOf(ct)<0;   // 서버가 예전(49)이면 연결이 안 돼 있음 → 예전처럼 따로
+        if(old)await call('rsSave',TOKEN,r.case.id,{contracts:[ct]});
+        CS.newForm=null;if(r.files&&!old)csApplyFiles(r);else await csLoadFiles(r.case.id);toast('사건 폴더를 만들었어요 · 칸에 파일을 끌어다 놓으면 올라가요');re()}
+      catch(err){toast(err.message)}finally{if(sb&&sb.isConnected){sb.disabled=false;sb.textContent=sbt}}};
     $('csNewCancel').onclick=()=>{CS.newForm=null;re()};}
   if(!k&&CS.imp)csImpBind(re);
   if(k&&!CS.loading)csBind(m,re);
