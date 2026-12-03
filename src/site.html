@@ -640,7 +640,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='7.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='7.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1095,7 +1095,7 @@ function ctBlank(prev){
   // 내가 마지막으로 고른 담당자(서버에 사람마다 저장) → 없으면 로그인 이름과 같은 사람
   const me=(CT&&CT.mine)||((CT&&CT.ours)||[]).find(o=>ME&&ME.name&&o.mgr.split('(')[0]===ME.name);
   if(me){f.our_mgr=me.mgr;f.our_tel=me.tel;f.our_email=me.email;}
-  if(CT_MODE==='ind'){f.sec='ind';f.rate=10;f.rateAuto=false;const kj=((CT&&CT.ours)||[]).find(ctIndOur);if(kj){f.our_mgr=kj.mgr;f.our_tel=kj.tel;f.our_email=kj.email;}f.eul=ctIndKeys()[0]||'474';f.caseName='';ctCorpFill(f);}
+  if(CT_MODE==='ind'){f.sec='ind';f.rate=10;f.rateAuto=false;f.tripDays=0;f.tripUnit=0;const kj=((CT&&CT.ours)||[]).find(ctIndOur);if(kj){f.our_mgr=kj.mgr;f.our_tel=kj.tel;f.our_email=kj.email;}f.eul=ctIndKeys()[0]||'474';f.caseName='';ctCorpFill(f);}
   if(prev)['cname','bizno','ceo','addr','biztype','bizitem','mgr','tel','email','rep','our_mgr','our_tel','our_email','company','eul','caseName'].forEach(x=>{if(CT_MODE==='ind'&&/^our_/.test(x))return;if(x in f||x in prev.f)f[x]=prev.f[x]||f[x]});
   return {id:'',company:f.company,type:f.type,status:'작성중',ver:0,f,body:null,tplVer:0,approval:{},files:[],log:[],versions:[]};
 }
