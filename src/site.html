@@ -272,6 +272,7 @@ tr.click{cursor:pointer}
 #ctHost{position:fixed;left:-12000px;top:0;width:800px;pointer-events:none}
 .ctpage{position:relative;width:794px;height:1123px;background:#fff;overflow:hidden;color:#000;box-sizing:border-box}
 .ctpage .ctin{position:absolute;overflow:visible}
+.ctcol,.ctpage .ctin{word-break:keep-all;overflow-wrap:break-word}
 .ctcol table,.ctin table{width:auto}.ctcol th,.ctcol td,.ctin th,.ctin td{white-space:normal}  /* 대시보드 기본 표 스타일(폭 100%·줄바꿈 금지)이 계약서 표에 새지 않게 */
 .ctpage .ctno{position:absolute;right:30px;font:8.5pt "맑은 고딕","Malgun Gothic",Pretendard,sans-serif;color:#555}
 .ctpage .ctwm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:5}
@@ -640,7 +641,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -869,8 +870,11 @@ let CT=null;                  // {templates, seals, contracts, cur, sub, tplCach
 function ctBtcNum(v){const n=Number(String(v==null?'':v).replace(/[^\d.]/g,''));return isFinite(n)&&n>0?Math.round(n*1e8)/1e8:0}
 function ctBtcStr(v){const n=ctBtcNum(v);return n?n.toFixed(8).replace(/\.?0+$/,''):''}
 function ctBtcOn(f){return !!(f&&ctBtcNum(f.btc)&&ctInt(f.btcPrice)>0)}
+/* 해커비(원) = BTC × 시세를 50만원 단위로 올림 (8.5) */
+const CT_BTC_UP=500000;function ctBtcUp(n){return n>0?Math.ceil(n/CT_BTC_UP)*CT_BTC_UP:0}
+function ctBtcRaw(f){return Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice))}function ctBtcWon(f){return ctBtcUp(ctBtcRaw(f))}
 function ctBtcAtTxt(at){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(at||''));if(!m)return '';const h=+m[2];return `${m[1]} ${String(h).padStart(2,'0')}:00~${String((h+1)%24).padStart(2,'0')}:00`}
-function ctBtcNote(b){return `※ 해커비 환산 기준: 해커 요구액 ${b.btc} BTC × 빗썸(KRW-BTC) ${ctBtcAtTxt(b.at)||'기준 시각'} 1시간 평균 시세 ${won(b.price)}원 = ${won(b.calc||b.base)}원 (원 미만 반올림)${b.calc&&b.calc!==b.base?` · 해커비는 ${won(b.base)}원으로 정함`:''}`}
+function ctBtcNote(b){return `※ 해커비 환산 기준: 해커 요구액 ${b.btc} BTC × 빗썸(KRW-BTC) ${ctBtcAtTxt(b.at)||'기준 시각'} 1시간 평균 시세 ${won(b.price)}원 = ${won(b.calc||b.base)}원`}
 function ctInt(v){v=Number(String(v==null?'':v).replace(/[^\d.-]/g,''));return isFinite(v)?Math.round(v):0}
 function ctCalc(f){
   const base=ctInt(f.base),rate=Number(f.rate)||0,days=ctInt(f.tripDays),unit=ctInt(f.tripUnit),extra=ctInt(f.extra);
@@ -897,12 +901,12 @@ function ctValues(c){
     v.caseName=ctCase(f.caseName);}
   return v;
 }
-function ctFileName(c){
+function ctFileName(c,kind){
   const safe=s=>String(s||'').trim().replace(/^(주식회사|㈜)\s*/,'(주)').replace(/\s*(주식회사|㈜)$/,'(주)').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_|_$/g,'');
   const d=(c.f.date||'').replace(/-/g,''),id=c.id||'미저장';
   if(ctIsInd(c))return `${c.company}-${c.f.eul}_법인개인계약서_${safe(ctCase(c.f.caseName))||'건명'}_${d}_${id}.pdf`;
   const cn=safe(c.f.cname||'고객사');
-  return `${c.company}_계약서_${cn}_${d}_${id}.pdf`;
+  return `${c.company} ${CT_TYPES[c.type]||'계약서'}_${cn}${kind==='draft'?'_초안':''}.pdf`;
 }
 
 /* ---------- 양식 → A4 페이지 ---------- */
@@ -939,14 +943,16 @@ function ctFill(col,c,vals,k,opt){
       it.remove();const sc=[...sum.cells];const tail=[won(k.supply),won(k.vat),won(k.total)];
       for(let i=0;i<3;i++){const td=sc[sc.length-3+i];if(td)ctCellSet(td,tail[i]);}
       sum.setAttribute('data-sum',k.total);}
-    if(k.btc){const p=document.createElement('p');p.className='MsoNormal';p.setAttribute('data-ct','btc');p.style.cssText='margin:4pt 0 0;font-size:9pt;line-height:140%';p.textContent=ctBtcNote(k.btc);tb.after(p);}}
+    if(k.btc){const p=document.createElement('p');p.className='MsoNormal';p.setAttribute('data-ct','btc');p.style.cssText='margin:4pt 0 0;font-size:9pt;line-height:140%;white-space:nowrap';p.textContent=ctBtcNote(k.btc);tb.after(p);
+      let blk=tb;while(blk.parentElement&&blk.parentElement!==col)blk=blk.parentElement;const nx=blk.nextElementSibling;   // 환산 기준 줄이 그 자리를 쓰니 표 아래 빈 줄은 뺌 (사용자: '아래 공간이 왜이리 많은거야?')
+      if(nx&&nx.tagName==='P'&&!nx.textContent.replace(/[\s\u00a0]/g,''))nx.remove();}}
   col.querySelectorAll('div[data-ct=gen]').forEach(d=>{
     const cell='border:solid windowtext 1.0pt;padding:2.5pt 6pt;font-size:10pt;line-height:140%';
     d.innerHTML=`<p class=MsoNormal style="margin:8pt 0 4pt;font-size:10pt;font-weight:bold">[비용 계산표]</p>
       <table class=MsoTableGrid style="border-collapse:collapse;width:100%;font-family:inherit" data-sum="${k.total}">
       <tr>${['항목','산정 기준','공급가액(원)','부가세(원)','합계(원)'].map(h=>`<td style="${cell};background:#f2f2f2;text-align:center;font-weight:bold">${h}</td>`).join('')}</tr>
       ${k.lines.map(l=>`<tr><td style="${cell}">${esc(l.name)}</td><td style="${cell}">${esc(l.k==='base'?(k.btc?l.basis:'-'):l.basis)}</td><td style="${cell};text-align:right">${won(l.amt)}</td><td style="${cell};text-align:right">${won(l.vat)}</td><td style="${cell};text-align:right">${won(l.total)}</td></tr>`).join('')}
-      <tr><td style="${cell};font-weight:bold" colspan=2>합계 (최종 계약 금액, 부가세 포함)</td><td style="${cell};text-align:right;font-weight:bold">${won(k.supply)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.vat)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.total)}</td></tr></table>${k.btc?`<p class=MsoNormal style="margin:4pt 0 0;font-size:9pt;line-height:140%">${esc(ctBtcNote(k.btc))}</p>`:''}`;
+      <tr><td style="${cell};font-weight:bold" colspan=2>합계 (최종 계약 금액, 부가세 포함)</td><td style="${cell};text-align:right;font-weight:bold">${won(k.supply)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.vat)}</td><td style="${cell};text-align:right;font-weight:bold">${won(k.total)}</td></tr></table>${k.btc?`<p class=MsoNormal data-ct=btc style="margin:4pt 0 0;font-size:9pt;line-height:140%;white-space:nowrap">${esc(ctBtcNote(k.btc))}</p>`:''}`;
   });
   const lines=String(c.f.special||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
   col.querySelectorAll('div[data-sp]').forEach(d=>{
@@ -998,7 +1004,16 @@ async function ctBuild(c,opt){
   for(const s of (c.body||t.sections)){
     const [mt,mr,mb,ml]=ctMargins(s.margin),W=CT_PW-ml-mr,H=CT_PH-mt-mb;
     const col=document.createElement('div');col.className=`ctcol tpl-${key}`;col.style.width=W+'px';col.innerHTML=ctLH(s.html,lh).replace(/와\s*을\s*(?=(?:<[^>]*>)*(?:“|")(?:<[^>]*>)*을(?:<[^>]*>)*(?:”|")(?:<[^>]*>)*의)/g,'와 ');host.appendChild(col);
-    ctFill(col,c,vals,k,opt);ctAlignSign(col);ctFitCells(col);
+    ctFill(col,c,vals,k,opt);ctAlignSign(col);
+    col.querySelectorAll('p').forEach(p=>{if(p.closest('td')||getComputedStyle(p).textAlign!=='justify'||p.textContent.length<60)return;   // 본문 문장 안 겹친 빈칸(양식 원본의 '시스템     오류' 등)은 한 칸으로 — 번호 '(1)   ' 뒤·표·서명란은 그대로 (사용자: '띄어쓰기는 왜이러고')
+      const tw=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while((n=tw.nextNode())){const v=n.nodeValue.replace(/([가-힣”"’,.·])[  ]{2,}(?=[가-힣“"‘])/g,'$1 ');if(v!==n.nodeValue)n.nodeValue=v}});
+    col.querySelectorAll('table[data-ct=pay]').forEach(t=>{const hd=t.rows[0];if(!hd||hd.cells.length!==5)return;const ws=[...hd.cells].map(td=>parseFloat(td.style.width)||0);if(ws.some(v=>!v)||ws[2]<90)return;
+      ws[1]+=14;ws[2]-=14;   // 수량 칸을 넓혀 '0.5 BTC'·'최소 3일'이 한 줄에 (단가 칸에서 가져옴, PDF·워드 같이) (사용자: '칸이 이상한거 같은데?')
+      [...t.rows].forEach(tr=>{let ci=0;[...tr.cells].forEach(td=>{const n=td.colSpan||1,v=ws.slice(ci,ci+n).reduce((a,y)=>a+y,0);td.style.width=v+'pt';td.setAttribute('width',Math.round(v*4/3));ci+=n})})});
+    ctFitCells(col);
+    col.querySelectorAll('p[data-ct=btc]').forEach(p=>{p.style.whiteSpace='nowrap';let fs=12;while(p.scrollWidth>p.clientWidth+1&&fs>9){fs-=0.25;p.style.fontSize=fs+'px'}});   // 환산 기준 한 줄로
+    col.querySelectorAll('table[data-ct=pay] td,div[data-ct=gen] td').forEach(td=>{td.style.verticalAlign='middle';td.setAttribute('valign','middle');   // 비용 표 칸은 위아래 가운데 (PDF·워드)
+      td.querySelectorAll('p').forEach(p=>{p.style.marginTop='0';p.style.marginBottom='0';})});   // 칸 안 문단의 아래 여백(양식 기본 8pt) 때문에 글자가 위로 붙지 않게
     const top0=col.getBoundingClientRect().top;
     const blocks=[...col.children].map(b=>{const r=b.getBoundingClientRect(),cs=getComputedStyle(b);
       return {b,top:r.top-top0-(parseFloat(cs.marginTop)||0),bot:r.bottom-top0+(parseFloat(cs.marginBottom)||0)}});
@@ -1025,7 +1040,6 @@ async function ctBuild(c,opt){
     col.remove();
   }
   pages.forEach((p,i)=>{
-    if(i===0&&c.id){const n=document.createElement('div');n.className='ctno';n.style.top='14px';n.textContent='계약번호: '+c.id;p.pg.appendChild(n);}
     if(opt.draft){const w=document.createElement('div');w.className='ctwm';w.innerHTML='<span>검토용 초안 · 발행 전</span>';p.pg.appendChild(w);}
   });
   return {host,pages:pages.map(p=>p.pg),checks:ctChecks(c,t,pages,vals,k,opt)};
@@ -1086,6 +1100,102 @@ function ctPrint(built){
   f.onload=()=>setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},500);
 }
 
+/* 워드(docx) 원본 (8.5): 화면에 그려진 계약서(built.pages)를 진짜 워드 문서(WordprocessingML)로.
+   예전 방식(문서 안에 웹페이지를 넣는 altChunk)은 워드만 풀어서 열고, 앱·드라이브 미리보기·폰·한글에선 빈 문서로 보임 (사용자: '여기서 안열리네').
+   화면에 실제로 그려진 값(글자 크기·줄 간격·여백·칸 너비·직인 위치)을 그대로 옮겨 PDF와 같은 모양으로 */
+async function ctDocx(c,built,final){
+  if(!window.fflate)await ctScript('https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js');
+  const secs=c.body||((await ctTpl(ctTplKey(c),c.tplVer))||{}).sections||[];
+  const T=px=>Math.round(px*15),E=px=>Math.round(px*9525);   // px(96dpi) → twip, EMU
+  const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const hex=v=>{const m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(v||'');if(!m||m[4]==='0')return null;return [m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join('').toUpperCase()};
+  const imgs=[];let did=0;
+  const imgRel=async src=>{let mime='image/png',u8;
+    if(/^data:/.test(src)){const m=/^data:([^;,]+)(;base64)?,(.*)$/.exec(src);mime=m[1];const s=m[2]?atob(m[3]):decodeURIComponent(m[3]);u8=Uint8Array.from(s,ch=>ch.charCodeAt(0))}
+    else{const bl=await (await fetch(src)).blob();mime=bl.type||mime;u8=new Uint8Array(await bl.arrayBuffer())}
+    const ext=/jpe?g/.test(mime)?'jpeg':'png',id='kdImg'+(imgs.length+1);imgs.push({id,name:`media/image${imgs.length+1}.${ext}`,u8});return id};
+  const pic=(rid,w,h,anchor)=>{const n=++did,g=`<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="image${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>`;
+    return anchor?`<w:r><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659264+n}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="column"><wp:posOffset>${E(anchor.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="paragraph"><wp:posOffset>${E(anchor.y)}</wp:posOffset></wp:positionV><wp:extent cx="${E(w)}" cy="${E(h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${n}" name="직인 ${n}"/><wp:cNvGraphicFramePr/>${g}</wp:anchor></w:drawing></w:r>`
+      :`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${E(w)}" cy="${E(h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${n}" name="그림 ${n}"/><wp:cNvGraphicFramePr/>${g}</wp:inline></w:drawing></w:r>`};
+  const BLOCK=/^(P|DIV|TABLE|H[1-6]|UL|OL|LI|BLOCKQUOTE|CENTER)$/;
+  const isHead=t=>/^\s*(제\s*\d+\s*조|\[특약사항\]|\[\s*“?[갑을]”?\s*회사정보\])/.test(t||'');
+  /* 글자(런): 실제 그려진 글꼴·크기·굵기·밑줄·색 */
+  const rPr=(el,u)=>{const cs=getComputedStyle(el),f=(cs.fontFamily.split(',')[0]||'').replace(/["']/g,'').trim()||'맑은 고딕',ea=/고딕|명조|굴림|바탕|돋움|궁서|Malgun|Gulim|Batang|Dotum|Gungsuh|HY|한컴|함초롬|나눔|Nanum/i.test(f)?f:'맑은 고딕',sz=Math.max(2,(el.closest('[data-ct=btc]')||cs.whiteSpace==='nowrap'?Math.floor:Math.round)(parseFloat(cs.fontSize)*0.75*2)),col=hex(cs.color),ls=parseFloat(cs.letterSpacing)||0;
+    return `<w:rPr><w:rFonts w:ascii="${xe(f)}" w:eastAsia="${xe(ea)}" w:hAnsi="${xe(f)}" w:cs="${xe(f)}"/>${parseInt(cs.fontWeight)>=600?'<w:b/>':''}${cs.fontStyle==='italic'?'<w:i/>':''}${col&&col!=='000000'?`<w:color w:val="${col}"/>`:''}${ls?`<w:spacing w:val="${T(ls)}"/>`:''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${u?'<w:u w:val="single"/>':''}</w:rPr>`};
+  /* 칸·본문 기준 왼쪽 끝 (직인 위치·들여쓰기 계산용) */
+  const ctx={s:1};
+  const runs=async(node,u,out,box)=>{for(const n of node.childNodes){
+      if(n.nodeType===3){const t=n.textContent.replace(/[\t\n\r ]+/g,' ');if(t)out.push({el:n.parentElement,u,t});continue}
+      if(n.nodeType!==1)continue;const tag=n.tagName,cs=getComputedStyle(n);if(cs.display==='none')continue;
+      if(tag==='BR'){out.push({br:1});continue}
+      if(n.classList.contains('ctin-seal')){const im=n.querySelector('img');if(!im)continue;const r=im.getBoundingClientRect();
+        out.push({img:await imgRel(im.getAttribute('src')),w:r.width/ctx.s,h:r.height/ctx.s,ax:(r.left-box.left)/ctx.s,ayAbs:r.top});continue}
+      if(tag==='IMG'){const r=n.getBoundingClientRect();out.push({img:await imgRel(n.getAttribute('src')),w:r.width/ctx.s,h:r.height/ctx.s});continue}
+      await runs(n,u||tag==='U'||/underline/.test(cs.textDecorationLine),out,box)}};
+  /* 문단: 실제 여백·들여쓰기·줄 간격 그대로 (줄 간격은 '고정'으로 화면과 같게) */
+  const para=async(el,box,o={})=>{const cs=getComputedStyle(el),r=el.getBoundingClientRect(),s=ctx.s;
+    const jc={center:'center',right:'right',end:'right',justify:'both'}[cs.textAlign]||'left';
+    const indL=Math.max(0,(r.left-box.left)/s+parseFloat(cs.paddingLeft)),indR=Math.max(0,(box.right-r.right)/s+parseFloat(cs.paddingRight)),ti=parseFloat(cs.textIndent)||0;
+    const lh=cs.lineHeight==='normal'?null:parseFloat(cs.lineHeight);
+    const items=[];await runs(el,/underline/.test(cs.textDecorationLine),items,box);
+    while(items.length&&items[0].t!=null&&!(items[0].t=items[0].t.replace(/^ +/,'')))items.shift();
+    for(let i=items.length-1;i>=0&&items[i].t!=null;i--){items[i].t=items[i].t.replace(/ +$/,'');if(items[i].t)break;items.splice(i,1)}
+    let x='';for(const it of items){
+      if(it.br)x+='<w:r><w:br/></w:r>';
+      else if(it.img)x+=pic(it.img,it.w,it.h,it.ax!=null?{x:it.ax,y:(it.ayAbs-r.top)/s}:null);
+      else if(it.t)x+=`<w:r>${rPr(it.el,it.u)}<w:t xml:space="preserve">${xe(it.t)}</w:t></w:r>`}
+    const before=Math.max(0,o.before!=null?o.before:parseFloat(cs.marginTop)),after=Math.max(0,o.after!=null?o.after:parseFloat(cs.marginBottom));
+    const keep=o.keep||isHead(el.textContent);
+    return `<w:p><w:pPr>${keep?'<w:keepNext/>':''}<w:spacing w:before="${T(before)}" w:after="${T(after)}" ${lh?`w:line="${T(lh)}" w:lineRule="exact"`:'w:line="240" w:lineRule="auto"'}/><w:ind w:left="${T(indL)}" w:right="${T(indR)}" ${ti<0?`w:hanging="${T(-ti)}"`:`w:firstLine="${T(ti)}"`}/><w:jc w:val="${jc}"/>${rPr(el,false)}</w:pPr>${x}</w:p>`};
+  /* 표: 칸 경계를 실제 위치에서 모아 격자로 → 칸 너비·합친 칸·테두리·배경·위아래 정렬·줄 높이 그대로 */
+  const table=async(tb,box)=>{const s=ctx.s,rows=[...tb.rows],xs=new Set();
+    rows.forEach(tr=>[...tr.cells].forEach(td=>{const r=td.getBoundingClientRect();xs.add(Math.round((r.left-box.left)/s));xs.add(Math.round((r.right-box.left)/s))}));
+    const g=[...xs].sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>1),gi=v=>{let b=0;g.forEach((x,i)=>{if(Math.abs(x-v)<Math.abs(g[b]-v))b=i});return b};
+    const bd=(cs,side)=>{const w=parseFloat(cs[`border${side}Width`]),st=cs[`border${side}Style`];if(!w||st==='none'||st==='hidden')return `<w:${side.toLowerCase()} w:val="nil"/>`;
+      return `<w:${side.toLowerCase()} w:val="${st==='double'?'double':st==='dashed'?'dashed':st==='dotted'?'dotted':'single'}" w:sz="${Math.max(2,Math.round(w*0.75*8))}" w:space="0" w:color="${hex(cs[`border${side}Color`])||'000000'}"/>`};
+    const span={};let x='';
+    for(const tr of rows){const rr=tr.getBoundingClientRect();let row='',col=0;const cells=[...tr.cells].map(td=>{const r=td.getBoundingClientRect();return {td,a:gi(Math.round((r.left-box.left)/s)),b:gi(Math.round((r.right-box.left)/s))}});
+      const fill=upto=>{while(col<upto){const sp=span[col];if(sp&&sp.left>0){row+=`<w:tc><w:tcPr><w:tcW w:w="${sp.w}" w:type="dxa"/>${sp.n>1?`<w:gridSpan w:val="${sp.n}"/>`:''}<w:vMerge/>${sp.pr}</w:tcPr><w:p/></w:tc>`;sp.left--;col+=sp.n}else col++}};
+      for(const cl of cells){fill(cl.a);const td=cl.td,cs=getComputedStyle(td),n=Math.max(1,cl.b-cl.a),w=T(g[cl.b]-g[cl.a]),bg=hex(cs.backgroundColor);
+        const pr=`<w:tcBorders>${['Top','Left','Bottom','Right'].map(sd=>bd(cs,sd)).join('')}</w:tcBorders>${bg&&bg!=='FFFFFF'?`<w:shd w:val="clear" w:color="auto" w:fill="${bg}"/>`:''}<w:tcMar><w:top w:w="${T(parseFloat(cs.paddingTop))}" w:type="dxa"/><w:left w:w="${T(parseFloat(cs.paddingLeft))}" w:type="dxa"/><w:bottom w:w="${T(parseFloat(cs.paddingBottom))}" w:type="dxa"/><w:right w:w="${T(parseFloat(cs.paddingRight))}" w:type="dxa"/></w:tcMar><w:vAlign w:val="${{middle:'center',bottom:'bottom'}[cs.verticalAlign]||'top'}"/>`;
+        if(td.rowSpan>1)span[cl.a]={left:td.rowSpan-1,n,w,pr};
+        const r=td.getBoundingClientRect(),inner={left:r.left+(parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft))*s,right:r.right-(parseFloat(cs.borderRightWidth)+parseFloat(cs.paddingRight))*s};
+        row+=`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${n>1?`<w:gridSpan w:val="${n}"/>`:''}${td.rowSpan>1?'<w:vMerge w:val="restart"/>':''}${pr}</w:tcPr>${(await flow(td,inner,{inCell:1}))||'<w:p/>'}</w:tc>`;col=cl.b}
+      fill(g.length-1);
+      x+=`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${T(rr.height/s)}" w:hRule="atLeast"/></w:trPr>${row}</w:tr>`}
+    const ind=Math.round((tb.getBoundingClientRect().left-box.left)/s);
+    return `<w:tbl><w:tblPr><w:tblW w:w="${T(g[g.length-1]-g[0])}" w:type="dxa"/><w:tblInd w:w="${T(ind)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${g.slice(1).map((v,i)=>`<w:gridCol w:w="${T(v-g[i])}"/>`).join('')}</w:tblGrid>${x}</w:tbl>`};
+  /* 흐름: 블록(문단·표·묶음)은 차례로, 맞닿은 위아래 여백은 화면처럼 겹쳐서(큰 쪽만) */
+  const flow=async(el,box,o={})=>{let x='',prevB=0,inl=false;const kids=[...el.childNodes];
+    if(!kids.some(n=>n.nodeType===1&&BLOCK.test(n.tagName)))return el.textContent.replace(/\s/g,'')||el.querySelector('img,.ctin-seal')?await para(el,box,{before:0,after:0,keep:o.inCell}):'';
+    for(const n of kids){if(n.nodeType!==1)continue;const cs=getComputedStyle(n);if(cs.display==='none'||n.classList.contains('ctwm')||n.classList.contains('ctno')||n.getBoundingClientRect().height<0.5)continue;   // 빈 자리표시(예: 특약 없을 때) 같은 높이 0인 것은 빼기
+      if(n.tagName==='TABLE'){x+=await table(n,box);prevB=0;continue}
+      if(n.tagName==='P'||/^H[1-6]$/.test(n.tagName)||(n.tagName!=='DIV'||!n.querySelector('p,table,div'))){const mt=parseFloat(cs.marginTop)||0;x+=await para(n,box,{before:Math.max(0,mt-prevB),keep:o.inCell});prevB=parseFloat(cs.marginBottom)||0;continue}
+      x+=await flow(n,box,o);prevB=0}
+    if(o.inCell&&!x.endsWith('</w:p>'))x+='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';   // 칸은 문단으로 끝나야 함
+    return x};
+  let rebuilt=false;if(!built.pages.length||!built.pages[0].isConnected){built=await ctBuild(c,{draft:!final,seal:built.pages.some(p=>p.querySelector('.ctin-seal'))});rebuilt=true}   // 미리보기를 닫았으면 다시 그려서 잼
+  let body='';
+  if(!final)body+=`<w:p><w:pPr><w:spacing w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/><w:b/><w:color w:val="DC2626"/><w:sz w:val="28"/></w:rPr><w:t>검토용 초안 · 발행 전</w:t></w:r></w:p>`;
+  for(const pg of built.pages){const inner=pg.querySelector('.ctin');if(!inner)continue;const r=inner.getBoundingClientRect();ctx.s=(r.width/inner.offsetWidth)||1;
+    body+=await flow(inner,{left:r.left,right:r.right})}
+  if(rebuilt){const h=document.getElementById('ctHost');if(h)h.innerHTML=''}
+  body=body.replace(/(<w:tbl>[\s\S]*?<\/w:tbl>)(?=<w:tbl>)/g,'$1<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>');   // 표 두 개가 붙으면 워드가 하나로 합침 → 사이에 아주 얇은 문단
+  const [mt,mr,mb,ml]=ctMargins((secs[0]||{}).margin).map(v=>Math.round(v*15));
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n',R='http://schemas.openxmlformats.org/',W=`xmlns:w="${R}wordprocessingml/2006/main"`;
+  const NS=`${W} xmlns:r="${R}officeDocument/2006/relationships" xmlns:wp="${R}drawingml/2006/wordprocessingDrawing" xmlns:a="${R}drawingml/2006/main" xmlns:pic="${R}drawingml/2006/picture"`;
+  const enc=new TextEncoder(),z={
+    '[Content_Types].xml':enc.encode(X+`<Types xmlns="${R}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/></Types>`),
+    '_rels/.rels':enc.encode(X+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`),
+    'word/document.xml':enc.encode(X+`<w:document ${NS}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${mt}" w:right="${mr}" w:bottom="${mb}" w:left="${ml}" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`),
+    'word/_rels/document.xml.rels':enc.encode(X+`<Relationships xmlns="${R}package/2006/relationships"><Relationship Id="kdStyles" Type="${R}officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="kdSettings" Type="${R}officeDocument/2006/relationships/settings" Target="settings.xml"/>${imgs.map(i=>`<Relationship Id="${i.id}" Type="${R}officeDocument/2006/relationships/image" Target="${i.name}"/>`).join('')}</Relationships>`),
+    /* 기본값: 아래 여백 0, 한글·숫자 사이 자동 간격 끔, 한글은 띄어쓰기 단위로 줄바꿈(화면·PDF도 같게 keep-all) */
+    'word/styles.xml':enc.encode(X+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕" w:cs="맑은 고딕"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="a"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="a1"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`),
+    'word/settings.xml':enc.encode(X+`<w:settings ${W}><w:defaultTabStop w:val="800"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:doNotExpandShiftReturn/></w:compat></w:settings>`)};
+  imgs.forEach(i=>z['word/'+i.name]=i.u8);
+  return new Blob([fflate.zipSync(z,{level:6})],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
 /* ---------- 서버 ---------- */
 async function ctLoad(force){
   if(CT&&!force)return;
@@ -1143,9 +1253,10 @@ function ctBtcFields(f){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(f.
     <label>시세 시각 <a href="#" id="ctBtcNow">지금 실시간 시세</a><select id="ct_btcHour">${Array.from({length:24},(_,h)=>`<option value="${h}"${h===hr?' selected':''}>${h}~${h+1}시</option>`).join('')}</select></label>
     <button type="button" class="btn sec" id="ctBtcLoad">${f.btcPrice?'다시 불러오기':'빗썸 불러오기'}</button>
     <label>해커비 BTC<input id="ct_btc" inputmode="decimal" placeholder="0.35" value="${esc(f.btc||'')}"></label>
-    <label class="ctbtcwon">= 해커비 (원) <a href="#" id="ctBtcChk" hidden>빗썸 확인</a><input id="ct_btcWon" class="num" readonly placeholder="BTC 넣고 [빗썸 불러오기]" value="${ctBtcOn(f)?won(Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice))):''}"></label>
+    <label class="ctbtcwon">= 해커비 (원) <a href="#" id="ctBtcChk" hidden>빗썸 확인</a><input id="ct_btcWon" class="num" readonly placeholder="BTC 넣고 [빗썸 불러오기]" value="${ctBtcOn(f)?won(ctBtcWon(f)):''}"></label>
     <input type="hidden" id="ct_btcPrice" value="${f.btcPrice?won(f.btcPrice):''}">
-    </div><div class="ctbtcsrc" id="ctBtcSrc" hidden></div></div>`}
+    </div><div class="ctbtcsrc" id="ctBtcUp"${ctBtcOn(f)?'':' hidden'}>${ctBtcOn(f)?ctBtcUpTxt(f):''}</div><div class="ctbtcsrc" id="ctBtcSrc" hidden></div></div>`}
+function ctBtcUpTxt(f){const raw=ctBtcRaw(f),up=ctBtcUp(raw);return `${esc(ctBtcStr(f.btc))} BTC × ${won(ctInt(f.btcPrice))}원 = ${won(raw)}원${up!==raw?` → <b>50만원 단위 올림 ${won(up)}원</b>`:''}`}
 function ctIn(id,label,val,o){o=o||{};return `<label class="${o.wide?'wide':''}">${label}<input id="ct_${id}" value="${esc(val==null||val==='undefined'||val==='null'?'':val)}"${o.num?' class="num" inputmode="numeric"':''}${o.type?` type="${o.type}"`:''}${o.ph?` placeholder="${esc(o.ph)}"`:''}${o.ro?' readonly':''}></label>`}
 function ctFormView(b,m){
   const c=CT.cur,f=c.f,lock=c.status==='체결'||c.status==='취소',nda=c.type==='nda',ind=ctIsInd(c);
@@ -1202,7 +1313,7 @@ function ctFormView(b,m){
         <div class="ct-casenote" id="ctCaseNote">📁 [PDF 계약서 생성]을 누르면 <b>1. 사건 자료함</b>의 <b>${ctCaseSlot(c)}</b> 칸에도 자동 저장돼요 (${c.f&&c.f.sec==='ind'?'건명':'고객사명'}이 같은 사건)${c.id?' · 확인 중…':''}</div>
       </div>
       ${ind&&!nda?'<div class="card cttax" id="ctTax"></div>':''}
-      ${c.id?`<div class="card"><b>파일</b><div class="ctfiles" style="font-size:13px;line-height:1.9;margin-top:6px">${(c.files||[]).length?(c.files||[]).slice().reverse().map(x=>`<div>${x.kind==='signed'?'✍️ 서명본':x.kind==='pdf'?'📄 발행본':'📝 초안'} v${x.ver||'-'} · <a data-fid="${esc(x.fid)}" data-fn="${esc(x.name)}">${esc(x.name)}</a> <span class="muted">${esc(x.at||'')}</span></div>`).join(''):'<span class="muted">아직 없어요</span>'}</div>
+      ${c.id?`<div class="card"><b>파일</b><div class="ctfiles" style="font-size:13px;line-height:1.9;margin-top:6px">${(c.files||[]).length?(c.files||[]).slice().reverse().map(x=>`<div>${x.kind==='signed'?'✍️ 서명본':x.kind==='pdf'?'📄 발행본':x.kind==='docx'?'📘 워드 원본':'📝 초안'} v${x.ver||'-'} · <a data-fid="${esc(x.fid)}" data-fn="${esc(x.name)}">${esc(x.name)}</a> <span class="muted">${esc(x.at||'')}</span></div>`).join(''):'<span class="muted">아직 없어요</span>'}</div>
         <label class="btn sec" style="margin-top:8px;display:flex;justify-content:center;cursor:pointer">서명 완료된 계약서 올리기<input type="file" id="ctSigned" accept=".pdf,.jpg,.jpeg,.png" hidden></label></div>
       <div class="card"><b>버전 (${vs.length})</b><div class="ctlog" style="margin-top:6px">${vs.map(v=>`<div>v${v.ver} · ${esc(v.at)} · ${esc(v.by)}${v.body?' · 본문 수정':''}${v.ver!==c.ver?` · <a href="#" data-vv="${v.ver}">이 버전 보기</a>`:' · <b>지금</b>'}</div>`).join('')}</div>
         <b style="display:block;margin-top:10px">기록</b><div class="ctlog">${(c.log||[]).slice().reverse().map(l=>`<div>${esc(l.at)} · ${esc(l.by)} · ${esc(l.action)}${l.memo?' — '+esc(l.memo):''}</div>`).join('')||'-'}</div></div>`:''}
@@ -1212,8 +1323,9 @@ function ctFormView(b,m){
     ['base','tripDays','tripUnit','extra'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});
     if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';
       /* BTC·시세가 바뀔 때만 기준 금액을 다시 채움. 그 뒤 기준 금액은 직접 고칠 수 있음 */
-      const bi=$('ct_base'),key=f.btc+'|'+f.btcPrice;if(bi){if(bi.dataset.btcKey!==undefined&&bi.dataset.btcKey!==key&&ctBtcOn(f)){f.base=Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice));bi.value=won(f.base)}bi.dataset.btcKey=key}
-      const bw=$('ct_btcWon');if(bw)bw.value=ctBtcOn(f)?won(Math.round(ctBtcNum(f.btc)*ctInt(f.btcPrice))):'';
+      const bi=$('ct_base'),key=f.btc+'|'+f.btcPrice;if(bi){if(bi.dataset.btcKey!==undefined&&bi.dataset.btcKey!==key&&ctBtcOn(f)){f.base=ctBtcWon(f);bi.value=won(f.base)}bi.dataset.btcKey=key}
+      const bw=$('ct_btcWon');if(bw)bw.value=ctBtcOn(f)?won(ctBtcWon(f)):'';
+      const bu=$('ctBtcUp');if(bu){bu.hidden=!ctBtcOn(f);bu.innerHTML=ctBtcOn(f)?ctBtcUpTxt(f):''}
       }};
   const syncRate=()=>{if(nda)return;const b=ctInt(f.base),t=ctTier(b);if(ind)f.rateAuto=false;if(f.rateAuto)f.rate=t[1];
     const r=$('ctRates');if(!r)return;r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',Number(x.dataset.r)===Number(f.rate)));
@@ -1354,7 +1466,13 @@ async function ctBizRead(file,f,lock,redraw){
     if(diff.length&&!confirm(`이미 입력된 ${diff.map(k=>CT_FL[k]).join(', ')}을(를) 사업자등록증 내용으로 바꿀까요?`))return;
     keys.forEach(k=>{f[k]=got[k];const e=$('ct_'+k);if(e){e.value=got[k];e.classList.add('ctfilled')}});
     if(r.fid){f.bizFid=r.fid;f.bizName=file.name;const bh=$('ctBizHas');if(bh)bh.hidden=false}
-    redraw();toast(`${keys.length}칸을 채웠어요. 노란 칸이 맞는지 확인해 주세요.${r.fid?' 사업자등록증 파일도 보관했어요 (저장 후 PDF 계약서 생성 때 사건 자료함에 들어가요)':''}`);
+    redraw();const msg=`${keys.length}칸을 채웠어요. 노란 칸이 맞는지 확인해 주세요.`;toast(msg);
+    const cn=String(f.cname||'').trim();   // 8.5: 1. 사건 자료함에 이 고객사 사건을 만들거나 찾아 사업자등록증을 '0. 거래처정보' 칸에
+    if(r.fid&&cn&&f.sec!=='ind'){if(sp)sp.textContent='사건 폴더 만드는 중…';
+      try{const k=await call('rsBizCase',TOKEN,cn,r.fid);CS=null;
+        toast(`${msg} · 1. 사건 자료함에 "${k.name}" 사건을 ${k.made?'만들고':'찾아'} 사업자등록증을 0. 거래처정보 칸에 넣었어요`);
+        const cur=CT&&CT.cur;if(cur&&cur.id&&cur.f===f)ctCaseNote(cur)}
+      catch(e){toast(`${msg} · 사건 폴더는 만들지 못했어요: ${e.message}`)}}
   }catch(e){toast(e.message)}finally{if(sp)sp.textContent=old;if(lab)lab.classList.remove('busy')}
 }
 async function ctUploadSigned(c,file,b,m){
@@ -1367,7 +1485,7 @@ async function ctUploadSigned(c,file,b,m){
 }
 /* 미리보기 · PDF · 인쇄 */
 async function ctPreview(c,mode,readonly){
-  const direct=!readonly&&ctDirect(c),final=ctIsFinal(c)||direct;
+  const direct=!readonly&&(ctDirect(c)||(!c.id&&ctAdm()&&['작성중','검토요청'].includes(c.status||'작성중'))),final=ctIsFinal(c)||direct;   // 저장 전이라도 관리자면 저장한 것처럼 바로 발행
   const ov=document.createElement('div');ov.className='ctmodal';
   ov.innerHTML=`<div class="ctmbar"><b>${esc(CT_TYPES[c.type])} · ${esc(ctIsInd(c)?(ctCase(c.f.caseName)||'건명 미입력'):(c.f.cname||'고객사 미입력'))} ${final?'':'<span class="ctst" style="background:#dc2626;margin-left:6px">검토용 초안</span>'}</b>
     ${final&&CT.seals[ctSealKey(c)]?'<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ctSeal" checked> 직인 넣기</label>':''}
@@ -1387,7 +1505,7 @@ async function ctPreview(c,mode,readonly){
     $('ctChecks').innerHTML=`<h4>필수 검증</h4>${ck.map(x=>`<div>${x.ok?'<span class="ctok">✓</span>':'<span class="ctbad">✗</span>'} ${esc(x.msg)}</div>`).join('')}
       <div class="muted" style="margin-top:8px;font-size:12px">${final?(direct?'관리자라서 검토·승인 없이 바로 발행돼요. PDF를 만들면 지금 내용으로 저장하고 발행본으로 남겨요.':'승인된 계약서예요. PDF를 만들면 계약 이력에 발행본으로 저장돼요.'):'검토·승인 전이라 "검토용 초안" 표시가 들어가고 직인이 빠져요. 초안 PDF도 이력에 저장돼요.'}</div>
       ${final&&!CT.seals[ctSealKey(c)]?'<div class="ctwarn" style="margin-top:8px;font-size:12px">직인이 아직 등록되지 않아 서명란 직인이 빠져요. [양식·직인 관리]에서 직인 PNG를 올려 주세요.</div>':''}
-      <div class="muted" style="margin-top:6px;font-size:12px">파일명: ${esc(ctFileName(c))}</div>`;
+      <div class="muted" style="margin-top:6px;font-size:12px">파일명: ${esc(ctFileName(c,final?'':'draft'))}</div>`;
     return built;
   };
   await draw();
@@ -1396,17 +1514,24 @@ async function ctPreview(c,mode,readonly){
   $('ctMPdf').onclick=async()=>{
     if(!built)return;const bad=built.checks.filter(x=>!x.ok);
     if(bad.length&&!confirm('검증에서 문제가 있어요:\n- '+bad.map(x=>x.msg).join('\n- ')+'\n\n그래도 PDF를 만들까요?'))return;
-    if(!readonly&&!c.id&&!confirm('아직 저장하지 않은 계약서예요. 이력에 남지 않는 PDF를 받을까요? (저장하면 이력에 남아요)'))return;
     const btn=$('ctMPdf');btn.disabled=true;btn.textContent='PDF 만드는 중…';
     try{
-      const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c);
-      if(readonly||!c.id)ctSaveBlob(blob,name);
-      if(direct){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);}
+      let saved=false;
+      if(!readonly&&!c.id){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);saved=true;
+        await draw();if(!built)throw new Error('PDF를 만들지 못했어요');btn.textContent='PDF 만드는 중…'}   // 계약번호가 들어간 페이지로 다시
+      const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c,final?'':'draft');
+      if(readonly)ctSaveBlob(blob,name);
+      if(direct&&!saved){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);}
       if(c.id&&!readonly){btn.textContent='이력에 저장 중…';
         let r;try{r=await call('ctUpload',TOKEN,c.id,final?'pdf':'draft',name,'application/pdf',await ctB64(blob),c.ver)}
         catch(e){ctSaveBlob(blob,name);throw new Error((e.message||'저장하지 못했어요')+' · PDF는 이 PC로 내려받았어요')}
-        Object.assign(c,r.contract);ctSyncList(r.contract);toast(final?'PDF를 만들어 드라이브에 발행본으로 저장했어요':'초안 PDF를 만들어 계약 이력에 저장했어요');
+        Object.assign(c,r.contract);ctSyncList(r.contract);
+        btn.textContent='워드 원본 저장 중…';let dx='';   // PDF와 같은 이름의 .docx 도 계약 이력·사건 자료함에
+        try{const d=await ctDocx(c,built,final),dr=await call('ctUpload',TOKEN,c.id,'docx',name.replace(/\.pdf$/,'.docx'),d.type,await ctB64(d),c.ver);Object.assign(c,dr.contract);ctSyncList(dr.contract);dx='·워드(docx)'}
+        catch(e){toast('PDF는 저장했어요 · 워드(docx) 원본은 못 만들었어요: '+e.message)}
+        toast(final?`PDF${dx}를 만들어 드라이브에 발행본으로 저장했어요`:`초안 PDF${dx}를 만들어 계약 이력에 저장했어요`);
         if(r.case){CS=null;toast(`PDF를 만들어 저장했어요 · 1. 사건 자료함에 "${r.case.name}" 사건을 ${r.case.made?'만들고':'찾아'} 계약서${c.f.bizFid?'·사업자등록증':''}을 넣었어요`)}
+        if(r.hk){HK=null;toast(r.hk.error?`PDF는 저장했어요 · 누적 계약 진행사항에는 못 넣었어요: ${r.hk.error}`:`PDF를 만들어 저장했어요${r.case?` · 사건 "${r.case.name}"`:''} · 9. 누적 계약 진행사항 ${r.hk.sheet} ${r.hk.row}번 줄에 넣었어요`)}
         if(CT.cur===c&&$('ctBody')&&CT.sub==='new')ctFormView($('ctBody'),document.getElementById('main'));
       }else toast('PDF를 받았어요');
       window.__ctLastPdf={name,size:blob.size,pages:built.pages.length};
@@ -1432,13 +1557,15 @@ async function ctEditor(kind,c,b,m,tplKey){
   secs.forEach((s,i)=>{const [mt,mr,mb,ml]=ctMargins(s.margin);const col=document.createElement('div');col.className=`ctcol tpl-${key}`;col.dataset.i=i;
     col.style.width=(CT_PW-ml-mr)+'px';col.style.marginBottom='18px';col.innerHTML=s.html;col.contentEditable='true';host.appendChild(col);
     col.querySelectorAll('[data-f]').forEach(e=>{e.contentEditable='false';e.dataset.l=CT_FL[e.dataset.f]||e.dataset.f;const v=vals[e.dataset.f];if(v)e.textContent=v;else{e.textContent='';e.setAttribute('data-empty','1')}});
-    col.querySelectorAll('[data-ct],[data-sp],[data-seal] [data-f]').forEach(e=>e.contentEditable='false');});
+    col.querySelectorAll('[data-ct],[data-sp],[data-seal] [data-f]').forEach(e=>e.contentEditable='false');
+    col.querySelectorAll('table[data-ct=pay] tr[data-row=item]').forEach(it=>['출장·작업비',/pay/.test(key)?'결제대행수수료':'서비스 비용'].forEach(n=>{const r=it.cloneNode(true);r.removeAttribute('data-row');r.setAttribute('data-demo','1');[...r.cells].forEach((td,i)=>ctCellSet(td,i?'':n));it.after(r)}));});
   const close=()=>{ov.remove();document.body.style.overflow=''};
   $('ctEClose').onclick=()=>{if(confirm('고친 내용을 버리고 닫을까요?'))close()};
   $('ctESave').onclick=async()=>{
     const out=[...host.querySelectorAll('.ctcol')].map((col,i)=>{const cl=col.cloneNode(true);
       cl.querySelectorAll('[data-f]').forEach(e=>{e.textContent='';['contenteditable','data-l','data-empty'].forEach(a=>e.removeAttribute(a))});
       cl.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
+      cl.querySelectorAll('tr[data-demo]').forEach(e=>e.remove());   // 예시 줄은 양식에 저장하지 않음
       cl.querySelectorAll('div[data-ct=gen],div[data-sp]').forEach(e=>e.innerHTML='');
       return {margin:secs[i].margin,html:cl.innerHTML.replace(/\s+/g,' ')};});
     const lost=Object.keys(CT_FL).filter(f=>secs.some(s=>s.html.includes(`data-f="${f}"`))&&!out.some(s=>s.html.includes(`data-f="${f}"`)));
