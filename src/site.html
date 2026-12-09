@@ -101,7 +101,7 @@ tbody tr:hover{background:#fafcff}
 .pill.bad{background:#fee2e2;color:#991b1b}
 .muted{color:var(--sub);font-size:13px}
 .wsub{display:flex;gap:6px;margin:0 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}.wsub button{border:0;background:none;padding:10px 14px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}.wsub button.on{color:var(--brand);border-bottom-color:var(--brand)}.wbadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#dc2626;color:#fff;font-size:11px;line-height:18px;margin-left:4px}
-.wdrop{border:2px dashed #cbd5e1;border-radius:10px;padding:14px;text-align:center;color:#64748b;font-size:13px;margin:0 0 10px}.wdrop.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpd{width:86px;flex:none;display:flex;flex-direction:column;line-height:1.35;font-size:12px}.wprow .wpb{min-width:150px}.wpd b{font-size:13px;font-variant-numeric:tabular-nums}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}@media (max-width:700px){.wpn{width:calc(100% - 98px)}}@media (max-width:900px){.wprow{flex-wrap:wrap}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
+.wdrop{border:2px dashed #cbd5e1;border-radius:10px;padding:14px;text-align:center;color:#64748b;font-size:13px;margin:0 0 10px}.wdrop.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}.wprows{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wprow{display:flex;gap:12px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wprow:last-child{border-bottom:0}.wpd .wpr{white-space:nowrap}.wpd{width:150px;flex:none;display:flex;flex-direction:column;line-height:1.35;font-size:12px}.wprow .wpb{min-width:150px}.wpd b{font-size:13px;font-variant-numeric:tabular-nums}.wpn{width:190px;flex:none;min-width:0}.wpn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpn .muted{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wpb{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:0}.wpk{width:64px;text-align:right;flex:none}.wpk small{display:block;font-size:11px}.wprow .btn-ghost{padding:5px 9px;font-size:12px}@media (max-width:700px){.wprow{flex-wrap:wrap}.wpn{width:100%}}@media (max-width:700px){.wpn{width:calc(100% - 98px)}}@media (max-width:900px){.wprow{flex-wrap:wrap}}.wprow:hover{background:#fafcff}.wprow.on{border-color:var(--brand);background:var(--brand-soft)}
 #bin input,#bin select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:#fff}#bin td{vertical-align:middle}
 .wres{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
 .r2{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--sub);padding:3px 0}.r2 b{color:var(--ink);font-weight:600;text-align:right}
@@ -641,7 +641,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1730,7 +1730,7 @@ async function rpCaseBox(r,redraw){
     RP_CASE.busy=true;RP_BUSY++;rpCaseBox(r,redraw);let ok=0;const fail=[];
     for(const x of pick){try{
         if(x.size>30*1024*1024)throw new Error('30MB가 넘어요');
-        const d=await call('rsFile',TOKEN,x.id),bin=atob(d.b64),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+        const d=await call('rsFile',TOKEN,x.id,r.caseId||(RP_CASE&&RP_CASE.id)),bin=atob(d.b64),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
         if(x.to==='note'){const t=new TextDecoder('utf-8').decode(u).trim();r.note=r.note?r.note+'\n\n'+t:t}
         else{const url=await rpShrink(new Blob([u],{type:d.mime||'image/jpeg'}));const res=await call('rpImg',TOKEN,'image/jpeg',url.split(',')[1]);RP_IMG[res.fid]=url;r[x.to].push(res.fid)}
         ok++;x.on=false}catch(e){fail.push(`${x.name} — ${e.message}`)}}
@@ -2333,9 +2333,9 @@ function csBind(m,re){const k=CS.cur;
     try{await call('rsDelSlot',TOKEN,k.id,+a.dataset.delslot);await csLoadFiles(k.id);re();toast('칸을 지웠어요')}catch(e2){toast(e2.message)}});
   m.querySelectorAll('[data-get]').forEach(a=>a.onclick=async()=>{const sz=+a.dataset.sz;
     if(sz>30*1024*1024){window.open('https://drive.google.com/file/d/'+a.dataset.get+'/view','_blank');return}
-    try{toast('받는 중…');const r=await call('rsFile',TOKEN,a.dataset.get);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    try{toast('받는 중…');const r=await call('rsFile',TOKEN,a.dataset.get,k.id);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       ctSaveBlob(new Blob([u],{type:r.mime||'application/octet-stream'}),r.name||a.dataset.fn)}catch(e){toast(e.message)}});
-  m.querySelectorAll('[data-pv]').forEach(a=>a.onclick=()=>csPreview(a.dataset.pv,a.dataset.fn,+a.dataset.sz));
+  m.querySelectorAll('[data-pv]').forEach(a=>a.onclick=()=>csPreview(a.dataset.pv,a.dataset.fn,+a.dataset.sz,'rsFile',k.id));
   m.querySelectorAll('[data-del]').forEach(a=>a.onclick=async()=>{if(!confirm(`"${a.dataset.fn}"을(를) 드라이브 휴지통으로 옮길까요? (30일 안에는 드라이브에서 되살릴 수 있어요)`))return;
     try{await call('rsTrash',TOKEN,k.id,a.dataset.del);await csLoadFiles(k.id);re();toast('휴지통으로 옮겼어요')}catch(e){toast(e.message)}});
 }
@@ -2345,7 +2345,7 @@ function csBind(m,re){const k=CS.cur;
 const CS_PV_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',
   mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',zip:'application/zip'};
 const CS_PV_TXT=/\.(txt|log|csv|json|md|ini|cfg|conf|xml|html?|eml|nfo|bat|cmd|ps1|sh|reg|hta|readme)$/i;
-async function csPreview(fid,name,sz,fn){
+async function csPreview(fid,name,sz,fn,cid){   // cid = 사건 번호 (서버 54부터 그 사건 폴더로 확인)
   const drv='https://drive.google.com/file/d/'+encodeURIComponent(fid)+'/view';
   const ov=document.createElement('div');ov.className='ctmodal cspv';
   ov.innerHTML=`<div class="ctmbar"><b title="${esc(name)}">${esc(name)} <span class="muted" style="font-weight:400;font-size:12px">${csSize(sz)}</span></b>
@@ -2360,7 +2360,7 @@ async function csPreview(fid,name,sz,fn){
   if(sz>30*1024*1024){$('csPvGet').disabled=false;$('csPvGet').onclick=()=>window.open(drv,'_blank');
     body.innerHTML=`<iframe class="cspvpdf" src="https://drive.google.com/file/d/${encodeURIComponent(fid)}/preview" title="드라이브 미리보기"></iframe>`;return}
   let blob;
-  try{const r=await call(fn||'rsFile',TOKEN,fid);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  try{const r=await call(fn||'rsFile',TOKEN,fid,cid);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     name=r.name||name;const ext0=(name.match(/\.(\w+)$/)||['',''])[1].toLowerCase();
     blob=new Blob([u],{type:(r.mime&&r.mime!=='application/octet-stream')?r.mime:(CS_PV_MIME[ext0]||'application/octet-stream')})}
   catch(e){if(ov.isConnected)msg(esc(e.message||'불러오지 못했어요'));return}
@@ -3769,14 +3769,21 @@ function wItems(p){return WD.book.filter(it=>(p.items||[]).includes(it.name))}
 function wOpts(p){const s=new Set();wItems(p).forEach(it=>(it.opts||[]).forEach(o=>s.add(String(o))));return s}
 function wProdOfOpt(opt){return WD.products.find(p=>wOpts(p).has(String(opt)))||null}
 function wBatchDate(n){const b=WD.batches.find(b=>b.name===n);if(b&&b.date)return b.date;const s=WD.serials.find(s=>s.batch===n&&s.date);return s?s.date:''}
+function wBuyDate(p,n){const o=p&&(p.batchBuy||{})[n];return o||wBatchDate(n)}   // 구매일 (8.6)
+function wCinBase(p,n){const s=WD.serials.find(s=>(!p||s.pid===p.id)&&s.batch===n&&s.cin);return s?s.cin:''}
+function wCinDate(p,n){const o=p&&(p.batchCin||{})[n];return o||wCinBase(p,n)}   // 쿠팡입고일 (8.6)
+function wRange(ds){ds=[...new Set(ds.filter(Boolean))].sort();if(!ds.length)return '<span class="wpr"><b>-</b></span>';   // 한 줄: 2026-09-20 ~ 11-01 (같은 해면 월-일만)
+  const a=ds[0],z=ds[ds.length-1];return `<span class="wpr"><b>${esc(a)}</b>${ds.length>1?`<span class="muted"> ~ ${esc(z.slice(0,4)===a.slice(0,4)?z.slice(5):z)}</span>`:''}</span>`}
+function wSerSave(pid,batch,list){const so=WD.serials.find(s=>s.pid===pid&&s.batch===batch)||{};   // 시리얼만 고쳐도 구매일·쿠팡입고일은 그대로
+  return call('saveWarranty',TOKEN,'serial',{id:pid+'::'+batch,pid,batch,date:so.date||'',cin:so.cin||'',list})}
 function wSerials(p){return WD.serials.filter(s=>s.pid===p.id)}
 function wSpare(p){const used=WD.exchanges.filter(x=>x.pid===p.id&&String(x.sent||'').trim()&&x.status!=='거절').length;return {inQ:wn(p.spareIn),used,now:wn(p.spareIn)-used}}
 
 /* 선입선출: 먼저 들어온 차수부터 팔렸다고 보고 차수별 판매 기간·남은 수량·주문별 차수 추정 */
 function wFifo(p){
   const map={};wItems(p).forEach(it=>{const k=it.batch||'(차수 없음)';map[k]=(map[k]||0)+Math.max(0,wn(it.qty)-wn(it.dmg))});
-  const bs=Object.keys(map).map(n=>{const o=(p.batchIn||{})[n];return {name:n,date:wBatchDate(n),cost:map[n],inQty:o!==undefined&&o!==''?wn(o):map[n],sold:0,first:'',last:''}});
-  bs.sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:a.name<b.name?-1:1);
+  const bs=Object.keys(map).map(n=>{const o=(p.batchIn||{})[n];return {name:n,date:wBuyDate(p,n),cin:wCinDate(p,n),cost:map[n],inQty:o!==undefined&&o!==''?wn(o):map[n],sold:0,first:'',last:''}});
+  const od=b=>b.cin||b.date||'9999';bs.sort((a,b)=>od(a)<od(b)?-1:od(a)>od(b)?1:a.name<b.name?-1:1);
   let over=0;const ob={};
   const take=(q,date,oid)=>{const used=[];while(q>0){const b=bs.find(b=>b.sold<b.inQty);if(!b){over+=q;break}
     const t=Math.min(q,b.inQty-b.sold);b.sold+=t;q-=t;if(date){if(!b.first)b.first=date;b.last=date}else if(!b.first)b.first='데이터 이전';used.push(b.name)}
@@ -3863,8 +3870,8 @@ function wProdCard(p){
     ${sp.now<=2&&sp.inQ?`<div class="banner info" style="margin-top:10px">교환 예비 재고가 ${wnum(sp.now)}개 남았어요.</div>`:''}
     <div class="cmeta" style="margin-top:8px">${f.bs.map(b=>`<span class="pill">${esc(b.name)} · 남음 ${wnum(b.remain)} / ${wnum(b.inQty)}</span>`).join('')||'<span class="muted">연결된 원가·마진 품목이 없어요. [수정]에서 품목을 골라 주세요.</span>'}</div>
     ${f.bs.length?`<details style="margin-top:8px"><summary class="muted" style="cursor:pointer">차수별 판매 추정 자세히</summary>
-    <div class="tbl-wrap" style="margin-top:10px">${f.bs.length?`<table><thead><tr><th class="l">입고 배치(차수)</th><th class="l">입고일</th><th>쿠팡 입고</th><th>판매(추정)</th><th>남음(추정)</th><th class="l">판매 기간(추정)</th><th>시리얼</th></tr></thead><tbody>${
-      f.bs.map(b=>`<tr><td class="l">${esc(b.name)}</td><td class="l">${esc(b.date||'-')}</td><td>${wnum(b.inQty)}${b.inQty!==b.cost?`<div class="muted">원가대장 ${wnum(b.cost)}</div>`:''}</td><td>${wnum(b.sold)}</td><td>${wnum(b.remain)}</td><td class="l">${b.first?esc(b.first)+' ~ '+(b.remain>0?'판매 중':esc(b.last||'')):'-'}</td><td>${serCnt(b.name)?wnum(serCnt(b.name))+'개':'<span class="muted">없음</span>'}</td></tr>`).join('')}</tbody></table>`
+    <div class="tbl-wrap" style="margin-top:10px">${f.bs.length?`<table><thead><tr><th class="l">입고 배치(차수)</th><th class="l">구매일</th><th class="l">쿠팡입고일</th><th>쿠팡 입고</th><th>판매(추정)</th><th>남음(추정)</th><th class="l">판매 기간(추정)</th><th>시리얼</th></tr></thead><tbody>${
+      f.bs.map(b=>`<tr><td class="l">${esc(b.name)}</td><td class="l">${esc(b.date||'-')}</td><td class="l">${esc(b.cin||'-')}</td><td>${wnum(b.inQty)}${b.inQty!==b.cost?`<div class="muted">원가대장 ${wnum(b.cost)}</div>`:''}</td><td>${wnum(b.sold)}</td><td>${wnum(b.remain)}</td><td class="l">${b.first?esc(b.first)+' ~ '+(b.remain>0?'판매 중':esc(b.last||'')):'-'}</td><td>${serCnt(b.name)?wnum(serCnt(b.name))+'개':'<span class="muted">없음</span>'}</td></tr>`).join('')}</tbody></table>`
 :''}</div>
     <div class="muted" style="margin-top:6px">선입선출(먼저 들어온 배치부터 판매) 가정 · 로켓그로스는 실제 출고 시리얼을 알 수 없어 추정값이에요. 월말에 Wing 재고와 [남음] 합계를 맞춰 보세요.</div>
     </details>`:''}
@@ -3968,11 +3975,14 @@ function wProdEdit(p){
     <label class="f" style="margin-top:10px"><span>메모</span><input id="pz" value="${esc(p.memo||'')}"></label>`,
     async d=>{const v=id=>d.querySelector('#'+id).value.trim();
       const bi={};d.querySelectorAll('[data-bi]').forEach(el=>{if(el.value.trim()!=='')bi[el.dataset.bi]=numv(el.value)});
-      const o={id:isNew?'':p.id,name:v('pn'),maker:v('pm'),model:v('pd'),capacity:v('pc'),years:Number(v('py')),tbw:p.tbw||'',preSold:p.preSold||'',spareIn:numv(v('ps')),items:[...sel],batchIn:bi,memo:v('pz')};
+      const bb={},bc={};   // 차수 관리·엑셀 값과 다를 때만 따로 적어 둠 (같으면 그쪽을 고칠 때 같이 바뀜)
+      d.querySelectorAll('[data-bb]').forEach(el=>{const k=el.dataset.bb;if(el.value&&el.value!==wBatchDate(k))bb[k]=el.value});
+      d.querySelectorAll('[data-bc]').forEach(el=>{const k=el.dataset.bc;if(el.value&&el.value!==wCinBase(p,k))bc[k]=el.value});
+      const o={id:isNew?'':p.id,name:v('pn'),maker:v('pm'),model:v('pd'),capacity:v('pc'),years:Number(v('py')),tbw:p.tbw||'',preSold:p.preSold||'',spareIn:numv(v('ps')),items:[...sel],batchIn:bi,batchBuy:bb,batchCin:bc,memo:v('pz')};
       if(!o.name){toast('상품 이름을 넣어 주세요');return false}
       const L=parseSer();if(L.other.length){toast('다른 차수에 이미 있는 시리얼이 있어요: '+L.other[0]);return false}
       const r=await call('saveWarranty',TOKEN,'product',o);const pid=r.id||p.id;
-      if(curBat&&(L.list.length||serOf(pid,curBat).length))await call('saveWarranty',TOKEN,'serial',{id:pid+'::'+curBat,pid,batch:curBat,list:L.list});
+      if(curBat&&(L.list.length||serOf(pid,curBat).length))await wSerSave(pid,curBat,L.list);
       toast(L.list.length?`저장했어요 · 시리얼 ${L.list.length}개`:'저장했어요');await wReload();},
     !isNew?'<button class="btn-ghost" data-del style="margin-right:auto;color:#dc2626">삭제</button>':'');
   const serOf=(pid,bn)=>{const s=WD.serials.find(s=>s.pid===pid&&s.batch===bn);return s?s.list||[]:[]};
@@ -3999,8 +4009,10 @@ function wProdEdit(p){
       :'<div class="muted" style="padding:8px">원가·마진 탭에 등록된 품목이 없어요.</div>';
     d.querySelectorAll('#pl [data-n]').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.dataset.n):sel.delete(c.dataset.n);drawBatches();drawSerBat()});};
   const drawBatches=()=>{const tmp=Object.assign({},p,{items:[...sel]});const bs={};wItems(tmp).forEach(it=>{const k=it.batch||'(차수 없음)';bs[k]=(bs[k]||0)+Math.max(0,wn(it.qty)-wn(it.dmg))});
-    const ks=Object.keys(bs);d.querySelector('#pb').innerHTML=ks.length?`<h3>차수별 쿠팡 입고 수량 <small class="muted">비우면 원가·마진의 주문 수량(파손 제외) · 교환 예비로 뺀 만큼 줄여 주세요</small></h3><div class="fg">${
-      ks.map(k=>`<label class="f"><span>${esc(k)} <small class="muted">${esc(wBatchDate(k))}</small></span><input data-bi="${esc(k)}" data-num inputmode="numeric" placeholder="${wnum(bs[k])}" value="${esc((p.batchIn||{})[k]??'')}"></label>`).join('')}</div>`:''};
+    const ks=Object.keys(bs);d.querySelector('#pb').innerHTML=ks.length?`<h3>차수별 쿠팡 입고 수량 · 구매일 · 쿠팡입고일 <small class="muted">비우면 원가·마진의 주문 수량(파손 제외) · 교환 예비로 뺀 만큼 줄여 주세요</small></h3><div class="fg">${
+      ks.map(k=>`<label class="f"><span>${esc(k)} <small class="muted">${esc(wBatchDate(k))}</small></span><input data-bi="${esc(k)}" data-num inputmode="numeric" placeholder="${wnum(bs[k])}" value="${esc((p.batchIn||{})[k]??'')}"></label>
+        <label class="f"><span>구매일</span><input type="date" data-bb="${esc(k)}" value="${esc(wBuyDate(p,k))}"></label>
+        <label class="f"><span>쿠팡입고일</span><input type="date" data-bc="${esc(k)}" value="${esc(wCinDate(p,k))}"></label>`).join('')}</div>`:''};
   d.querySelector('#pf').oninput=drawList;drawList();drawBatches();drawSerBat();
   const del=d.querySelector('[data-del]');if(del)del.onclick=async()=>{if(!confirm('이 보증 상품을 지울까요? (교환 기록은 남아요)'))return;await call('deleteWarranty',TOKEN,'product',p.id);d.remove();await wReload()};
 }
@@ -4016,7 +4028,7 @@ function wSerialEdit(p){
     <label class="f"><span>시리얼 목록 <small class="muted">한 줄에 하나 · 엑셀에서 [시리얼, 제조일] 두 칸을 복사해 붙여넣어도 돼요</small></span><textarea id="st" rows="12" style="font-family:monospace">${esc(toText(listOf(cur)))}</textarea></label>
     <div id="sc" class="muted"></div>`,
     async d=>{const L=parse();if(!L.ok){toast(L.msg);return false}
-      await call('saveWarranty',TOKEN,'serial',{id:p.id+'::'+cur,pid:p.id,batch:cur,list:L.list});toast(`${L.list.length}개 저장했어요`);await wReload();});
+      await wSerSave(p.id,cur,L.list);toast(`${L.list.length}개 저장했어요`);await wReload();});
   const parse=()=>{const seen=new Set(),dup=[],list=[];
     d.querySelector('#st').value.split(/\r?\n/).forEach(line=>{const c=line.split(/\t|,/).map(x=>x.trim());if(!c[0]||/시리얼|serial/i.test(c[0]))return;const k=c[0].toUpperCase();if(seen.has(k)){dup.push(c[0]);return}seen.add(k);list.push(c[1]?[c[0],c[1]]:[c[0]])});
     const other=[];WD.serials.forEach(s=>{if(s.pid===p.id&&s.batch===cur)return;(s.list||[]).forEach(r=>{if(seen.has(String(r[0]).toUpperCase()))other.push(r[0]+' ('+s.batch+')')})});
@@ -4032,9 +4044,9 @@ function wSerRows(){
   const ex={};WD.exchanges.forEach(x=>{const a=String(x.serial||'').toUpperCase(),b=String(x.sent||'').toUpperCase();
     if(a)(ex[a]=ex[a]||[]).push('교환 접수 '+(x.date||'')+' ('+(x.status||'접수')+')');if(b)(ex[b]=ex[b]||[]).push('교환품으로 발송 '+(x.date||''))});
   const rows=[];WD.serials.forEach(s=>{const p=WD.products.find(p=>p.id===s.pid)||{};(s.list||[]).forEach(r=>rows.push({
-    date:wBatchDate(s.batch),batch:s.batch,name:p.name||'',serial:String(r[0]),model:p.model||'',years:p.years?p.years+'년':'',mfg:r[1]||'',pid:s.pid,
+    date:p.id?wBuyDate(p,s.batch):wBatchDate(s.batch),cin:p.id?wCinDate(p,s.batch):(s.cin||''),batch:s.batch,name:p.name||'',serial:String(r[0]),model:p.model||'',years:p.years?p.years+'년':'',mfg:r[1]||'',pid:s.pid,
     note:(ex[String(r[0]).toUpperCase()]||[]).join(' · ')}))});
-  rows.sort((a,b)=>(b.date||'')<(a.date||'')?-1:(b.date||'')>(a.date||'')?1:a.serial<b.serial?-1:1);
+  const od=r=>r.cin||r.date||'';rows.sort((a,b)=>od(b)<od(a)?-1:od(b)>od(a)?1:a.serial<b.serial?-1:1);
   return rows;
 }
 function wSerFiltered(){const pid=renderWarranty._pf||'';if(pid&&!WD.products.some(p=>p.id===pid))renderWarranty._pf='';
@@ -4046,13 +4058,13 @@ function wSerTable(){
   if($('wsfx'))$('wsfx').onclick=()=>{renderWarranty._pf='';wSerTable();wMarkRow()};
   if(!all.length){$('wst').innerHTML='<div class="muted">등록된 시리얼이 없어요. 보증 상품의 [수정] 또는 [시리얼 등록]에서 넣어 주세요.</div>';return}
   const show=L.slice(0,300);
-  $('wst').innerHTML=`<table><thead><tr><th class="l">입고일</th><th class="l">입고 배치(차수)</th><th class="l">상품명</th><th class="l">시리얼 넘버</th><th class="l">제품 넘버</th><th class="l">보증기간</th><th class="l">비고</th></tr></thead><tbody>${
-    show.map(r=>`<tr><td class="l">${esc(r.date||'-')}</td><td class="l">${esc(r.batch)}</td><td class="l">${esc(r.name)}</td><td class="l" style="font-family:monospace;font-weight:600">${esc(r.serial)}</td><td class="l muted">${esc(r.model)}</td><td class="l">${r.years?'<span class="pill ok">보증 '+esc(r.years)+'</span>':''}</td><td class="l" style="font-size:12px">${esc(r.note)}</td></tr>`).join('')}</tbody></table>${L.length>300?`<div class="muted" style="margin-top:6px">최근 300개까지만 보여요. 전체는 [엑셀로 받기]로 받으세요.</div>`:''}`;
+  $('wst').innerHTML=`<table><thead><tr><th class="l">구매일</th><th class="l">쿠팡입고일</th><th class="l">입고 배치(차수)</th><th class="l">상품명</th><th class="l">시리얼 넘버</th><th class="l">제품 넘버</th><th class="l">보증기간</th><th class="l">비고</th></tr></thead><tbody>${
+    show.map(r=>`<tr><td class="l">${esc(r.date||'-')}</td><td class="l">${esc(r.cin||'-')}</td><td class="l">${esc(r.batch)}</td><td class="l">${esc(r.name)}</td><td class="l" style="font-family:monospace;font-weight:600">${esc(r.serial)}</td><td class="l muted">${esc(r.model)}</td><td class="l">${r.years?'<span class="pill ok">보증 '+esc(r.years)+'</span>':''}</td><td class="l" style="font-size:12px">${esc(r.note)}</td></tr>`).join('')}</tbody></table>${L.length>300?`<div class="muted" style="margin-top:6px">최근 300개까지만 보여요. 전체는 [엑셀로 받기]로 받으세요.</div>`:''}`;
 }
 function wSerCsv(){
   const L=wSerFiltered();if(!L.length){toast('받을 시리얼이 없어요');return}
   const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const lines=[['입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간','제조일','비고']].concat(L.map(r=>[r.date,r.batch,r.name,'="'+r.serial+'"',r.model,r.years?'보증 '+r.years:'',r.mfg,r.note]));
+  const lines=[['구매일','쿠팡입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간','제조일','비고']].concat(L.map(r=>[r.date,r.cin,r.batch,r.name,'="'+r.serial+'"',r.model,r.years?'보증 '+r.years:'',r.mfg,r.note]));
   const blob=new Blob(['﻿'+lines.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='시리얼목록_'+wToday()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
@@ -4065,8 +4077,8 @@ function wProdRow(p){
   let bl;if(bs.length)bl=(bs.length===1?esc(bs[0].name):esc(bs[0].name)+' ~ '+esc(bs[bs.length-1].name))+` · ${bs.length}회 입고 · 총 ${wnum(inTot)}개`;
   else{const sb=wSerials(p).map(x=>x.batch).filter(Boolean).sort((a,b)=>(wBatchDate(a)||a)<(wBatchDate(b)||b)?-1:1);bl=sb.length?(sb.length===1?esc(sb[0]):esc(sb[0])+' ~ '+esc(sb[sb.length-1]))+` · ${sb.length}회 입고`:'입고 차수 없음';}
   return `<div class="wprow" data-prow="${esc(p.id)}">
-    <div class="wpd"><small class="muted">입고일</small>${(()=>{const ds=[...new Set(bs.map(b=>b.date).concat(wSerials(p).map(x=>x.date||wBatchDate(x.batch))).filter(Boolean))].sort();
-      return ds.length?`<b>${esc(ds[0])}</b>${ds.length>1?`<span class="muted">~ ${esc(ds[ds.length-1])}</span>`:''}`:'<b>-</b>'})()}</div>
+    <div class="wpd"><small class="muted">구매일</small>${wRange(bs.map(b=>b.date).concat(wSerials(p).map(x=>wBuyDate(p,x.batch))))}
+      <small class="muted">쿠팡입고일</small>${wRange(bs.map(b=>b.cin).concat(wSerials(p).map(x=>wCinDate(p,x.batch))))}</div>
     <div class="wpn"><b>${esc(p.name||'(이름 없음)')}</b><div class="muted">${esc(p.model||'')} · 보증 ${esc(p.years||'?')}년</div></div>
     <div class="wpb"><span class="pill">${bl}</span>${sp.inQ?`<span class="pill ${sp.now<=2?'bad':''}">교환 예비 ${wnum(sp.now)}</span>`:''}${ser<inTot?`<span class="pill warn">시리얼 ${wnum(inTot-ser)}개 미등록</span>`:''}</div>
     <div class="wpk"><small class="muted">쿠팡 재고</small><b>${k.has?wnum(k.st):'-'}</b></div>
@@ -4076,11 +4088,11 @@ function wProdRow(p){
 }
 function wMarkRow(){const v=renderWarranty._pf||'';document.querySelectorAll('[data-prow]').forEach(r=>r.classList.toggle('on',r.dataset.prow===v))}
 
-/* ---------- 엑셀로 한 번에 넣기: [입고일, 입고배치(차수), 상품명, 시리얼넘버, 제품넘버, 보증기간] ---------- */
+/* ---------- 엑셀로 한 번에 넣기: [구매일, 쿠팡입고일, 입고배치(차수), 상품명, 시리얼넘버, 제품넘버, 보증기간] (예전 양식의 '입고일'은 구매일로 읽음) ---------- */
 function wLoadXlsx(){return window.XLSX?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');
   sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=res;sc.onerror=()=>rej(new Error('엑셀 읽기 도구를 불러오지 못했어요'));document.head.appendChild(sc)})}
 function wTemplate(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const L=[['입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간','박스번호','상태','출고일','거래처','비고']];   // 기본 양식: 제목 한 줄만 (사용자 양식 '제품시리얼_입력양식'과 같은 칸)
+  const L=[['구매일','쿠팡입고일','입고배치(차수)','상품명','시리얼넘버','제품넘버','보증기간','박스번호','상태','출고일','거래처','비고']];   // 기본 양식: 제목 한 줄만 (사용자 양식 '제품시리얼_입력양식'과 같은 칸)
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='제품시리얼_입력양식.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}
 function wDateStr(v){if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
   if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
@@ -4089,7 +4101,7 @@ function wParseRows(aoa){
   const norm=x=>String(x==null?'':x).replace(/\s|\?|\(|\)/g,'');
   let hi=aoa.findIndex(r=>r&&r.some(c=>/시리얼/.test(norm(c))));if(hi<0)return {err:'"시리얼넘버" 제목이 있는 줄을 찾지 못했어요. 양식을 받아 그대로 써 주세요.'};
   const H=aoa[hi].map(norm),col=re=>H.findIndex(h=>re.test(h));
-  const c={date:col(/입고일/),batch:col(/차수|배치/),name:col(/상품명|상품/),serial:col(/시리얼/),model:col(/제품넘버|모델|제품번호/),years:col(/보증/)};
+  const c={date:col(/구매일/)>=0?col(/구매일/):col(/^입고일$/),cin:col(/쿠팡입고/),batch:col(/차수|배치/),name:col(/상품명|상품/),serial:col(/시리얼/),model:col(/제품넘버|모델|제품번호/),years:col(/보증/)};
   if(c.serial<0||c.name<0||c.batch<0)return {err:'상품명·입고배치(차수)·시리얼넘버 칸이 꼭 있어야 해요.'};
   const rows=[],bad=[];
   aoa.slice(hi+1).forEach((r,i)=>{if(!r||!r.some(v=>String(v==null?'':v).trim()))return;
@@ -4100,11 +4112,11 @@ function wParseRows(aoa){
     const name=String(g('name')||'').trim(),batch=String(g('batch')||'').trim();
     if(!ser||!name||!batch){bad.push(`${hi+i+2}번째 줄: 상품명·차수·시리얼 중 빈 칸`);return}
     const y=parseInt(String(g('years')||'').replace(/[^\d]/g,''))||0;
-    rows.push({date:wDateStr(g('date')),batch,name,serial:ser,model:String(g('model')||'').trim(),years:y});});
+    rows.push({date:wDateStr(g('date')),cin:wDateStr(g('cin')),batch,name,serial:ser,model:String(g('model')||'').trim(),years:y});});
   return {rows,bad};
 }
 async function wImport(){
-  const d=wModal('엑셀로 한 번에 넣기',`<div class="muted" style="line-height:1.7">엑셀 칸: <b>입고일 · 입고배치(차수) · 상품명 · 시리얼넘버 · 제품넘버 · 보증기간</b> (첫 줄은 제목)<br>
+  const d=wModal('엑셀로 한 번에 넣기',`<div class="muted" style="line-height:1.7">엑셀 칸: <b>구매일 · 쿠팡입고일 · 입고배치(차수) · 상품명 · 시리얼넘버 · 제품넘버 · 보증기간</b> (첫 줄은 제목)<br>
     같은 상품명은 한 보증 상품으로 묶이고, 없는 상품은 새로 만들어져요. 이미 있는 시리얼은 건너뛰어요.<br>
     상품명이 원가·마진 품목 이름과 같으면 그 품목에 자동으로 연결돼요.</div>
     <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap"><label class="btn" style="cursor:pointer">엑셀 파일 고르기<input type="file" id="xf" accept=".xlsx,.xls,.csv" style="display:none"></label><button class="btn-ghost" id="xt">양식 받기</button></div>
@@ -4132,8 +4144,8 @@ async function wImport(){
       let pid=pp.id;
       if(!pid||pp.changed){const o=Object.assign({},pp.base||{},{id:pid||'',name:pp.name,model:pp.model,years:pp.years,items:pp.items});delete o.kind;delete o._row;delete o.updated;delete o.by;
         const r=await call('saveWarranty',TOKEN,'product',o);pid=r.id||pid;}
-      for(const bb of pp.batches){if(!bb.add.length)continue;
-        await call('saveWarranty',TOKEN,'serial',{id:pid+'::'+bb.batch,pid,batch:bb.batch,date:bb.date||'',list:bb.old.concat(bb.add.map(s=>[s]))});}}
+      for(const bb of pp.batches){if(!bb.add.length&&!bb.chg)continue;
+        await call('saveWarranty',TOKEN,'serial',{id:pid+'::'+bb.batch,pid,batch:bb.batch,date:bb.date||'',cin:bb.cin||'',list:bb.old.concat(bb.add.map(s=>[s]))});}}
     toast(`넣었어요 · 시리얼 ${wnum(plan.addCount)}개`);await wReload();
   };
 }
@@ -4145,19 +4157,21 @@ function wPlan(rows){
     const model=(R.find(r=>r.model)||{}).model||(ex&&ex.model)||'',years=(R.find(r=>r.years)||{}).years||(ex&&ex.years)||5;
     const items=[...new Set([...(ex&&ex.items||[]),...(names.has(name)?[name]:[])])];
     const pp={id:ex?ex.id:'',base:ex,name,model,years,items,isNew:!ex,changed:!ex||model!==(ex.model||'')||Number(years)!==Number(ex.years)||items.length!==(ex.items||[]).length,batches:[]};
-    const byB={};R.forEach(r=>{(byB[r.batch]=byB[r.batch]||{batch:r.batch,date:r.date,rows:[]}).rows.push(r)});
+    const byB={};R.forEach(r=>{const B=(byB[r.batch]=byB[r.batch]||{batch:r.batch,date:'',cin:'',rows:[]});B.date=B.date||r.date;B.cin=B.cin||r.cin;B.rows.push(r)});
     Object.values(byB).forEach(B=>{const cur=ex?(WD.serials.find(s=>s.pid===ex.id&&s.batch===B.batch)||{}).list||[]:[];const add=[];const seen=new Set();
       B.rows.forEach(r=>{const k=r.serial.toUpperCase();if(seen.has(k)){skip++;return}seen.add(k);const h=all.get(k);
         if(h){if(ex&&h.pid===ex.id&&h.batch===B.batch)skip++;else conflict.push(`${r.serial} (이미 ${(WD.products.find(p=>p.id===h.pid)||{}).name||'?'} · ${h.batch})`);return}
         add.push(r.serial)});
-      addCount+=add.length;pp.batches.push({batch:B.batch,date:B.date,old:cur,add,count:B.rows.length})});
+      const so=ex?WD.serials.find(s=>s.pid===ex.id&&s.batch===B.batch)||{}:{};
+      const chg=!!((B.date&&B.date!==(so.date||''))||(B.cin&&B.cin!==(so.cin||'')));   // 시리얼은 그대로여도 날짜가 바뀌면 저장
+      addCount+=add.length;pp.batches.push({batch:B.batch,date:B.date||so.date||'',cin:B.cin||so.cin||'',chg,old:cur,add,count:B.rows.length})});
     prods.push(pp)});
   return {prods,addCount,skip,conflict,total:rows.length};
 }
 function wPlanHtml(pl){
   return `<div class="banner info">총 ${wnum(pl.total)}줄 · 새로 넣을 시리얼 <b>${wnum(pl.addCount)}개</b>${pl.skip?` · 이미 있어서 건너뜀 ${wnum(pl.skip)}개`:''}</div>
-  <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th class="l">상품명</th><th class="l">제품넘버</th><th>보증</th><th class="l">차수 (입고일)</th><th>새 시리얼</th><th class="l">원가·마진 연결</th></tr></thead><tbody>${
-    pl.prods.map(p=>p.batches.map((b,i)=>`<tr><td class="l">${i?'':`<b>${esc(p.name)}</b> ${p.isNew?'<span class="pill ok">새 상품</span>':''}`}</td><td class="l muted">${i?'':esc(p.model)}</td><td>${i?'':esc(p.years)+'년'}</td><td class="l">${esc(b.batch)} ${b.date?'<span class="muted">('+esc(b.date)+')</span>':''}</td><td>${wnum(b.add.length)}${b.add.length<b.count?` <span class="muted">/ ${wnum(b.count)}</span>`:''}</td><td class="l">${i?'':(p.items.length?'<span class="pill ok">연결됨</span>':'<span class="pill warn">같은 이름 품목 없음</span>')}</td></tr>`).join('')).join('')}</tbody></table></div>
+  <div class="tbl-wrap" style="margin-top:8px"><table><thead><tr><th class="l">상품명</th><th class="l">제품넘버</th><th>보증</th><th class="l">차수 (구매일 · 쿠팡입고일)</th><th>새 시리얼</th><th class="l">원가·마진 연결</th></tr></thead><tbody>${
+    pl.prods.map(p=>p.batches.map((b,i)=>`<tr><td class="l">${i?'':`<b>${esc(p.name)}</b> ${p.isNew?'<span class="pill ok">새 상품</span>':''}`}</td><td class="l muted">${i?'':esc(p.model)}</td><td>${i?'':esc(p.years)+'년'}</td><td class="l">${esc(b.batch)} ${b.date||b.cin?'<span class="muted">('+[b.date?'구매 '+esc(b.date):'',b.cin?'쿠팡입고 '+esc(b.cin):''].filter(Boolean).join(' · ')+')</span>':''}</td><td>${wnum(b.add.length)}${b.add.length<b.count?` <span class="muted">/ ${wnum(b.count)}</span>`:''}</td><td class="l">${i?'':(p.items.length?'<span class="pill ok">연결됨</span>':'<span class="pill warn">같은 이름 품목 없음</span>')}</td></tr>`).join('')).join('')}</tbody></table></div>
   ${pl.conflict.length?`<div class="banner err" style="margin-top:8px">다른 상품·차수에 이미 있는 시리얼 ${wnum(pl.conflict.length)}개는 넣지 않아요: ${esc(pl.conflict.slice(0,3).join(', '))}${pl.conflict.length>3?' 외':''}</div>`:''}
   ${pl.bad&&pl.bad.length?`<div class="banner err" style="margin-top:8px">읽지 못한 줄 ${wnum(pl.bad.length)}개: ${esc(pl.bad.slice(0,3).join(' / '))}</div>`:''}
   <div class="muted" style="margin-top:8px">확인했으면 [넣기]를 눌러 주세요.</div>`;
