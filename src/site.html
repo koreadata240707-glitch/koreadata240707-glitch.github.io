@@ -641,7 +641,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -3776,6 +3776,9 @@ function wRange(ds){ds=[...new Set(ds.filter(Boolean))].sort();if(!ds.length)ret
   const a=ds[0],z=ds[ds.length-1];return `<span class="wpr"><b>${esc(a)}</b>${ds.length>1?`<span class="muted"> ~ ${esc(z.slice(0,4)===a.slice(0,4)?z.slice(5):z)}</span>`:''}</span>`}
 function wSerSave(pid,batch,list){const so=WD.serials.find(s=>s.pid===pid&&s.batch===batch)||{};   // 시리얼만 고쳐도 구매일·쿠팡입고일은 그대로
   return call('saveWarranty',TOKEN,'serial',{id:pid+'::'+batch,pid,batch,date:so.date||'',cin:so.cin||'',list})}
+function wExt(r){return r&&r[2]&&typeof r[2]==='object'?r[2]:{}}   // 시리얼 한 줄의 따로 고친 값 (8.7)
+function wKeepExt(old,list){const m=new Map();(old||[]).forEach(r=>{if(r[2])m.set(String(r[0]).toUpperCase(),r[2])});
+  return list.map(r=>{const e=m.get(String(r[0]).toUpperCase());return e?[r[0],r[1]||'',e]:r})}
 function wSerials(p){return WD.serials.filter(s=>s.pid===p.id)}
 function wSpare(p){const used=WD.exchanges.filter(x=>x.pid===p.id&&String(x.sent||'').trim()&&x.status!=='거절').length;return {inQ:wn(p.spareIn),used,now:wn(p.spareIn)-used}}
 
@@ -3982,7 +3985,7 @@ function wProdEdit(p){
       if(!o.name){toast('상품 이름을 넣어 주세요');return false}
       const L=parseSer();if(L.other.length){toast('다른 차수에 이미 있는 시리얼이 있어요: '+L.other[0]);return false}
       const r=await call('saveWarranty',TOKEN,'product',o);const pid=r.id||p.id;
-      if(curBat&&(L.list.length||serOf(pid,curBat).length))await wSerSave(pid,curBat,L.list);
+      if(curBat&&(L.list.length||serOf(pid,curBat).length))await wSerSave(pid,curBat,wKeepExt(serOf(p.id,curBat),L.list));
       toast(L.list.length?`저장했어요 · 시리얼 ${L.list.length}개`:'저장했어요');await wReload();},
     !isNew?'<button class="btn-ghost" data-del style="margin-right:auto;color:#dc2626">삭제</button>':'');
   const serOf=(pid,bn)=>{const s=WD.serials.find(s=>s.pid===pid&&s.batch===bn);return s?s.list||[]:[]};
@@ -4028,7 +4031,7 @@ function wSerialEdit(p){
     <label class="f"><span>시리얼 목록 <small class="muted">한 줄에 하나 · 엑셀에서 [시리얼, 제조일] 두 칸을 복사해 붙여넣어도 돼요</small></span><textarea id="st" rows="12" style="font-family:monospace">${esc(toText(listOf(cur)))}</textarea></label>
     <div id="sc" class="muted"></div>`,
     async d=>{const L=parse();if(!L.ok){toast(L.msg);return false}
-      await wSerSave(p.id,cur,L.list);toast(`${L.list.length}개 저장했어요`);await wReload();});
+      await wSerSave(p.id,cur,wKeepExt(listOf(cur),L.list));toast(`${L.list.length}개 저장했어요`);await wReload();});
   const parse=()=>{const seen=new Set(),dup=[],list=[];
     d.querySelector('#st').value.split(/\r?\n/).forEach(line=>{const c=line.split(/\t|,/).map(x=>x.trim());if(!c[0]||/시리얼|serial/i.test(c[0]))return;const k=c[0].toUpperCase();if(seen.has(k)){dup.push(c[0]);return}seen.add(k);list.push(c[1]?[c[0],c[1]]:[c[0]])});
     const other=[];WD.serials.forEach(s=>{if(s.pid===p.id&&s.batch===cur)return;(s.list||[]).forEach(r=>{if(seen.has(String(r[0]).toUpperCase()))other.push(r[0]+' ('+s.batch+')')})});
@@ -4043,9 +4046,9 @@ function wSerialEdit(p){
 function wSerRows(){
   const ex={};WD.exchanges.forEach(x=>{const a=String(x.serial||'').toUpperCase(),b=String(x.sent||'').toUpperCase();
     if(a)(ex[a]=ex[a]||[]).push('교환 접수 '+(x.date||'')+' ('+(x.status||'접수')+')');if(b)(ex[b]=ex[b]||[]).push('교환품으로 발송 '+(x.date||''))});
-  const rows=[];WD.serials.forEach(s=>{const p=WD.products.find(p=>p.id===s.pid)||{};(s.list||[]).forEach(r=>rows.push({
-    date:p.id?wBuyDate(p,s.batch):wBatchDate(s.batch),cin:p.id?wCinDate(p,s.batch):(s.cin||''),batch:s.batch,name:p.name||'',serial:String(r[0]),model:p.model||'',years:p.years?p.years+'년':'',mfg:r[1]||'',pid:s.pid,
-    note:(ex[String(r[0]).toUpperCase()]||[]).join(' · ')}))});
+  const rows=[];WD.serials.forEach(s=>{const p=WD.products.find(p=>p.id===s.pid)||{};(s.list||[]).forEach(r=>{const e=wExt(r);rows.push({
+    date:e.b||(p.id?wBuyDate(p,s.batch):wBatchDate(s.batch)),cin:e.c||(p.id?wCinDate(p,s.batch):(s.cin||'')),batch:s.batch,name:p.name||'',serial:String(r[0]),model:p.model||'',years:p.years?p.years+'년':'',mfg:r[1]||'',pid:s.pid,
+    note:[e.m].concat(ex[String(r[0]).toUpperCase()]||[]).filter(Boolean).join(' · ')})})});
   const od=r=>r.cin||r.date||'';rows.sort((a,b)=>od(b)<od(a)?-1:od(b)>od(a)?1:a.serial<b.serial?-1:1);
   return rows;
 }
@@ -4058,8 +4061,31 @@ function wSerTable(){
   if($('wsfx'))$('wsfx').onclick=()=>{renderWarranty._pf='';wSerTable();wMarkRow()};
   if(!all.length){$('wst').innerHTML='<div class="muted">등록된 시리얼이 없어요. 보증 상품의 [수정] 또는 [시리얼 등록]에서 넣어 주세요.</div>';return}
   const show=L.slice(0,300);
-  $('wst').innerHTML=`<table><thead><tr><th class="l">구매일</th><th class="l">쿠팡입고일</th><th class="l">입고 배치(차수)</th><th class="l">상품명</th><th class="l">시리얼 넘버</th><th class="l">제품 넘버</th><th class="l">보증기간</th><th class="l">비고</th></tr></thead><tbody>${
-    show.map(r=>`<tr><td class="l">${esc(r.date||'-')}</td><td class="l">${esc(r.cin||'-')}</td><td class="l">${esc(r.batch)}</td><td class="l">${esc(r.name)}</td><td class="l" style="font-family:monospace;font-weight:600">${esc(r.serial)}</td><td class="l muted">${esc(r.model)}</td><td class="l">${r.years?'<span class="pill ok">보증 '+esc(r.years)+'</span>':''}</td><td class="l" style="font-size:12px">${esc(r.note)}</td></tr>`).join('')}</tbody></table>${L.length>300?`<div class="muted" style="margin-top:6px">최근 300개까지만 보여요. 전체는 [엑셀로 받기]로 받으세요.</div>`:''}`;
+  $('wst').innerHTML=`<table><thead><tr><th class="l">구매일</th><th class="l">쿠팡입고일</th><th class="l">입고 배치(차수)</th><th class="l">상품명</th><th class="l">시리얼 넘버</th><th class="l">제품 넘버</th><th class="l">보증기간</th><th class="l">비고</th>${WD.admin?'<th></th>':''}</tr></thead><tbody>${
+    show.map(r=>`<tr><td class="l">${esc(r.date||'-')}</td><td class="l">${esc(r.cin||'-')}</td><td class="l">${esc(r.batch)}</td><td class="l">${esc(r.name)}</td><td class="l" style="font-family:monospace;font-weight:600">${esc(r.serial)}</td><td class="l muted">${esc(r.model)}</td><td class="l">${r.years?'<span class="pill ok">보증 '+esc(r.years)+'</span>':''}</td><td class="l" style="font-size:12px">${esc(r.note)}</td>${WD.admin?`<td><button class="btn-ghost" data-sp="${esc(r.pid)}" data-sb="${esc(r.batch)}" data-ss="${esc(r.serial)}">수정</button></td>`:''}</tr>`).join('')}</tbody></table>${L.length>300?`<div class="muted" style="margin-top:6px">최근 300개까지만 보여요. 전체는 [엑셀로 받기]로 받으세요.</div>`:''}`;
+  $('wst').querySelectorAll('[data-ss]').forEach(b=>b.onclick=()=>wRowEdit(b.dataset.sp,b.dataset.sb,b.dataset.ss));
+}
+/* 시리얼 한 줄(제품 1개) 수정 (8.7): 날짜는 차수 날짜와 다를 때만 그 줄에 따로 적어 둠 */
+function wRowEdit(pid,batch,serial){
+  const s=WD.serials.find(s=>s.pid===pid&&s.batch===batch);if(!s)return;
+  const i=(s.list||[]).findIndex(r=>String(r[0])===serial);if(i<0)return;
+  const r=s.list[i],e=wExt(r),p=WD.products.find(p=>p.id===pid);
+  const bBuy=p?wBuyDate(p,batch):wBatchDate(batch),bCin=p?wCinDate(p,batch):(s.cin||'');
+  const d=wModal(`시리얼 수정 · ${p?p.name:''}`,`<div class="muted" style="margin-bottom:10px">${esc(batch)} · 날짜를 비우면 차수 날짜를 따라가요 (구매 ${esc(bBuy||'-')} · 쿠팡입고 ${esc(bCin||'-')})</div><div class="fg">
+    <label class="f"><span>시리얼 넘버</span><input id="rs" value="${esc(r[0])}" style="font-family:monospace"></label>
+    <label class="f"><span>제조일</span><input id="rm" value="${esc(r[1]||'')}"></label>
+    <label class="f"><span>구매일</span><input type="date" id="rb" value="${esc(e.b||bBuy||'')}"></label>
+    <label class="f"><span>쿠팡입고일</span><input type="date" id="rc" value="${esc(e.c||bCin||'')}"></label></div>
+    <label class="f" style="margin-top:8px"><span>메모</span><input id="rz" value="${esc(e.m||'')}"></label>`,
+    async d=>{const v=id=>d.querySelector('#'+id).value.trim();const sn=v('rs').replace(/\s+/g,'');if(!sn){toast('시리얼을 넣어 주세요');return false}
+      const K=sn.toUpperCase();let dup='';WD.serials.forEach(x=>(x.list||[]).forEach((y,j)=>{if(String(y[0]).toUpperCase()===K&&!(x===s&&j===i))dup=y[0]+' ('+x.batch+')'}));
+      if(dup){toast('이미 있는 시리얼이에요: '+dup);return false}
+      const ne={},b=v('rb'),c=v('rc'),m=v('rz'),mf=v('rm');if(b&&b!==bBuy)ne.b=b;if(c&&c!==bCin)ne.c=c;if(m)ne.m=m;
+      const list=s.list.slice();list[i]=Object.keys(ne).length?[sn,mf,ne]:mf?[sn,mf]:[sn];
+      await wSerSave(pid,batch,list);toast('저장했어요');await wReload();},
+    '<button class="btn-ghost" data-del style="margin-right:auto;color:#dc2626">이 시리얼 삭제</button>');
+  d.querySelector('[data-del]').onclick=async()=>{if(!confirm(r[0]+' 시리얼을 목록에서 지울까요?'))return;
+    await wSerSave(pid,batch,s.list.filter((_,j)=>j!==i));d.remove();toast('지웠어요');await wReload()};
 }
 function wSerCsv(){
   const L=wSerFiltered();if(!L.length){toast('받을 시리얼이 없어요');return}
