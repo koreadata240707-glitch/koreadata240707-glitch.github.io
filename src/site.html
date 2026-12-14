@@ -655,7 +655,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.3';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -1105,12 +1105,18 @@ async function ctPdf(c,pages,prog){
 }
 function ctSaveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 function ctB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)})}
-function ctPrint(built){
+function ctPrintName(c){   // 9.3: 인쇄 파일 이름 = 계약일(YYMMDD).고객명_계약서 — 사건 폴더 이름(261214.고객사)과 같은 날짜 모양
+  const m=/^\d{2}(\d{2})-(\d{2})-(\d{2})/.exec(c.f.date||'')||/^\d{2}(\d{2})-(\d{2})-(\d{2})/.exec(ctToday());
+  const who=String((ctIsInd(c)?ctCase(c.f.caseName):c.f.cname)||'고객사').trim();
+  return `${m[1]}${m[2]}${m[3]}.${who}_계약서`.replace(/[\\/:*?"<>|]+/g,'_');
+}
+function ctPrint(built,name){
   const css=[...built.host.querySelectorAll('style')].map(s=>s.textContent).join('\n');
   const own=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n').match(/\.ctpage[^{]*\{[^}]*\}|\.ctin[^{]*\{[^}]*\}|\.ctin-seal[^{]*\{[^}]*\}/g)||[];
   const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
-  f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>@page{size:A4;margin:0}html,body{margin:0}${own.join('\n')}${css}.ctpage{page-break-after:always;break-after:page}.ctpage:last-child{page-break-after:auto}</style></head><body>${built.pages.map(p=>p.outerHTML).join('')}</body></html>`;
-  f.onload=()=>setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},500);
+  f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><title>${esc(name||'계약서')}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"><style>@page{size:A4;margin:0}html,body{margin:0}${own.join('\n')}${css}.ctpage{page-break-after:always;break-after:page}.ctpage:last-child{page-break-after:auto}</style></head><body>${built.pages.map(p=>p.outerHTML).join('')}</body></html>`;
+  f.onload=()=>setTimeout(()=>{const t0=document.title;if(name)document.title=name;   // 크롬은 인쇄 창 파일 이름에 이 제목을 씀
+    f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>{if(name&&document.title===name)document.title=t0},1500);setTimeout(()=>f.remove(),60000)},500);
 }
 
 /* 워드(docx) 원본 (8.5): 화면에 그려진 계약서(built.pages)를 진짜 워드 문서(WordprocessingML)로.
@@ -1545,7 +1551,7 @@ async function ctPreview(c,mode,readonly){
   };
   await draw();
   const sl=$('ctSeal');if(sl)sl.onchange=draw;
-  $('ctMPrint').onclick=()=>{if(built)ctPrint(built)};
+  $('ctMPrint').onclick=()=>{if(built)ctPrint(built,ctPrintName(c))};
   $('ctMPdf').onclick=async()=>{
     if(!built)return;const bad=built.checks.filter(x=>!x.ok);
     if(bad.length&&!confirm('검증에서 문제가 있어요:\n- '+bad.map(x=>x.msg).join('\n- ')+'\n\n그래도 PDF를 만들까요?'))return;
