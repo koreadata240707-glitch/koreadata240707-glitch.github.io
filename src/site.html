@@ -233,7 +233,26 @@ tr.click{cursor:pointer}
 .ctform .ctcost #ct_tripDays{width:90px}
 .ctform .ctcost #ct_btcQty{display:block;width:120px}
 .ctform .ctcost .ctbtcrow{grid-template-columns:repeat(3,160px)}
-@media (max-width:560px){.ctform .ctcost .ctbtcrow{grid-template-columns:repeat(2,minmax(0,1fr))}.ctform .ctcost>.ctbtc{flex-basis:100%}}
+@media (max-width:560px){.ctform .ctcost .ctbtcrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 9.5 비용 칸 깔맞춤: 카드 4개 같은 너비·모양, 칸 높이 36px·글자 13.5px 통일 */
+.ctform .ctrow.ctcost{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ctform .ctcost>.ctbtc,.ctform .ctcost>.ctcard{flex:none;width:100%;max-width:100%;margin:0;box-sizing:border-box;border-radius:12px;padding:10px 14px 12px}
+.ctcard{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;border:1px solid #e2e8f0;background:#f8fafc}
+.ctcard.fee{border-color:#c7d2fe;background:#eef2ff}
+.ctform .ctcost>.ctbtc{border-color:#fcd34d;background:#fffbeb}
+.ctform .ctcost>.ctbtc::before,.ctcard::before{content:attr(data-t);display:block;flex:0 0 100%;font-size:12px;font-weight:800;letter-spacing:-.2px;margin-bottom:6px;color:#475569}
+.ctform .ctcost>.ctbtc::before{content:'해커비 시세 (빗썸)';color:#b45309}.ctcard.fee::before{color:#4338ca}
+.ctcard>.wide{flex:0 0 100%}.ctcard>label,.ctcard>.ctlab{flex:0 0 auto;margin:0}
+.ctform .ctcost label,.ctform .ctcost .ctlab,.ctform .ctcost .ctbtcrow label{font-size:12px;font-weight:600;color:#475569}
+.ctform .ctcost input,.ctform .ctcost select,.ctform .ctcost .ctbtcrow input,.ctform .ctcost .ctbtcrow select{display:block;height:36px;box-sizing:border-box;margin-top:4px;padding:0 10px;font-size:13.5px;border-radius:8px;border:1px solid #cbd5e1;background:#fff}
+.ctform .ctcost input[readonly]{background:#f1f5f9}
+.ctform .ctcost .ctbtcrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+.ctform .ctcost .ctbtcrow .btn{height:36px;align-self:end;border-radius:8px}
+.ctform .ctcost .ctrates button{height:36px;padding:0 12px;border-radius:8px;border-color:#cbd5e1}
+.ctform .ctcost .ctrates button.on{border-color:var(--brand)}
+.ctform .ctcost .ctrin input{display:inline-block;width:64px;margin:0;padding:0 8px}
+.ctform .ctcost #ct_btcQty{width:130px}.ctform .ctcost input.num{width:190px}.ctform .ctcost #ct_tripDays{width:90px}
+@media (max-width:560px){.ctform .ctcost .ctbtcrow{grid-template-columns:repeat(2,minmax(0,1fr))}.ctform .ctcost input.num{width:160px}}
 .ctrhint{font-weight:500;color:var(--brand);margin-left:4px}.ctrhint a{margin-left:6px;cursor:pointer;text-decoration:underline}
 .ctrin{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--sub);white-space:nowrap}
 .ctform .ctrin input{width:64px;margin:0;padding:7px 8px;text-align:right;font-weight:700}
@@ -656,7 +675,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -921,8 +940,7 @@ function ctFileName(c,kind){
   const safe=s=>String(s||'').trim().replace(/^(주식회사|㈜)\s*/,'(주)').replace(/\s*(주식회사|㈜)$/,'(주)').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_|_$/g,'');
   const d=(c.f.date||'').replace(/-/g,''),id=c.id||'미저장';
   if(ctIsInd(c))return `${c.company}-${c.f.eul}_법인개인계약서_${safe(ctCase(c.f.caseName))||'건명'}_${d}_${id}.pdf`;
-  const cn=safe(c.f.cname||'고객사');
-  return `${c.company} ${CT_TYPES[c.type]||'계약서'}_${cn}${kind==='draft'?'_초안':''}.pdf`;
+  return `${ctPrintName(c)}${kind==='draft'?'_초안':''}.pdf`;   // 9.5: 인쇄 이름과 같게 (261214.고객사_계약서.pdf)
 }
 
 /* ---------- 양식 → A4 페이지 ---------- */
@@ -1306,12 +1324,12 @@ function ctFormView(b,m){
       :`<label class="wide">우리 담당자 선택<select id="ctOurPick">${(CT.ours||[]).map((o,i)=>`<option value="${i}"${o.mgr===f.our_mgr&&o.tel===f.our_tel?' selected':''}>${esc(o.mgr)} · ${esc(o.tel)}</option>`).join('')}<option value=""${(CT.ours||[]).some(o=>o.mgr===f.our_mgr&&o.tel===f.our_tel)?'':' selected'}>직접 입력</option></select></label>`
         +ctIn('our_mgr','우리 담당자(직책)',f.our_mgr,{ph:'예: 홍길동(대리)'})+ctIn('our_tel','우리 연락처',f.our_tel,{ph:'010-0000-0000'})+ctIn('our_email','우리 Email',f.our_email,{ph:'name@koreadr.kr'})}</div>
     ${nda?'':`<h3>비용 (자동 견적)</h3>
-    <div class="ctrow ctcost">${c.type==='pay'?ctBtcFields(f)+'<i class="ctbr"></i>'+`<label title="계약서 표 해커비 줄의 수량 칸">표 수량<select id="ct_btcQty"><option value="btc">BTC 수량</option><option value="1"${f.btcQty==='1'?' selected':''}>1</option></select></label>`:''}${ctIn('base',c.type==='pay'?'기준 금액 (해커비, 원) *':'기준 금액 (원) *',f.base?won(f.base):'',{num:1,ph:'0'})}
-      <div class="ctlab wide">${c.type==='pay'?'대행비':'서비스 비용'} 넣는 방식<div class="ctrates" id="ctFeeMode"><button type="button" data-fm="rate" class="${f.feeMode==='amt'?'':'on'}">요율 %</button><button type="button" data-fm="amt" class="${f.feeMode==='amt'?'on':''}">금액</button></div></div>
+    <div class="ctrow ctcost">${c.type==='pay'?ctBtcFields(f):''}<div class="ctcard" data-t="${c.type==='pay'?'해커비 금액':'기준 금액'}">${c.type==='pay'?`<label title="계약서 표 해커비 줄의 수량 칸">BTC 수량 / 복호화 수량 선택<select id="ct_btcQty"><option value="btc">BTC 수량</option><option value="1"${f.btcQty==='1'?' selected':''}>복호화 수량</option></select></label>`:''}${ctIn('base',c.type==='pay'?'기준 금액 (해커비, 원) *':'기준 금액 (원) *',f.base?won(f.base):'',{num:1,ph:'0'})}</div>
+      <div class="ctcard fee" data-t="${c.type==='pay'?'대행비':'서비스 비용'}"><div class="ctlab wide">${c.type==='pay'?'대행비':'서비스 비용'} 넣는 방식<div class="ctrates" id="ctFeeMode"><button type="button" data-fm="rate" class="${f.feeMode==='amt'?'':'on'}">요율 %</button><button type="button" data-fm="amt" class="${f.feeMode==='amt'?'on':''}">금액</button></div></div>
       <label class="wide" id="ctFeeBox"${f.feeMode==='amt'?'':' hidden'}>${c.type==='pay'?'대행비':'서비스 비용'} (원) * <span class="muted" style="font-weight:400">계약서에 % 없이 이 금액 그대로 들어가요</span><input id="ct_fee" class="num" inputmode="numeric" value="${f.fee?won(f.fee):''}" placeholder="0"></label>
-      <div class="ctlab wide" id="ctRateBox"${f.feeMode==='amt'?' hidden':''}>${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div>
-      ${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
-      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}</div>`}
+      <div class="ctlab wide" id="ctRateBox"${f.feeMode==='amt'?' hidden':''}>${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div></div>
+      <div class="ctcard" data-t="출장·추가 작업">${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
+      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}</div></div>`}
     <h3>특약사항 <span class="muted" style="font-weight:400;font-size:12px">한 줄에 하나씩 · 계약서에 번호를 붙여 들어가요</span></h3>
     <label class="wide"><textarea id="ct_special" placeholder="예) 복호화 키 수령 후 3일 이내 원격 지원을 제공한다.">${esc(f.special||'')}</textarea></label>
     <div class="ctguide"><b>작성 방법</b> · 번호는 쓰지 마세요. 계약서에 (1), (2)가 자동으로 붙어요.
