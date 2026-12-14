@@ -642,7 +642,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='8.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -824,9 +824,9 @@ function ctParseBiz(t){
   const nm=line(['법인명(단체명)','법인명','상호(법인명)','상호']);if(nm)o.cname=nm.v;
   const ceo=line(['대표자','성명']);if(ceo)o.ceo=ceo.v;
   const ad=line(['사업장소재지','사업장주소']);
-  if(ad){o.addr=ad.v;const nx=ad.nx;   // 주소가 다음 줄로 넘어간 경우 이어 붙임
-    if(nx&&!nx.includes(':')&&nx.length<40&&cut(nx)===nx&&!o.addr.endsWith(nx)&&/[동호층로길번지)\d]/.test(nx))o.addr+=' '+nx;}
-  const clean=s=>s.split(/\n+/).map(x=>x.replace(/^[\s:,]+|[\s:,]+$/g,'')).filter(Boolean).join(', ').slice(0,60);
+  if(ad){o.addr=ad.v;const nx=ad.nx.replace(/\s+[A-Za-z]{1,2}$/,'').trim();   // 주소가 다음 줄로 넘어간 경우 이어 붙임
+    if(nx&&!nx.includes(':')&&nx.length<40&&cut(nx)===nx&&!o.addr.includes(nx)&&/[동호층로길번지)\d]/.test(nx))o.addr+=' '+nx;}
+  const clean=s=>s.split(/\n+/).map(x=>x.replace(/^[\s:,]+|[\s:,]+$/g,'')).filter(x=>x&&!x.includes(':')&&/[가-힣]/.test(x)).join(', ').slice(0,60);
   const k=new RegExp(L('사업의종류')+'([\\s\\S]{0,400})').exec(t),seg=k?k[1]:t;
   const ty=new RegExp(L('업태')+'\\s*:?([\\s\\S]*?)'+L('종목')).exec(seg);if(ty&&clean(ty[1]))o.biztype=clean(ty[1]);
   const it=new RegExp(L('종목')+'\\s*:?([\\s\\S]*?)(?=발\\s*급|공\\s*동\\s*사|사\\s*업\\s*자\\s*단|전\\s*자\\s*세|개\\s*업|\\d{4}\\s*년|세\\s*무\\s*서|$)').exec(seg);if(it&&clean(it[1]))o.bizitem=clean(it[1]);
@@ -882,7 +882,7 @@ function ctCalc(f){
   const base=ctInt(f.base),rate=Number(f.rate)||0,days=ctInt(f.tripDays),unit=ctInt(f.tripUnit),extra=ctInt(f.extra);
   const fa=f.feeMode==='amt',svc=fa?ctInt(f.fee):Math.round(base*rate/100),trip=days*unit,pay=f.type==='pay';   // fa: 대행비를 금액으로 (8.8)
   const bt=pay&&ctBtcOn(f),btc=bt?ctBtcStr(f.btc):'',bp=bt?ctInt(f.btcPrice):0;
-  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt?btc+' BTC':'1',unit:bt?bp:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
+  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt&&f.btcQty==='btc'?btc+' BTC':'1',unit:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
     {k:'svc',name:pay?'결제대행수수료':'서비스 비용',qty:fa?'1':rate+'%',unit:svc,amt:svc,basis:fa?(pay?'대행비':'서비스 비용'):`기준 금액 × ${rate}%`}];
   if(trip)lines.push({k:'trip',name:'출장·작업비',qty:'최소 '+days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
   if(extra)lines.push({k:'extra',name:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:'추가 작업'});
@@ -1256,6 +1256,7 @@ function ctBtcFields(f){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(f.
     <button type="button" class="btn sec" id="ctBtcLoad">${f.btcPrice?'다시 불러오기':'빗썸 불러오기'}</button>
     <label>해커비 BTC<input id="ct_btc" inputmode="decimal" placeholder="0.35" value="${esc(f.btc||'')}"></label>
     <label>올림 단위<select id="ct_btcUp">${CT_BTC_UPS.map(u=>`<option value="${u}"${u===ctBtcUnit(f)?' selected':''}>${u/10000}만원</option>`).join('')}</select></label>
+    <label title="계약서 표 해커비 줄의 수량 칸">표 수량<select id="ct_btcQty"><option value="1">1</option><option value="btc"${f.btcQty==='btc'?' selected':''}>BTC 수량</option></select></label>
     <label class="ctbtcwon">= 해커비 (원) <a href="#" id="ctBtcChk" hidden>빗썸 확인</a><input id="ct_btcWon" class="num" readonly placeholder="BTC 넣고 [빗썸 불러오기]" value="${ctBtcOn(f)?won(ctBtcWon(f)):''}"></label>
     <input type="hidden" id="ct_btcPrice" value="${f.btcPrice?won(f.btcPrice):''}">
     </div><div class="ctbtcsrc" id="ctBtcUp"${ctBtcOn(f)?'':' hidden'}>${ctBtcOn(f)?ctBtcUpTxt(f):''}</div><div class="ctbtcsrc" id="ctBtcSrc" hidden></div></div>`}
@@ -1326,7 +1327,7 @@ function ctFormView(b,m){
   const read=()=>{const g=id=>{const e=$('ct_'+id);return e?e.value:undefined};
     ['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email','date','recDate','ndaFrom','ndaTo','our_mgr','our_tel','our_email','special','caseName'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=v});
     ['base','tripDays','tripUnit','extra','fee'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});
-    if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';if(g('btcUp'))f.btcUp=Number(g('btcUp'));
+    if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';if(g('btcUp'))f.btcUp=Number(g('btcUp'));if(g('btcQty')==='btc')f.btcQty='btc';else delete f.btcQty;
       /* BTC·시세가 바뀔 때만 기준 금액을 다시 채움. 그 뒤 기준 금액은 직접 고칠 수 있음 */
       const bi=$('ct_base'),key=f.btc+'|'+f.btcPrice+'|'+ctBtcUnit(f);if(bi){if(bi.dataset.btcKey!==undefined&&bi.dataset.btcKey!==key&&ctBtcOn(f)){f.base=ctBtcWon(f);bi.value=won(f.base)}bi.dataset.btcKey=key}
       const bw=$('ct_btcWon');if(bw)bw.value=ctBtcOn(f)?won(ctBtcWon(f)):'';
@@ -1463,12 +1464,27 @@ async function ctDownload(fid,name){
   try{const r=await call('ctFile',TOKEN,fid);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     ctSaveBlob(new Blob([u],{type:r.mime||'application/pdf'}),name||r.name)}catch(e){toast(e.message)}
 }
+async function ctPdfPng(file){   // 8.9
+  const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib)await ctScript(V+'pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
+  const pg=await pdf.getPage(1),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2000/v1.width});
+  const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+  await pg.render({canvasContext:cx,viewport:vp}).promise;
+  return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('그림 변환 실패')),'image/png'));
+}
 async function ctBizRead(file,f,lock,redraw){
   if(!file||lock)return;if(file.size>10*1024*1024){toast('10MB 이하 파일만 읽을 수 있어요');return}
   const mime=file.type||(/\.pdf$/i.test(file.name)?'application/pdf':'');
   if(!/^(image\/(png|jpe?g|gif|bmp|webp)|application\/pdf)$/.test(mime)){toast('JPG·PNG 사진이나 PDF만 읽을 수 있어요');return}
   const lab=$('ctBizLab'),sp=lab&&lab.querySelector('span'),old=sp&&sp.textContent;if(sp)sp.textContent='읽는 중…';if(lab)lab.classList.add('busy');
-  try{const r=await call('ctOcr',TOKEN,mime,await ctB64(file),file.name);const got=ctParseBiz(r.text||''),keys=Object.keys(got);
+  try{const r=await call('ctOcr',TOKEN,mime,await ctB64(file),file.name);let got=ctParseBiz(r.text||'');
+    if(mime==='application/pdf'&&!got.bizno){   // 8.9: 안 글자가 깨진 PDF → 1쪽을 그림으로 바꿔 다시 읽기 (원본 사본은 첫 번째 것만)
+      try{if(sp)sp.textContent='다시 읽는 중…';const r2=await call('ctOcr',TOKEN,'image/png',await ctB64(await ctPdfPng(file)),file.name,true);
+        const g2=ctParseBiz(r2.text||'');if(Object.keys(g2).length>Object.keys(got).length)got=g2}catch(e){}}
+    const keys=Object.keys(got);
     if(!keys.length){toast('글자를 못 읽었어요. 더 선명한 사진으로 다시 올리거나 직접 입력해 주세요.');return}
     const cur=k=>{const e=$('ct_'+k);return String(e?e.value:f[k]||'').trim()};
     const diff=keys.filter(k=>cur(k)&&cur(k)!==got[k]);
@@ -3980,10 +3996,8 @@ function wProdEdit(p){
     <div id="pl" class="optres" style="border:1px solid var(--line);border-radius:10px;padding:4px 8px"></div>
     <div id="pb" style="margin-top:12px"></div>
     <h3 style="margin-top:14px">시리얼 번호 <small class="muted">제품 스티커의 번호 (예: 260311790902 35) · 차수별로 등록</small></h3>
-    <div class="fg"><label class="f"><span>수입 차수</span><select id="sbat"></select></label>
-      <label class="f" style="grid-column:span 2"><span>스캔·입력 <small class="muted">바코드/QR 스캐너로 찍거나 입력 후 Enter</small></span><input id="sone" placeholder="시리얼 입력 후 Enter"></label></div>
-    <label class="f" style="margin-top:8px"><span>이 차수 시리얼 목록 <small class="muted">한 줄에 하나 · 엑셀에서 복사해 붙여넣기 가능</small></span><textarea id="slist" rows="6" style="font-family:monospace"></textarea></label>
-    <div id="scnt" class="muted"></div>
+    <div id="sbox"></div>
+    <label class="f" style="margin-top:8px;max-width:260px"><span>다른 차수 칸 추가</span><select id="sadd"></select></label>
     <label class="f" style="margin-top:10px"><span>메모</span><input id="pz" value="${esc(p.memo||'')}"></label>`,
     async d=>{const v=id=>d.querySelector('#'+id).value.trim();
       const bi={};d.querySelectorAll('[data-bi]').forEach(el=>{if(el.value.trim()!=='')bi[el.dataset.bi]=numv(el.value)});
@@ -3992,27 +4006,42 @@ function wProdEdit(p){
       d.querySelectorAll('[data-bc]').forEach(el=>{const k=el.dataset.bc;if(el.value&&el.value!==wCinBase(p,k))bc[k]=el.value});
       const o={id:isNew?'':p.id,name:v('pn'),maker:v('pm'),model:v('pd'),capacity:v('pc'),years:Number(v('py')),tbw:p.tbw||'',preSold:p.preSold||'',spareIn:numv(v('ps')),items:[...sel],batchIn:bi,batchBuy:bb,batchCin:bc,memo:v('pz')};
       if(!o.name){toast('상품 이름을 넣어 주세요');return false}
-      const L=parseSer();if(L.other.length){toast('다른 차수에 이미 있는 시리얼이 있어요: '+L.other[0]);return false}
-      const r=await call('saveWarranty',TOKEN,'product',o);const pid=r.id||p.id;
-      if(curBat&&(L.list.length||serOf(pid,curBat).length))await wSerSave(pid,curBat,wKeepExt(serOf(p.id,curBat),L.list));
-      toast(L.list.length?`저장했어요 · 시리얼 ${L.list.length}개`:'저장했어요');await wReload();},
+      const BS=shown(),PL=BS.map(bn=>[bn,parseSer(bn)]),bad=PL.find(([,L])=>L.other.length);
+      if(bad){toast(`다른 차수에 이미 있는 시리얼이 있어요 (${bad[0]} 칸): `+bad[1].other[0]);return false}
+      const r=await call('saveWarranty',TOKEN,'product',o);const pid=r.id||p.id;let n=0;
+      for(const [bn,L] of PL){const old=serOf(p.id,bn),nl=wKeepExt(old,L.list);n+=nl.length;
+        if(JSON.stringify(nl)!==JSON.stringify(old))await wSerSave(pid,bn,nl);}
+      toast(n?`저장했어요 · 시리얼 ${n}개`:'저장했어요');await wReload();},
     !isNew?'<button class="btn-ghost" data-del style="margin-right:auto;color:#dc2626">삭제</button>':'');
   const serOf=(pid,bn)=>{const s=WD.serials.find(s=>s.pid===pid&&s.batch===bn);return s?s.list||[]:[]};
-  let curBat='';
+  const extra=new Set(),draft={};
   const toText=L=>L.map(r=>r[1]?r[0]+'\t'+r[1]:r[0]).join('\n');
-  const parseSer=()=>{const seen=new Set(),dup=[],list=[];
-    d.querySelector('#slist').value.split(/\r?\n/).forEach(line=>{const c=line.split(/\t|,/).map(x=>x.trim());if(!c[0]||/시리얼|serial/i.test(c[0]))return;const k=c[0].replace(/\s+/g,'').toUpperCase();if(seen.has(k)){dup.push(c[0]);return}seen.add(k);list.push(c[1]?[c[0].replace(/\s+/g,''),c[1]]:[c[0].replace(/\s+/g,'')])});
-    const other=[];WD.serials.forEach(s=>{if(s.pid===p.id&&s.batch===curBat)return;(s.list||[]).forEach(r=>{if(seen.has(String(r[0]).toUpperCase()))other.push(r[0]+' ('+s.batch+')')})});
+  const box=bn=>[...d.querySelectorAll('[data-sb]')].find(b=>b.dataset.sb===bn);
+  const shown=()=>[...d.querySelectorAll('[data-sb]')].map(b=>b.dataset.sb);
+  const txtOf=bn=>{const b=box(bn);return b?b.querySelector('textarea').value:''};
+  const keyset=txt=>{const s=new Set();txt.split(/\r?\n/).forEach(line=>{const c=line.split(/\t|,/)[0].trim();if(c&&!/시리얼|serial/i.test(c))s.add(c.replace(/\s+/g,'').toUpperCase())});return s};
+  const parseSer=bn=>{const seen=new Set(),dup=[],list=[];
+    txtOf(bn).split(/\r?\n/).forEach(line=>{const c=line.split(/\t|,/).map(x=>x.trim());if(!c[0]||/시리얼|serial/i.test(c[0]))return;const k=c[0].replace(/\s+/g,'').toUpperCase();if(seen.has(k)){dup.push(c[0]);return}seen.add(k);list.push(c[1]?[c[0].replace(/\s+/g,''),c[1]]:[c[0].replace(/\s+/g,'')])});
+    const sh=shown(),other=[];
+    WD.serials.forEach(s=>{if(s.pid===p.id&&sh.includes(s.batch))return;(s.list||[]).forEach(r=>{if(seen.has(String(r[0]).toUpperCase()))other.push(r[0]+' ('+s.batch+')')})});
+    sh.forEach(b2=>{if(b2===bn)return;const ks=keyset(txtOf(b2));seen.forEach(k=>{if(ks.has(k))other.push(k+' ('+b2+' 칸)')})});   // 이 창의 다른 차수 칸과 겹침
     return {list,dup,other}};
-  const cnt=()=>{const L=parseSer();d.querySelector('#scnt').innerHTML=`${curBat?esc(curBat)+' · ':''}${wnum(L.list.length)}개${L.dup.length?` · 중복 ${L.dup.length}개는 하나만 저장`:''}${L.other.length?`<div style="color:#dc2626">다른 차수에 이미 있음: ${esc(L.other.slice(0,3).join(', '))}</div>`:''}`};
-  const drawSerBat=()=>{const tmp=Object.assign({},p,{items:[...sel]});let bs=[...new Set(wItems(tmp).map(it=>it.batch).filter(Boolean))];
-    if(!bs.length)bs=WD.batches.map(b=>b.name);const box=d.querySelector('#sbat');const keep=curBat;
-    box.innerHTML=bs.map(n=>`<option ${n===keep?'selected':''}>${esc(n)}</option>`).join('')||'<option value="">차수 없음</option>';
-    if(!bs.includes(keep)){curBat=bs[0]||'';d.querySelector('#slist').value=toText(serOf(p.id,curBat))}cnt()};
-  d.querySelector('#sbat').onchange=e=>{curBat=e.target.value;d.querySelector('#slist').value=toText(serOf(p.id,curBat));cnt()};
-  d.querySelector('#slist').oninput=cnt;
-  d.querySelector('#sone').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const v=e.target.value.replace(/\s+/g,'');if(!v)return;
-    const ta=d.querySelector('#slist');ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+v;e.target.value='';cnt()};
+  const cnt=bn=>{const b=box(bn);if(!b)return;const L=parseSer(bn);b.querySelector('[data-sc]').innerHTML=`${esc(bn)} · ${wnum(L.list.length)}개${L.dup.length?` · 중복 ${L.dup.length}개는 하나만 저장`:''}${L.other.length?`<div style="color:#dc2626">다른 차수에 이미 있음: ${esc(L.other.slice(0,3).join(', '))}</div>`:''}`};
+  const drawSerBat=()=>{d.querySelectorAll('[data-sb]').forEach(b=>draft[b.dataset.sb]=b.querySelector('textarea').value);
+    const tmp=Object.assign({},p,{items:[...sel]});
+    const bs=[...new Set([...wItems(tmp).map(it=>it.batch).filter(Boolean),...WD.serials.filter(s=>s.pid===p.id&&(s.list||[]).length).map(s=>s.batch),...extra])];
+    d.querySelector('#sbox').innerHTML=bs.length?bs.map(bn=>`<div data-sb="${esc(bn)}" style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px">
+      <label class="f"><span><b>${esc(bn)}</b> 스캔·입력 <small class="muted">바코드/QR 스캐너로 찍거나 입력 후 Enter</small></span><input data-sone placeholder="시리얼 입력 후 Enter"></label>
+      <label class="f" style="margin-top:6px"><span>${esc(bn)} 시리얼 목록 <small class="muted">한 줄에 하나 · 엑셀에서 복사해 붙여넣기 가능</small></span><textarea rows="4" style="font-family:monospace"></textarea></label>
+      <div data-sc class="muted"></div></div>`).join(''):'<div class="muted" style="margin-top:6px">위에서 원가·마진 품목을 고르면 차수마다 시리얼 칸이 나와요. (또는 아래에서 차수 칸 추가)</div>';
+    bs.forEach(bn=>{const b=box(bn),ta=b.querySelector('textarea');ta.value=bn in draft?draft[bn]:toText(serOf(p.id,bn));
+      ta.oninput=()=>shown().forEach(cnt);
+      b.querySelector('[data-sone]').onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const v=e.target.value.replace(/\s+/g,'');if(!v)return;
+        ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+v;e.target.value='';shown().forEach(cnt)};});
+    shown().forEach(cnt);
+    const rest=WD.batches.map(b=>b.name).filter(n=>n&&!bs.includes(n));
+    d.querySelector('#sadd').innerHTML='<option value="">+ 차수 고르기</option>'+rest.map(n=>`<option>${esc(n)}</option>`).join('')};
+  d.querySelector('#sadd').onchange=e=>{if(!e.target.value)return;extra.add(e.target.value);drawSerBat()};
   const drawList=()=>{const q=d.querySelector('#pf').value.trim().toLowerCase();
     const L=names.filter(n=>!q||n.toLowerCase().includes(q)||sel.has(n));
     L.sort((a,b)=>(sel.has(b)-sel.has(a))||a.localeCompare(b));
