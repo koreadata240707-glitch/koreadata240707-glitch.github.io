@@ -642,7 +642,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='8.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -882,7 +882,7 @@ function ctCalc(f){
   const base=ctInt(f.base),rate=Number(f.rate)||0,days=ctInt(f.tripDays),unit=ctInt(f.tripUnit),extra=ctInt(f.extra);
   const fa=f.feeMode==='amt',svc=fa?ctInt(f.fee):Math.round(base*rate/100),trip=days*unit,pay=f.type==='pay';   // fa: 대행비를 금액으로 (8.8)
   const bt=pay&&ctBtcOn(f),btc=bt?ctBtcStr(f.btc):'',bp=bt?ctInt(f.btcPrice):0;
-  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt&&f.btcQty==='btc'?btc+' BTC':'1',unit:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
+  const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt&&f.btcQty!=='1'?btc+' BTC':'1',unit:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
     {k:'svc',name:pay?'결제대행수수료':'서비스 비용',qty:fa?'1':rate+'%',unit:svc,amt:svc,basis:fa?(pay?'대행비':'서비스 비용'):`기준 금액 × ${rate}%`}];
   if(trip)lines.push({k:'trip',name:'출장·작업비',qty:'최소 '+days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
   if(extra)lines.push({k:'extra',name:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:'추가 작업'});
@@ -1256,7 +1256,7 @@ function ctBtcFields(f){const m=/^(\d{4}-\d{2}-\d{2}) (\d{1,2})$/.exec(String(f.
     <button type="button" class="btn sec" id="ctBtcLoad">${f.btcPrice?'다시 불러오기':'빗썸 불러오기'}</button>
     <label>해커비 BTC<input id="ct_btc" inputmode="decimal" placeholder="0.35" value="${esc(f.btc||'')}"></label>
     <label>올림 단위<select id="ct_btcUp">${CT_BTC_UPS.map(u=>`<option value="${u}"${u===ctBtcUnit(f)?' selected':''}>${u/10000}만원</option>`).join('')}</select></label>
-    <label title="계약서 표 해커비 줄의 수량 칸">표 수량<select id="ct_btcQty"><option value="1">1</option><option value="btc"${f.btcQty==='btc'?' selected':''}>BTC 수량</option></select></label>
+    <label title="계약서 표 해커비 줄의 수량 칸">표 수량<select id="ct_btcQty"><option value="btc">BTC 수량</option><option value="1"${f.btcQty==='1'?' selected':''}>1</option></select></label>
     <label class="ctbtcwon">= 해커비 (원) <a href="#" id="ctBtcChk" hidden>빗썸 확인</a><input id="ct_btcWon" class="num" readonly placeholder="BTC 넣고 [빗썸 불러오기]" value="${ctBtcOn(f)?won(ctBtcWon(f)):''}"></label>
     <input type="hidden" id="ct_btcPrice" value="${f.btcPrice?won(f.btcPrice):''}">
     </div><div class="ctbtcsrc" id="ctBtcUp"${ctBtcOn(f)?'':' hidden'}>${ctBtcOn(f)?ctBtcUpTxt(f):''}</div><div class="ctbtcsrc" id="ctBtcSrc" hidden></div></div>`}
@@ -1327,7 +1327,7 @@ function ctFormView(b,m){
   const read=()=>{const g=id=>{const e=$('ct_'+id);return e?e.value:undefined};
     ['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email','date','recDate','ndaFrom','ndaTo','our_mgr','our_tel','our_email','special','caseName'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=v});
     ['base','tripDays','tripUnit','extra','fee'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});
-    if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';if(g('btcUp'))f.btcUp=Number(g('btcUp'));if(g('btcQty')==='btc')f.btcQty='btc';else delete f.btcQty;
+    if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';if(g('btcUp'))f.btcUp=Number(g('btcUp'));if(g('btcQty')==='1')f.btcQty='1';else delete f.btcQty;
       /* BTC·시세가 바뀔 때만 기준 금액을 다시 채움. 그 뒤 기준 금액은 직접 고칠 수 있음 */
       const bi=$('ct_base'),key=f.btc+'|'+f.btcPrice+'|'+ctBtcUnit(f);if(bi){if(bi.dataset.btcKey!==undefined&&bi.dataset.btcKey!==key&&ctBtcOn(f)){f.base=ctBtcWon(f);bi.value=won(f.base)}bi.dataset.btcKey=key}
       const bw=$('ct_btcWon');if(bw)bw.value=ctBtcOn(f)?won(ctBtcWon(f)):'';
