@@ -220,6 +220,7 @@ tr.click{cursor:pointer}
 .ctrates button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .ctform .ctlab{display:block;font-size:12px;color:var(--sub);font-weight:600}.ctform .ctlab.wide{grid-column:1/-1}
 .ctform [hidden]{display:none!important}
+.cspvdocx{width:100%;height:100%;overflow:auto;background:#e5e7eb;border-radius:8px}.cspvdocx .docx-wrapper{background:#e5e7eb;padding:16px}.cspvdocx .docx-wrapper>section.docx{box-shadow:0 2px 10px rgba(0,0,0,.25);margin-bottom:16px}
 @media (min-width:901px){.ctgrid.ctgrid-ct{grid-template-columns:minmax(0,700px) 360px;justify-content:start}}
 /* 9.1 비용 칸: 내용 너비만 (금액 = 999억까지) */
 .ctform .ctrow.ctcost{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end}
@@ -655,7 +656,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.3';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -2386,6 +2387,12 @@ function csBind(m,re){const k=CS.cur;
 const CS_PV_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',bmp:'image/bmp',svg:'image/svg+xml',
   mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime',mp3:'audio/mpeg',wav:'audio/wav',m4a:'audio/mp4',zip:'application/zip'};
 const CS_PV_TXT=/\.(txt|log|csv|json|md|ini|cfg|conf|xml|html?|eml|nfo|bat|cmd|ps1|sh|reg|hta|readme)$/i;
+async function csDocx(blob,body){   // 9.4: 워드(docx) 미리보기 — 브라우저 안에서 쪽 모양으로 그림 (파일은 밖으로 안 나감)
+  if(!window.JSZip)await ctScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+  if(!window.docx||!window.docx.renderAsync)await ctScript('https://cdn.jsdelivr.net/npm/docx-preview@0.3.7/dist/docx-preview.min.js');
+  body.innerHTML='<div class="cspvdocx"></div>';const box=body.firstChild;
+  await window.docx.renderAsync(await blob.arrayBuffer(),box,null,{inWrapper:true,ignoreLastRenderedPageBreak:true,experimental:true,useBase64URL:true});
+}
 async function csPreview(fid,name,sz,fn,cid){   // cid = 사건 번호 (서버 54부터 그 사건 폴더로 확인)
   const drv='https://drive.google.com/file/d/'+encodeURIComponent(fid)+'/view';
   const ov=document.createElement('div');ov.className='ctmodal cspv';
@@ -2415,6 +2422,7 @@ async function csPreview(fid,name,sz,fn,cid){   // cid = 사건 번호 (서버 5
     else if(t==='application/pdf'||ext==='pdf'){
       if(navigator.pdfViewerEnabled){url=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));body.innerHTML=`<iframe class="cspvpdf" src="${url}" title="PDF 미리보기"></iframe>`}
       else await csPdfPages(blob,body)}   // 폰 크롬은 PDF를 창 안에 못 띄워서 쪽마다 그림으로
+    else if(ext==='docx'){try{await csDocx(blob,body)}catch(e){if(ov.isConnected)msg(no)}}
     else if(ext==='zip'||/zip/.test(t)){const list=csZipNames(new Uint8Array(await blob.arrayBuffer()));
       if(!list)msg('zip 안의 목록을 읽지 못했어요. [다운로드]로 받아서 열어 보세요.');
       else body.innerHTML=`<div class="cspvzip"><h4>📦 zip 안의 파일 ${list.filter(x=>!/\/$/.test(x.name)).length}개${list.some(x=>x.enc)?' · 🔒 비밀번호 걸림':''}</h4>${list.map(x=>`<div><span>${/\/$/.test(x.name)?'📁':'📄'} ${esc(x.name)}${x.enc?' 🔒':''}</span><em>${/\/$/.test(x.name)?'':x.size<0?'-':csSize(x.size)}</em></div>`).join('')||'<div><span class="muted">비어 있어요</span></div>'}</div>`}
