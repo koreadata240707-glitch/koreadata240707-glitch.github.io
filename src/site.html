@@ -676,7 +676,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -937,11 +937,12 @@ function ctValues(c){
     v.caseName=ctCase(f.caseName);}
   return v;
 }
-function ctFileName(c,kind){
+function ctNth(c,kind){return (c.files||[]).filter(f=>f.kind===(kind||'pdf')).length+1}   /* 9.9: 다음에 만들 파일 번호 (종류별 1, 2, …) */
+function ctFileName(c,kind,n){
   const safe=s=>String(s||'').trim().replace(/^(주식회사|㈜)\s*/,'(주)').replace(/\s*(주식회사|㈜)$/,'(주)').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_|_$/g,'');
   const d=(c.f.date||'').replace(/-/g,''),id=c.id||'미저장';
-  if(ctIsInd(c))return `${c.company}-${c.f.eul}_법인개인계약서_${safe(ctCase(c.f.caseName))||'건명'}_${d}_${id}.pdf`;
-  return `${ctPrintName(c)}${kind==='draft'?'_초안':''}.pdf`;   // 9.5: 인쇄 이름과 같게 (261214.고객사_계약서.pdf)
+  if(ctIsInd(c))return `${c.company}-${c.f.eul}_법인개인계약서_${safe(ctCase(c.f.caseName))||'건명'}_${d}_${id}${n?'_'+n:''}.pdf`;
+  return `${ctPrintName(c)}${kind==='draft'?'_초안':''}${n?'_'+n:''}.pdf`;   // 9.5: 인쇄 이름과 같게 (261214.고객사_계약서.pdf)
 }
 
 /* ---------- 양식 → A4 페이지 ---------- */
@@ -1351,7 +1352,7 @@ function ctFormView(b,m){
         <button class="btn sec" id="ctPrint">인쇄</button>
         <button class="btn sec" id="ctEditBody"${lock?' disabled':''}>계약서 본문 직접 수정</button>
         <button class="btn sec" id="ctNew">새 계약서 (같은 고객으로)</button>
-        <div class="muted" style="font-size:12px;line-height:1.6">PDF 파일명: ${esc(ctFileName(c))}</div>
+        <div class="muted" style="font-size:12px;line-height:1.6">PDF 파일명: ${esc(ctFileName(c,'',ctNth(c,'pdf')))}</div>
         <div class="ct-casenote" id="ctCaseNote">📁 [PDF 계약서 생성]을 누르면 <b>1. 사건 자료함</b>의 <b>${ctCaseSlot(c)}</b> 칸에도 자동 저장돼요 (${c.f&&c.f.sec==='ind'?'건명':'고객사명'}이 같은 사건)${c.id?' · 확인 중…':''}</div>
       </div>
       ${ind&&!nda?'<div class="card cttax" id="ctTax"></div>':''}
@@ -1566,7 +1567,7 @@ async function ctPreview(c,mode,readonly){
     $('ctChecks').innerHTML=`<h4>필수 검증</h4>${ck.map(x=>`<div>${x.ok?'<span class="ctok">✓</span>':'<span class="ctbad">✗</span>'} ${esc(x.msg)}</div>`).join('')}
       <div class="muted" style="margin-top:8px;font-size:12px">${final?(direct?'관리자라서 검토·승인 없이 바로 발행돼요. PDF를 만들면 지금 내용으로 저장하고 발행본으로 남겨요.':'승인된 계약서예요. PDF를 만들면 계약 이력에 발행본으로 저장돼요.'):'검토·승인 전이라 "검토용 초안" 표시가 들어가고 직인이 빠져요. 초안 PDF도 이력에 저장돼요.'}</div>
       ${final&&!CT.seals[ctSealKey(c)]?'<div class="ctwarn" style="margin-top:8px;font-size:12px">직인이 아직 등록되지 않아 서명란 직인이 빠져요. [양식·직인 관리]에서 직인 PNG를 올려 주세요.</div>':''}
-      <div class="muted" style="margin-top:6px;font-size:12px">파일명: ${esc(ctFileName(c,final?'':'draft'))}</div>`;
+      <div class="muted" style="margin-top:6px;font-size:12px">파일명: ${esc(ctFileName(c,final?'':'draft',ctNth(c,final?'pdf':'draft')))}</div>`;
     return built;
   };
   await draw();
@@ -1580,19 +1581,24 @@ async function ctPreview(c,mode,readonly){
       let saved=false;
       if(!readonly&&!c.id){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);saved=true;
         await draw();if(!built)throw new Error('PDF를 만들지 못했어요');btn.textContent='PDF 만드는 중…'}   // 계약번호가 들어간 페이지로 다시
-      const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c,final?'':'draft');
+      const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c,final?'':'draft',ctNth(c,final?'pdf':'draft'));
       if(readonly)ctSaveBlob(blob,name);
       if(direct&&!saved){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);}
       if(c.id&&!readonly){btn.textContent='이력에 저장 중…';
-        let r;try{r=await call('ctUpload',TOKEN,c.id,final?'pdf':'draft',name,'application/pdf',await ctB64(blob),c.ver)}
+        let r;try{r=await call('ctUpload',TOKEN,c.id,final?'pdf':'draft',name,'application/pdf',await ctB64(blob),c.ver,true)}
         catch(e){ctSaveBlob(blob,name);throw new Error((e.message||'저장하지 못했어요')+' · PDF는 이 PC로 내려받았어요')}
         Object.assign(c,r.contract);ctSyncList(r.contract);
         btn.textContent='워드 원본 저장 중…';let dx='';   // PDF와 같은 이름의 .docx 도 계약 이력·사건 자료함에
-        try{const d=await ctDocx(c,built,final),dr=await call('ctUpload',TOKEN,c.id,'docx',name.replace(/\.pdf$/,'.docx'),d.type,await ctB64(d),c.ver);Object.assign(c,dr.contract);ctSyncList(dr.contract);dx='·워드(docx)'}
+        try{const d=await ctDocx(c,built,final),dr=await call('ctUpload',TOKEN,c.id,'docx',name.replace(/\.pdf$/,'.docx'),d.type,await ctB64(d),c.ver,true);Object.assign(c,dr.contract);ctSyncList(dr.contract);dx='·워드(docx)'}
         catch(e){toast('PDF는 저장했어요 · 워드(docx) 원본은 못 만들었어요: '+e.message)}
-        toast(final?`PDF${dx}를 만들어 드라이브에 발행본으로 저장했어요`:`초안 PDF${dx}를 만들어 계약 이력에 저장했어요`);
-        if(r.case){CS=null;toast(`PDF를 만들어 저장했어요 · 1. 사건 자료함에 "${r.case.name}" 사건을 ${r.case.made?'만들고':'찾아'} 계약서${c.f.bizFid?'·사업자등록증':''}을 넣었어요`)}
-        if(r.hk){HK=null;toast(r.hk.error?`PDF는 저장했어요 · 누적 계약 진행사항에는 못 넣었어요: ${r.hk.error}`:`PDF를 만들어 저장했어요${r.case?` · 사건 "${r.case.name}"`:''} · 9. 누적 계약 진행사항 ${r.hk.sheet} ${r.hk.row}번 줄에 넣었어요`)}
+        toast(final?`PDF${dx}를 만들어 드라이브에 발행본으로 저장했어요 · 사건 자료함에 넣는 중…`:`초안 PDF${dx}를 만들어 계약 이력에 저장했어요`);
+        CS=null;const cid=c.id;   /* 9.9: 사건 칸 복사·사건 만들기·누적 진행사항은 기다리지 않고 뒤에서 */
+        call('ctAfter',TOKEN,cid,final?'pdf':'draft').then(a=>{CS=null;
+          if(a.contract){if(CT.cur&&CT.cur.id===cid)Object.assign(CT.cur,a.contract);ctSyncList(a.contract)}
+          if(a.case)toast(`1. 사건 자료함에 "${a.case.name}" 사건을 ${a.case.made?'만들고':'찾아'} 계약서${c.f.bizFid?'·사업자등록증':''}을 넣었어요`);
+          else if(final)toast('1. 사건 자료함 3. 견적서및계약서 칸에 넣었어요');
+          if(a.hk){HK=null;toast(a.hk.error?`누적 계약 진행사항에는 못 넣었어요: ${a.hk.error}`:`9. 누적 계약 진행사항 ${a.hk.sheet} ${a.hk.row}번 줄에 넣었어요`)}
+        }).catch(e=>toast('PDF는 저장했어요 · 사건 자료함에 넣지 못했어요: '+(e.message||'')));
         if(CT.cur===c&&$('ctBody')&&CT.sub==='new')ctFormView($('ctBody'),document.getElementById('main'));
       }else toast('PDF를 받았어요');
       window.__ctLastPdf={name,size:blob.size,pages:built.pages.length};
@@ -2644,7 +2650,10 @@ function ctSec(on){const s=document.getElementById('secsw');if(!s)return;s.hidde
   let n2=document.getElementById('nav2');
   if(!n2){const n=document.getElementById('nav');n2=document.createElement('nav');n2.id='nav2';n2.style.display='none';if(n)n.after(n2);}
   n2.innerHTML=on?CT_SUBS.filter(([md])=>ctAdm()||!['hk','ind'].includes(md)).map(([md,l])=>`<button data-md="${md}">${l}</button>`).join(''):'';
-  n2.onclick=e=>{const b=e.target.closest('button');if(!b)return;const md=b.dataset.md;if(TAB!=='contract'||md!==CT_MODE){ctSetMode(md);show('contract')}};
+  n2.onclick=e=>{const b=e.target.closest('button');if(!b)return;const md=b.dataset.md;if(TAB!=='contract'||md!==CT_MODE){ctSetMode(md);show('contract');return}
+    if(md==='case'){if(CS_BUSY&&CS&&CS.imp)return;if(CS){CS.cur=null;CS.newForm=null;CS.imp=null}}   /* 9.9: 같은 탭 다시 누름 = 그 탭 첫 화면 */
+    else if(md==='rep')RP_SUB='list';else if(md!=='hk'&&CT)CT.sub='list';
+    show('contract');window.scrollTo(0,0)};
   s.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.s==='recov'){if(TAB!=='contract'){if(!ctSec.seen)ctSetMode('case');show('contract')}}   // 처음엔 1. 사건 자료함, 그다음부턴 마지막으로 보던 아래탭
     else if(TAB==='contract')show(CT_LAST)};}
