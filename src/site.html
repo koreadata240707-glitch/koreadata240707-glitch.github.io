@@ -676,7 +676,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='9.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -872,7 +872,7 @@ const CT_CO={KD:'(주)한국데이터',KDRC:'주식회사 한국데이터복구�
 const CT_CODE={pay:'P',rec:'R',nda:'N'};
 const CT_FLOW=['작성중','검토요청','승인','발행','체결'];
 const CT_STC={작성중:'#64748b',검토요청:'#d97706',승인:'#2563eb',발행:'#7c3aed',체결:'#16a34a',취소:'#94a3b8'};
-const CT_FL={cname:'고객사명',bizno:'사업자등록번호',ceo:'대표자명',addr:'사업장 주소',biztype:'업태',bizitem:'종목',mgr:'담당자명(직책)',tel:'연락처',email:'Email',rep:'대표번호',
+const CT_FL={cname:'고객사명',bizno:'사업자등록번호 / 법인등록번호',ceo:'대표자명',addr:'사업장 주소',biztype:'업태',bizitem:'종목',mgr:'담당자명(직책)',tel:'연락처',email:'Email',rep:'대표번호',
   our_mgr:'우리 담당자',our_tel:'우리 연락처',our_email:'우리 Email',date:'계약일',recDate:'복구 계약일',ndaFrom:'계약기간 시작',ndaTo:'계약기간 끝',total:'최종 계약 금액',
   eul_name:'을 상호',eul_bizno:'을 사업자번호',eul_addr:'을 주소',eul_biztype:'을 업태',eul_bizitem:'을 종목',eul_rep:'을 대표번호',caseName:'건명'};
 const CT_NEED=['cname','bizno','ceo','addr','date'];
@@ -1312,7 +1312,7 @@ function ctFormView(b,m){
     :`<div class="ctrow"><label>계약 회사(을)${coSel}</label>${tySel}</div>`}
     ${ind?`<h3>갑(법인) 정보 <span class="muted" style="font-weight:400;font-size:12px">위에서 법인을 고르면 자동으로 채워져요</span></h3>`
     :`<h3 class="cth">고객사(갑) 정보<span class="ctocrs"><label class="ctocr" id="ctBizLab"><span>📄 사업자등록증으로 자동 입력</span><input type="file" id="ctBiz" accept="image/*,.pdf" hidden></label><button type="button" class="ctocr ctclr" id="ctBizClr">↺ 입력값 초기화</button><span class="ctbizf" id="ctBizHas"${f.bizFid?'':' hidden'} title="${esc(f.bizName||'')} · PDF 계약서 생성 때 1. 사건 자료함 '0. 거래처정보' 칸에 들어가요">📎 사업자등록증 보관됨</span></span></h3>`}
-    <div class="ctrow">${ctIn('cname',ind?'법인명 *':'고객사명 *',f.cname,{ph:'예: 주식회사 OO'})}${ctIn('bizno','사업자등록번호 *',f.bizno,{ph:'000-00-00000 / 법인번호'})}
+    <div class="ctrow">${ctIn('cname',ind?'법인명 *':'고객사명 *',f.cname,{ph:'예: 주식회사 OO'})}${ctIn('bizno','사업자등록번호 / 법인등록번호 *',f.bizno,{ph:'000-00-00000 / 000000-0000000'})}
       ${ctIn('ceo','대표자명 *',f.ceo)}${ctIn('rep','대표번호',f.rep)}
       ${ctIn('addr','사업장 주소 *',f.addr,{wide:1})}
       ${ctIn('biztype','업태',f.biztype)}${ctIn('bizitem','종목',f.bizitem)}
