@@ -432,7 +432,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .cs-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
 .cs-left{position:sticky;top:120px;max-height:calc(100vh - 140px);overflow:auto}
 .cs-case{padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;font-size:14px;cursor:pointer;background:#fff}
-.cs-case:hover{border-color:#93c5fd}.cs-case.on{border-color:#6b7280;background:#e5e7eb}.cs-case.dn{border-color:#7c3aed;background:#ede9fe}.cs-case.dn.on{border-color:#5b21b6;background:#ddd6fe}.cs-case em.cs-dn{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:99px;padding:0 7px;margin-right:5px}
+.cs-case:hover{border-color:#93c5fd}.cs-case.on{border-color:#6b7280;background:#e5e7eb}.cs-case.dn{border-color:#7c3aed;background:#ede9fe}.cs-case.dn.on{border-color:#5b21b6;background:#ddd6fe}.cs-case.cx b{color:#94a3b8}.cs-stsel{color:#fff;font-weight:700;border:0;border-radius:8px;padding:6px 6px 6px 10px;font-size:13px;cursor:pointer;font-family:inherit}.cs-stsel option{background:#fff;color:#0f172a;font-weight:600}.cs-case em.cs-dn{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:99px;padding:0 7px;margin-right:5px}
 .cs-case b{display:block;word-break:break-all}.cs-case span{color:var(--sub);font-size:12px}
 .cs-bar{height:5px;border-radius:99px;background:#e5e7eb;margin-top:6px;overflow:hidden}.cs-bar i{display:block;height:100%;background:#16a34a}
 .cs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -488,7 +488,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .secsw button.on{background:var(--brand);border-color:var(--brand);color:#fff}
 @media (max-width:700px){.secsw{padding:4px 8px 6px;gap:6px;flex-wrap:wrap}.secsw button{flex:1 0 auto;padding:8px 6px;font-size:14px}}
 .cs-pre{display:flex;flex-wrap:wrap;gap:6px}.cs-pre span{font-size:12px;background:#f1f5f9;border-radius:8px;padding:4px 8px;color:#334155}
-.cs-root{display:block;text-align:center;font-size:12.5px;font-weight:700;color:#0f766e;text-decoration:none;padding:6px 4px;margin-bottom:10px;border:1px solid #99f6e4;border-radius:10px;background:#f0fdfa}.cs-root:hover{background:#ccfbf1}
+.cs-root{display:block;text-align:center;font-size:12.5px;font-weight:700;color:#0f766e;text-decoration:none;padding:6px 4px;margin-bottom:10px;border:1px solid #99f6e4;border-radius:10px;background:#f0fdfa}.cs-root:hover{background:#ccfbf1}.cs-top3{display:flex;gap:4px;margin-bottom:10px}.cs-top3>*{flex:1 1 0;min-width:0;box-sizing:border-box;margin:0;padding:8px 2px;font-size:12.5px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
 .cs-open{color:inherit;text-decoration:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs-open small{font-size:11.5px;font-weight:600;color:#0f766e;margin-left:4px}.cs-open:hover{color:#0f766e;text-decoration:underline}
 .cs-slot.over{background:#dbeafe;border-color:var(--brand)}.codocs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:860px){.codocs{grid-template-columns:minmax(0,1fr)}}.codoc .cs-f{flex-wrap:wrap;row-gap:3px;padding:6px 0}.codoc .cs-f .n{flex:1 1 100%;white-space:normal;word-break:break-all}.codoc .cs-f .s{margin-right:auto}.codoc .coup{display:flex;justify-content:center;padding:6px;margin-top:8px;cursor:pointer;font-size:12.5px}.coup.busy{opacity:.6;pointer-events:none}
 .cs-upbox{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(340px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:12px 14px;font-size:12.5px;color:#334155;display:flex;flex-direction:column;gap:4px}
@@ -676,7 +676,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -2229,21 +2229,23 @@ async function csView(m,head){
   if(!CS||!CS.slots){m.innerHTML=head+'<div class="loading"><div class="spin"></div>불러오는 중…</div>';try{await csLoad(true)}catch(e){if(ctHere('case'))m.innerHTML=head+`<div class="banner err">${esc(e.message)}</div>`;return}
     if(!ctHere('case'))return;}
   const re=()=>csView(m,head),q=(CS.q||'').trim(),k=CS.cur;
-  const list=csSorted(CS.cases.filter(x=>!q||[x.name,x.cname,x.id].join(' ').includes(q)));
+  const yrs={};CS.cases.forEach(x=>{const y=csYear(x);if(y)yrs[y]=(yrs[y]||0)+1});let yr='';try{yr=localStorage.getItem('cd_cs_year')||''}catch(e){}if(!yrs[yr])yr='';   /* 검색할 땐 연도 상관없이 다 찾음 */
+  const list=csSorted(CS.cases.filter(x=>q?[x.name,x.cname,x.id].join(' ').includes(q):(!yr||csYear(x)===yr)));
+  const lsTop=(m.querySelector('.cs-left')||{}).scrollTop||0;   /* 다시 그려도 왼쪽 사건 목록 스크롤 위치 그대로 */
   m.innerHTML=head+`<div class="ctmode"><b>1. 사건 자료함</b> · 사건을 만들면 드라이브 '${esc(CS.rootName)}' 안에 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요 · 파일은 드라이브의 칸 폴더에 직접 넣어요</div>
   <div class="cs-grid"><div class="card cs-left">
     <input id="csQ" class="fld" placeholder="사건·고객사 검색" value="${esc(q)}" style="margin:0 0 8px">
-    <select id="csSort" class="fld cs-sort">${CS_SORTS.map(([k,l])=>`<option value="${k}"${k===csSortKey()?' selected':''}>정렬: ${l}</option>`).join('')}</select>
-    <button class="btn" id="csNewBtn" style="width:100%;margin-bottom:6px">+ 새 사건</button>
-    <button class="btn sec" id="csImpBtn" style="width:100%;margin-bottom:6px">📂 기존 폴더 불러오기</button>
-    ${CS.rootUrl?`<a class="cs-root" href="${esc(CS.rootUrl)}" target="_blank" rel="noopener">📂 ${esc(CS.rootName)} 열기 · 공유</a>`:''}
-    ${list.map(x=>`<div class="cs-case${k&&k.id===x.id?' on':''}${x.done?' dn':''}" data-cs="${esc(x.id)}"><b>${esc(x.name)}</b><span>${x.done?'<em class="cs-dn">종료</em>':''}${esc(x.date||'-')} · ${esc(x.kind||'')} · ${x.filled||0}/${CS.slots.length}칸 · ${csSize(x.bytes)}</span>
+    <div style="display:flex;gap:6px"><select id="csYear" class="fld cs-sort" style="width:104px;flex:none" title="연도 고르기 (검색하면 모든 연도에서 찾아요)"><option value="">전체 (${CS.cases.length})</option>${Object.keys(yrs).sort().reverse().map(y=>`<option value="${y}"${y===yr?' selected':''}>${y} (${yrs[y]})</option>`).join('')}</select><select id="csSort" class="fld cs-sort">${CS_SORTS.map(([k,l])=>`<option value="${k}"${k===csSortKey()?' selected':''}>${l}</option>`).join('')}</select></div>
+    <div class="cs-top3"><button class="btn" id="csNewBtn" title="새 사건 만들기">+ 새 사건</button><button class="btn sec" id="csImpBtn" title="기존 폴더 불러오기">📂 불러오기</button>${CS.rootUrl?`<a class="cs-root" href="${esc(CS.rootUrl)}" target="_blank" rel="noopener" title="${esc(CS.rootName)} 열기 · 공유">📂 열기·공유</a>`:''}</div>
+    ${list.map(x=>`<div class="cs-case${k&&k.id===x.id?' on':''}${csSt(x)==='종료'?' dn':''}${csSt(x)==='취소'?' cx':''}" data-cs="${esc(x.id)}"><b>${esc(x.name)}</b><span><em class="cs-dn" style="background:${CS_ST[csSt(x)]}">${csSt(x)}</em>${x.filled||0}/${CS.slots.length}칸 · ${csSize(x.bytes)}</span>
       <div class="cs-bar"><i style="width:${Math.min(100,Math.round((x.filled||0)/CS.slots.length*100))}%"></i></div></div>`).join('')||'<div class="muted" style="font-size:13px;padding:8px 2px">아직 사건이 없어요</div>'}
   </div><div id="csRight">${k?csDetail(k):CS.imp?csImpView():CS.newForm?csNewForm():`<div class="card"><h3 style="margin:0 0 8px">사건 자료함 쓰는 법</h3>
     <ol class="cs-howto"><li><b>[+ 새 사건]</b>을 누르고 계약서를 고르거나 고객사명만 넣으면 드라이브에 사건 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요.</li>
       <li>사건을 열고 파일을 <b>알맞은 칸에 끌어다 놓으면</b> 그 칸 폴더로 올라가요. 칸 이름을 누르면 드라이브에서 그 칸 폴더가 열려서 거기에 넣어도 돼요 (넣은 뒤 [↻ 새로고침]).</li>
       <li>잘못 들어간 파일은 ↔ 로 칸을 옮기고, 모아서 받을 땐 [📦 전체 파일 다운로드(zip)]를 눌러요.</li>
       <li><b>다른 구글 계정으로 드라이브 폴더를 열려면</b> 왼쪽 [📂 ${esc(CS.rootName)} 열기 · 공유]에서 그 계정을 <b>편집자</b>로 한 번만 공유하세요. 안에 있는 사건 폴더와 앞으로 만들 사건 폴더까지 모두 열려요.</li></ol></div>`}</div></div>`;
+  {const L=m.querySelector('.cs-left');if(L&&lsTop)L.scrollTop=lsTop}
+  $('csYear').onchange=e=>{try{localStorage.setItem('cd_cs_year',e.target.value)}catch(x){}m.querySelector('.cs-left').scrollTop=0;re()};
   $('csSort').onchange=e=>{try{localStorage.setItem('cd_cs_sort',e.target.value)}catch(x){}re()};
   const qi=$('csQ');qi.oninput=()=>{CS.q=qi.value;clearTimeout(csView._t);csView._t=setTimeout(()=>{re();const n=$('csQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   $('csNewBtn').onclick=()=>{if(CS_BUSY&&CS.imp)return;CS.cur=null;CS.imp=null;CS.newForm={};re()};
@@ -2331,6 +2333,8 @@ function csNewForm(){const cs=csAllContracts();return `<div class="card"><h3 sty
   <p class="muted" style="font-size:12.5px;margin:10px 0 6px">[사건 만들기]를 누르면 드라이브 '${esc(CS.rootName)}' 안에 아래 폴더가 자동으로 생겨요. 폴더를 따로 만들 필요 없어요.</p><div class="cs-pre">${(CS.slots||[]).map(n=>`<span>📁 ${esc(n)}</span>`).join('')}</div></div>`}
 /* 사건 목록 정렬 (이 PC에 기억). 사건일이 비어 있으면 폴더 이름 앞 날짜(YYMMDD)로 */
 const CS_SORTS=[['date_desc','사건일 최근순'],['date_asc','사건일 오래된순'],['upd','최근 수정순'],['name','이름순']];
+const CS_ST={'접수':'#2563eb','진행':'#ea580c','종료':'#7c3aed','취소':'#64748b'};function csSt(x){return x.status||(x.done?'종료':'접수')}   /* 사건 상태 (서버 v62), 없으면 접수 */
+function csYear(x){const d=String(x.date||'').match(/^(\d{4})/);if(d)return d[1];const n=String(x.name||'').match(/^(\d{2})\d{4}\./);return n?'20'+n[1]:''}   /* 사건 연도: 사건일, 없으면 이름 앞 6자리 */
 function csSortKey(){let k='date_desc';try{k=localStorage.getItem('cd_cs_sort')||k}catch(e){}return CS_SORTS.some(x=>x[0]===k)?k:'date_desc'}
 function csDay(x){if(x.date)return x.date;const m=/^(\d{2})(\d{2})(\d{2})/.exec(x.name||'');return m?`20${m[1]}-${m[2]}-${m[3]}`:''}
 function csSorted(arr){const k=csSortKey(),a=arr.slice(),nm=(p,q)=>String(p.name||'').localeCompare(String(q.name||''),'ko');
@@ -2346,7 +2350,7 @@ function csDetail(k){
   const cs=csAllContracts(),lab=x=>`${x.id} · ${x.sec==='ind'?(ctCase(x.caseName)||'법인_개인'):(x.cname||'')}`;
   return `<div class="card"><div class="cs-head"><div><h2>${esc(k.name)}</h2><p>${esc(k.id)} · 자료 ${k.count||0}개 · ${csSize(k.bytes)} · ${k.filled||0}/${CS.slots.length}칸 · 수정 ${esc(k.updated||'')}</p></div>
     <div class="cs-acts"><a class="btn" style="background:#0f766e" href="${esc(CS.folderUrl)}" target="_blank" rel="noopener" title="드라이브에서 이 사건 폴더 열기">📂 드라이브</a><button class="btn" id="csZip" style="background:#1d4ed8" title="전체 파일 다운로드(zip)">📦 전체 받기(zip)</button>
-      <button class="btn sec" id="csRefresh">↻ 새로고침</button><button class="btn sec" id="csToRp" title="이 사건으로 결과보고서 만들기">결과보고서 →</button><button class="btn sec" id="csDone" style="${k.done?'':'color:#6d28d9;border-color:#c4b5fd'}" title="1~6번 칸이 다 차면 사건을 끝난 것으로 표시 (7번 신고·기타는 비어 있으면 한 번 더 물어봐요)">${k.done?'↩ 종료 취소':'✔ 사건 종료'}</button><button class="btn sec" id="csRemove" style="color:#b91c1c">사건 지우기</button></div></div>
+      <button class="btn sec" id="csRefresh">↻ 새로고침</button><button class="btn sec" id="csToRp" title="이 사건으로 결과보고서 만들기">결과보고서 →</button><select id="csSt" class="cs-stsel" style="background-color:${CS_ST[csSt(k)]}" title="사건 상태 · 종료는 1~6번 칸이 다 차야 해요 (7번 신고·기타는 비어 있으면 한 번 더 물어봐요)">${Object.keys(CS_ST).map(s=>`<option value="${s}"${csSt(k)===s?' selected':''}>${s}</option>`).join('')}</select><button class="btn sec" id="csRemove" style="color:#b91c1c">사건 지우기</button></div></div>
     <div class="ctform"><div class="ctrow cs-info"><label class="wide">사건 이름 (드라이브 폴더 이름)<input id="cs_name" value="${esc(k.name||'')}"></label><label>사건일<input id="cs_date" type="date" value="${esc(k.date||'')}"></label><label>고객사명<input id="cs_cname" value="${esc(k.cname||'')}"></label>
       <label>종류<select id="cs_kind">${['랜섬웨어','데이터 복구','기타'].map(x=>`<option${k.kind===x?' selected':''}>${x}</option>`).join('')}</select></label>
       <label>메모<input id="cs_memo" value="${esc(k.memo||'')}" placeholder="예: 협상 진행 중"></label></div>
@@ -2367,12 +2371,12 @@ function csBind(m,re){const k=CS.cur;
   $('csRemove').onclick=async()=>{if(!confirm(`"${k.name}" 사건을 지울까요?
 드라이브 폴더(자료 ${k.count||0}개)는 휴지통으로 옮겨지고, 30일 안에는 드라이브에서 되살릴 수 있어요.`))return;
     try{await call('rsRemove',TOKEN,k.id);CS_GONE.add(k.id);delete CS_CACHE[k.id];CS.cases=CS.cases.filter(x=>x.id!==k.id);CS.cur=null;re();toast('사건을 지웠어요')}catch(e){toast(e.message)}};
-  $('csDone').onclick=async()=>{const on=!k.done,F=CS.files||{};
-    if(on){const empty=[1,2,3,4,5,6].filter(i=>!(F[i]&&F[i].length));if(empty.length){alert('아직 빈 칸이 있어요:\n'+empty.map(i=>CS.slots[i]||i).join('\n'));return}if(!(F[7]&&F[7].length)&&!confirm((CS.slots[7]||'7번')+' 칸이 비어 있어요.\n그래도 사건을 종료할까요?'))return}
-    else if(!confirm(`"${k.name}" 사건 종료를 취소할까요?`))return;
-    try{const r=await call('rsSave',TOKEN,k.id,{done:on});if(!r.case||!!r.case.done!==on)throw new Error('서버를 먼저 올려야 해요');
-      k.done=on;if(CS.cur)CS.cur.done=on;const i=CS.cases.findIndex(x=>x.id===k.id);if(i>=0)CS.cases[i].done=on;if(CS_CACHE[k.id]&&CS_CACHE[k.id].cur)CS_CACHE[k.id].cur.done=on;
-      re();toast(on?'사건을 종료했어요':'사건 종료를 취소했어요')}catch(e){toast(e.message)}};
+  $('csSt').onchange=async e=>{const sel=e.target,st=sel.value,cur=csSt(k),F=CS.files||{},back=()=>{sel.value=cur};if(st===cur)return;
+    if(st==='종료'){const empty=[1,2,3,4,5,6].filter(i=>!(F[i]&&F[i].length));if(empty.length){alert('아직 빈 칸이 있어요:\n'+empty.map(i=>CS.slots[i]||i).join('\n'));return back()}if(!(F[7]&&F[7].length)&&!confirm((CS.slots[7]||'7번')+' 칸이 비어 있어요.\n그래도 사건을 종료할까요?'))return back()}
+    else if(cur==='종료'&&!confirm(`"${k.name}" 사건 종료를 풀고 ${st}(으)로 바꿀까요?`))return back();
+    try{const r=await call('rsSave',TOKEN,k.id,{status:st});if(!r.case||r.case.status!==st)throw new Error('서버를 먼저 올려야 해요');
+      const on=st==='종료',put=o=>{if(o){o.status=st;o.done=on}};put(k);put(CS.cur);put(CS.cases.find(x=>x.id===k.id));put(CS_CACHE[k.id]&&CS_CACHE[k.id].cur);
+      re();toast('상태: '+st)}catch(x){back();toast(x.message)}};
   $('csZip').onclick=()=>csZipAll(k);
   $('csRefresh').onclick=async()=>{toast('새로고침…');try{await csLoadFiles(k.id);re()}catch(e){toast(e.message)}};
   $('csToRp').onclick=()=>{const first=(k.contracts||[]).find(id=>{const x=csAllContracts().find(c=>c.id===id);return x&&x.sec!=='ind'});
