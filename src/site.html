@@ -432,7 +432,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .cs-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
 .cs-left{position:sticky;top:120px;max-height:calc(100vh - 140px);overflow:auto}
 .cs-case{padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;font-size:14px;cursor:pointer;background:#fff}
-.cs-case:hover{border-color:#93c5fd}.cs-case.on{border-color:var(--brand);background:#eff6ff}
+.cs-case:hover{border-color:#93c5fd}.cs-case.on{border-color:#6b7280;background:#e5e7eb}.cs-case.dn{border-color:#7c3aed;background:#ede9fe}.cs-case.dn.on{border-color:#5b21b6;background:#ddd6fe}.cs-case em.cs-dn{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#7c3aed;border-radius:99px;padding:0 7px;margin-right:5px}
 .cs-case b{display:block;word-break:break-all}.cs-case span{color:var(--sub);font-size:12px}
 .cs-bar{height:5px;border-radius:99px;background:#e5e7eb;margin-top:6px;overflow:hidden}.cs-bar i{display:block;height:100%;background:#16a34a}
 .cs-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -452,7 +452,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .cs-f .s{color:var(--sub);white-space:nowrap}.cs-f a{cursor:pointer;color:var(--brand);font-weight:700;padding:0 2px}.cs-f a[data-del]{color:#94a3b8}
 .cs-more{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--brand);cursor:pointer}
 .cs-tip{font-size:13px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;margin:12px 0}
-.cs-f a[data-mv]{color:#64748b}.cs-f .n[data-pv]{cursor:pointer}.cs-f .n[data-pv]:hover{color:var(--brand);text-decoration:underline}.cs-f a.cs-b{font-size:11.5px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;white-space:nowrap;line-height:1.5}.cs-f a.cs-b:hover{background:#eff6ff}@media(max-width:480px){.cs-f{flex-wrap:wrap;row-gap:3px;padding:6px 0}.cs-f .n{flex:1 1 100%}.cs-f .s{margin-right:auto}}.ctmodal.cspv{z-index:950}.cspv .ctmbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cspvb{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}.cspvimg{display:block;max-width:100%;max-height:calc(100vh - 110px);margin:auto;background:#fff;object-fit:contain}.cspvpdf{width:100%;flex:1;min-height:70vh;border:0;background:#fff}.cspvpages{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}.cspvpages canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:100%}.cspvtxt{background:#fff;width:100%;max-width:1000px;box-sizing:border-box;margin:0;padding:14px;border-radius:8px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}.cspvmsg{background:#fff;border-radius:10px;padding:18px;font-size:14px;line-height:1.7;text-align:center;max-width:520px;margin:auto}.cspvzip{background:#fff;border-radius:10px;padding:12px 14px;width:100%;max-width:760px;box-sizing:border-box;font-size:13px}.cspvzip h4{margin:0 0 6px;font-size:14px}.cspvzip div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed #eef2f7}.cspvzip span{flex:1;min-width:0;word-break:break-all}.cspvzip em{color:var(--sub);font-style:normal;white-space:nowrap}.cs-mv{width:auto;max-width:150px;margin:0;padding:3px 4px;font-size:12px}
+.cs-f a.cs-i{font-size:11px;line-height:1;padding:2px 2px;border-radius:5px;color:#475569;text-decoration:none}.cs-slot .cs-f a[data-mv],.cs-slot .cs-f a[data-del]{font-size:11px;padding:0 2px}.cs-f a.cs-i:hover{background:#eff6ff}.cs-slot .cs-f{gap:3px}.cs-slot .cs-f .n{margin-right:3px}.cs-slot .cs-f .s{font-size:11px;margin-right:2px}.cs-f a[data-mv]{color:#64748b}.cs-f .n[data-pv]{cursor:pointer}.cs-f .n[data-pv]:hover{color:var(--brand);text-decoration:underline}.cs-f a.cs-b{font-size:11.5px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;white-space:nowrap;line-height:1.5}.cs-f a.cs-b:hover{background:#eff6ff}@media(max-width:480px){.cs-f{flex-wrap:wrap;row-gap:3px;padding:6px 0}.cs-f .n{flex:1 1 100%}.cs-f .s{margin-right:auto}}.ctmodal.cspv{z-index:950}.cspv .ctmbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cspvb{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}.cspvimg{display:block;max-width:100%;max-height:calc(100vh - 110px);margin:auto;background:#fff;object-fit:contain}.cspvpdf{width:100%;flex:1;min-height:70vh;border:0;background:#fff}.cspvpages{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}.cspvpages canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:100%}.cspvtxt{background:#fff;width:100%;max-width:1000px;box-sizing:border-box;margin:0;padding:14px;border-radius:8px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}.cspvmsg{background:#fff;border-radius:10px;padding:18px;font-size:14px;line-height:1.7;text-align:center;max-width:520px;margin:auto}.cspvzip{background:#fff;border-radius:10px;padding:12px 14px;width:100%;max-width:760px;box-sizing:border-box;font-size:13px}.cspvzip h4{margin:0 0 6px;font-size:14px}.cspvzip div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed #eef2f7}.cspvzip span{flex:1;min-width:0;word-break:break-all}.cspvzip em{color:var(--sub);font-style:normal;white-space:nowrap}.cs-mv{width:auto;max-width:150px;margin:0;padding:3px 4px;font-size:12px}
 .cs-howto{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:#334155}
 @media (max-width:900px){.cs-grid{grid-template-columns:1fr}.cs-left{position:static;max-height:none}.ctrow.cs-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.cs-slots{grid-template-columns:1fr}.ctform .ctrow.cs-info{grid-template-columns:1fr}}
@@ -676,7 +676,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='9.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -2237,7 +2237,7 @@ async function csView(m,head){
     <button class="btn" id="csNewBtn" style="width:100%;margin-bottom:6px">+ 새 사건</button>
     <button class="btn sec" id="csImpBtn" style="width:100%;margin-bottom:6px">📂 기존 폴더 불러오기</button>
     ${CS.rootUrl?`<a class="cs-root" href="${esc(CS.rootUrl)}" target="_blank" rel="noopener">📂 ${esc(CS.rootName)} 열기 · 공유</a>`:''}
-    ${list.map(x=>`<div class="cs-case${k&&k.id===x.id?' on':''}" data-cs="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.date||'-')} · ${esc(x.kind||'')} · ${x.filled||0}/${CS.slots.length}칸 · ${csSize(x.bytes)}</span>
+    ${list.map(x=>`<div class="cs-case${k&&k.id===x.id?' on':''}${x.done?' dn':''}" data-cs="${esc(x.id)}"><b>${esc(x.name)}</b><span>${x.done?'<em class="cs-dn">종료</em>':''}${esc(x.date||'-')} · ${esc(x.kind||'')} · ${x.filled||0}/${CS.slots.length}칸 · ${csSize(x.bytes)}</span>
       <div class="cs-bar"><i style="width:${Math.min(100,Math.round((x.filled||0)/CS.slots.length*100))}%"></i></div></div>`).join('')||'<div class="muted" style="font-size:13px;padding:8px 2px">아직 사건이 없어요</div>'}
   </div><div id="csRight">${k?csDetail(k):CS.imp?csImpView():CS.newForm?csNewForm():`<div class="card"><h3 style="margin:0 0 8px">사건 자료함 쓰는 법</h3>
     <ol class="cs-howto"><li><b>[+ 새 사건]</b>을 누르고 계약서를 고르거나 고객사명만 넣으면 드라이브에 사건 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요.</li>
@@ -2346,7 +2346,7 @@ function csDetail(k){
   const cs=csAllContracts(),lab=x=>`${x.id} · ${x.sec==='ind'?(ctCase(x.caseName)||'법인_개인'):(x.cname||'')}`;
   return `<div class="card"><div class="cs-head"><div><h2>${esc(k.name)}</h2><p>${esc(k.id)} · 자료 ${k.count||0}개 · ${csSize(k.bytes)} · ${k.filled||0}/${CS.slots.length}칸 · 수정 ${esc(k.updated||'')}</p></div>
     <div class="cs-acts"><a class="btn" style="background:#0f766e" href="${esc(CS.folderUrl)}" target="_blank" rel="noopener" title="드라이브에서 이 사건 폴더 열기">📂 드라이브</a><button class="btn" id="csZip" style="background:#1d4ed8" title="전체 파일 다운로드(zip)">📦 전체 받기(zip)</button>
-      <button class="btn sec" id="csRefresh">↻ 새로고침</button><button class="btn sec" id="csToRp" title="이 사건으로 결과보고서 만들기">결과보고서 →</button><button class="btn sec" id="csRemove" style="color:#b91c1c">사건 지우기</button></div></div>
+      <button class="btn sec" id="csRefresh">↻ 새로고침</button><button class="btn sec" id="csToRp" title="이 사건으로 결과보고서 만들기">결과보고서 →</button><button class="btn sec" id="csDone" style="${k.done?'':'color:#6d28d9;border-color:#c4b5fd'}" title="1~7번 칸이 다 차면 사건을 끝난 것으로 표시">${k.done?'↩ 종료 취소':'✔ 사건 종료'}</button><button class="btn sec" id="csRemove" style="color:#b91c1c">사건 지우기</button></div></div>
     <div class="ctform"><div class="ctrow cs-info"><label class="wide">사건 이름 (드라이브 폴더 이름)<input id="cs_name" value="${esc(k.name||'')}"></label><label>사건일<input id="cs_date" type="date" value="${esc(k.date||'')}"></label><label>고객사명<input id="cs_cname" value="${esc(k.cname||'')}"></label>
       <label>종류<select id="cs_kind">${['랜섬웨어','데이터 복구','기타'].map(x=>`<option${k.kind===x?' selected':''}>${x}</option>`).join('')}</select></label>
       <label>메모<input id="cs_memo" value="${esc(k.memo||'')}" placeholder="예: 협상 진행 중"></label></div>
@@ -2357,7 +2357,7 @@ function csDetail(k){
     <div class="cs-slots">${csList(k).map(({key:i,name,fixed})=>{const fs=F[i]||[],sz=fs.reduce((a,x)=>a+(x.size||0),0),open=CS_OPEN[i],show=open?fs:fs.slice(0,3);
       return `<div class="cs-slot${fs.length?'':' empty'}" data-slot="${i}"><h4>${k.slots&&k.slots[i]?`<a class="cs-open" href="https://drive.google.com/drive/folders/${esc(k.slots[i])}" target="_blank" rel="noopener" title="드라이브에서 이 칸 폴더 열기">📁 ${esc(name)} <small>열기 ↗</small></a>`:`📁 ${esc(name)}`} <span class="cs-h4r">${fs.length?`<em class="ok">${fs.length}개 · ${csSize(sz)}</em>`:'<em class="no">비어 있음</em>'}${fixed?'':`<a class="cs-delslot" data-delslot="${i}" data-nm="${esc(name)}" data-n="${fs.length}" title="이 칸(폴더) 지우기">🗑</a>`}</span></h4>
         ${show.map(f=>`<div class="cs-f"><span class="n" data-pv="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="${esc(f.path+f.name)} · 누르면 미리보기">${f.path?`<small>${esc(f.path)}</small>`:''}${esc(f.name)}</span><span class="s">${csSize(f.size)}</span>
-          <a class="cs-b" data-pv="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}">미리보기</a><a class="cs-b" data-get="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}">다운로드</a><a data-mv="${esc(f.id)}" data-from="${i}" title="다른 칸으로 옮기기">↔</a><a data-del="${esc(f.id)}" data-fn="${esc(f.name)}" title="휴지통으로">×</a></div>`).join('')}
+          <a class="cs-i" data-pv="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="미리보기">👁️</a><a class="cs-i" data-get="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="다운로드">⬇</a><a class="cs-i" data-ren="${esc(f.id)}" data-fn="${esc(f.name)}" title="수정 (이름 바꾸기)">✏️</a><a data-mv="${esc(f.id)}" data-from="${i}" title="다른 칸으로 옮기기">↔</a><a data-del="${esc(f.id)}" data-fn="${esc(f.name)}" title="휴지통으로">×</a></div>`).join('')}
         ${fs.length>3?`<a class="cs-more" data-more="${i}">${open?'접기':`+ ${fs.length-3}개 더 보기`}</a>`:''}
         </div>`}).join('')}
       <div class="cs-slot cs-add"><h4>➕ 칸(폴더) 추가</h4><div class="cs-addf"><input id="csAddName" maxlength="60" placeholder="새 폴더 이름 (예: 추가자료)"><button type="button" class="btn sec" id="csAddBtn">만들기</button></div>
@@ -2367,6 +2367,12 @@ function csBind(m,re){const k=CS.cur;
   $('csRemove').onclick=async()=>{if(!confirm(`"${k.name}" 사건을 지울까요?
 드라이브 폴더(자료 ${k.count||0}개)는 휴지통으로 옮겨지고, 30일 안에는 드라이브에서 되살릴 수 있어요.`))return;
     try{await call('rsRemove',TOKEN,k.id);CS_GONE.add(k.id);delete CS_CACHE[k.id];CS.cases=CS.cases.filter(x=>x.id!==k.id);CS.cur=null;re();toast('사건을 지웠어요')}catch(e){toast(e.message)}};
+  $('csDone').onclick=async()=>{const on=!k.done,F=CS.files||{};
+    if(on){const empty=[1,2,3,4,5,6,7].filter(i=>!(F[i]&&F[i].length));if(empty.length){alert('아직 빈 칸이 있어요:\n'+empty.map(i=>CS.slots[i]||i).join('\n'));return}}
+    else if(!confirm(`"${k.name}" 사건 종료를 취소할까요?`))return;
+    try{const r=await call('rsSave',TOKEN,k.id,{done:on});if(!r.case||!!r.case.done!==on)throw new Error('서버를 먼저 올려야 해요');
+      k.done=on;if(CS.cur)CS.cur.done=on;const i=CS.cases.findIndex(x=>x.id===k.id);if(i>=0)CS.cases[i].done=on;if(CS_CACHE[k.id]&&CS_CACHE[k.id].cur)CS_CACHE[k.id].cur.done=on;
+      re();toast(on?'사건을 종료했어요':'사건 종료를 취소했어요')}catch(e){toast(e.message)}};
   $('csZip').onclick=()=>csZipAll(k);
   $('csRefresh').onclick=async()=>{toast('새로고침…');try{await csLoadFiles(k.id);re()}catch(e){toast(e.message)}};
   $('csToRp').onclick=()=>{const first=(k.contracts||[]).find(id=>{const x=csAllContracts().find(c=>c.id===id);return x&&x.sec!=='ind'});
@@ -2403,6 +2409,9 @@ function csBind(m,re){const k=CS.cur;
     try{toast('받는 중…');const r=await call('rsFile',TOKEN,a.dataset.get,k.id);const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
       ctSaveBlob(new Blob([u],{type:r.mime||'application/octet-stream'}),r.name||a.dataset.fn)}catch(e){toast(e.message)}});
   m.querySelectorAll('[data-pv]').forEach(a=>a.onclick=()=>csPreview(a.dataset.pv,a.dataset.fn,+a.dataset.sz,'rsFile',k.id));
+  m.querySelectorAll('[data-ren]').forEach(a=>a.onclick=async()=>{const old=a.dataset.fn,ext=(old.match(/\.[A-Za-z0-9]{1,6}$/)||[''])[0];   /* 10.0: 이름 바꾸기 — 확장자를 빼고 쓰면 원래 확장자를 붙임 */
+    let nm=prompt('새 파일 이름',old);if(nm==null)return;nm=nm.trim();if(!nm||nm===old)return;if(ext&&!/\.[A-Za-z0-9]{1,6}$/.test(nm))nm+=ext;
+    try{await call('rsRename',TOKEN,k.id,a.dataset.ren,nm);await csLoadFiles(k.id);re();toast('이름을 바꿨어요')}catch(e){toast(e.message)}});
   m.querySelectorAll('[data-del]').forEach(a=>a.onclick=async()=>{if(!confirm(`"${a.dataset.fn}"을(를) 드라이브 휴지통으로 옮길까요? (30일 안에는 드라이브에서 되살릴 수 있어요)`))return;
     try{await call('rsTrash',TOKEN,k.id,a.dataset.del);await csLoadFiles(k.id);re();toast('휴지통으로 옮겼어요')}catch(e){toast(e.message)}});
 }
