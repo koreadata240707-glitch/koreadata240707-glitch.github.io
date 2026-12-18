@@ -677,7 +677,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -2336,7 +2336,7 @@ function csImpBind(re){const I=CS.imp,L=I.list||[],go=$('csImpGo');
 }
 function csNewForm(){const cs=csAllContracts();return `<div class="card"><h3 style="margin:0 0 10px">새 사건</h3><form id="csNewF" class="ctform"><div class="ctrow">
   <label class="wide">계약서에서 가져오기 (선택)<select name="ct"><option value="">선택 안 함</option>${cs.map(x=>`<option value="${esc(x.id)}">${esc(x.id)} · ${esc(x.sec==='ind'?(ctCase(x.caseName)||'법인_개인'):(x.cname||''))}</option>`).join('')}</select></label>
-  <label>고객사명 *<input name="cname" placeholder="예: (주)고객사"></label><label>사건일<input name="date" type="date" value="${ctToday()}"></label>
+  <label>사건일<input name="date" type="date" value="${ctToday()}"></label><label>고객사명 *<input name="cname" placeholder="예: (주)고객사"></label>
   <label>종류<select name="kind"><option>랜섬웨어</option><option>데이터 복구</option><option>기타</option></select></label>
   <label>폴더 이름 (자동)<input name="name" placeholder="자동으로 만들어져요"></label></div>
   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn">사건 만들기</button><button type="button" class="btn sec" id="csNewCancel">취소</button></div></form>
