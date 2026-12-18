@@ -31,6 +31,7 @@ button,input,select{font:inherit}
 .fld{width:100%;display:block;margin-bottom:10px;padding:12px 14px;font-size:15px}
 .fld-btn{width:100%;padding:12px;font-size:15px}
 .login-card a{color:var(--brand);font-weight:600;text-decoration:none}
+.updnotes{text-align:left;max-height:260px;overflow:auto;background:#f1f5f9;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13px;color:var(--ink)}.updnotes ul{margin:3px 0 8px;padding-left:18px}.updnotes li{margin:2px 0;line-height:1.5}.updnotes small{color:var(--sub);font-weight:400}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
 .login-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}
 
@@ -627,6 +628,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
       <p>가입 후 관리자가 승인하면 사용할 수 있어요</p>
       <input class="input fld" id="sid" placeholder="아이디 (영문 소문자·숫자 3~20자)" autocapitalize="off">
       <input class="input fld" id="sname" placeholder="이름">
+      <input class="input fld" id="smail" type="email" placeholder="구글 메일 (예: name@gmail.com)" autocapitalize="off" autocomplete="email">
       <input class="input fld" id="spw" type="password" placeholder="비밀번호 (6자 이상)" autocomplete="new-password">
       <input class="input fld" id="spw2" type="password" placeholder="비밀번호 확인" autocomplete="new-password">
       <button class="btn fld-btn" id="sbtn">가입 신청</button>
@@ -650,6 +652,22 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
   </div>
 </div>
 
+<!-- 내 정보 창 -->
+<div id="meModal" class="modal hidden">
+  <div class="login-card" style="text-align:left">
+    <h1 style="font-size:18px">내 정보</h1>
+    <p style="margin:0 0 12px">아이디: <b id="meId"></b></p>
+    <div style="font-size:13px;color:var(--sub);margin:0 0 4px">이름</div>
+    <input class="input fld" id="meName" placeholder="이름">
+    <div style="font-size:13px;color:var(--sub);margin:0 0 4px">구글 메일 <span style="font-size:12px">(관리자는 이 메일로 드라이브 폴더가 열려요)</span></div>
+    <input class="input fld" id="meMail" type="email" placeholder="name@gmail.com" autocapitalize="off" autocomplete="email">
+    <button class="btn fld-btn" id="meSave">저장</button>
+    <button class="btn sec fld-btn" id="mePw" style="margin-top:8px">비밀번호 변경</button>
+    <button class="btn sec fld-btn" id="meCancel" style="margin-top:8px">닫기</button>
+    <div class="login-err" id="meErr"></div>
+  </div>
+</div>
+
 <!-- 앱 -->
 <section id="app" class="hidden">
   <header>
@@ -662,7 +680,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
       <span class="hbtns" id="hbtns">
       <button class="btn-ghost" id="staffBtn" hidden onclick="show('staff')">직원 관리</button>
       <button class="btn-ghost" id="cpBtn" hidden onclick="cpToggle()">쿠팡 로그인</button>
-      <button class="btn-ghost" onclick="openPwModal(false)">비밀번호 변경</button>
+      <button class="btn-ghost" onclick="openMe()">내 정보</button>
       <button class="btn-ghost" onclick="refreshData()">새로고침</button>
       <button class="btn-ghost" onclick="checkUpdate(true)">업데이트</button>
       <button class="btn-ghost" onclick="logout()">로그아웃</button>
@@ -677,7 +695,20 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"10.7","d":"2026-12-18","n":["회원가입할 때 구글 메일을 꼭 넣어야 해요","직원 관리에서 구글 메일을 넣고 고칠 수 있어요","오른쪽 위 [내 정보]에서 각자 이름·구글 메일을 고칠 수 있어요 (비밀번호 변경도 여기 있어요)","관리자가 되면 그 구글 메일로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요"]},
+{"v":"10.6","d":"2026-12-18","n":["업데이트할 때 이번에 바뀐 내용을 보여 줘요"]},
+{"v":"10.5","d":"2026-12-18","n":["새 사건 창에서 사건일을 고객사명 앞으로 옮겼어요"]},
+{"v":"10.4","d":"2026-12-18","n":["버튼을 누르고 서버를 기다리는 동안 마우스에 도는 표시가 나와요"]},
+{"v":"10.3","d":"2026-12-17","n":["사건 자료함의 상태·이름 바꾸기·칸 옮기기·휴지통·정보 저장이 누르자마자 바뀌어요","원가·마진, 보증·교환이 두 번째부터 바로 열려요"]},
+{"v":"10.2","d":"2026-12-17","n":["사건 상태를 접수·진행·종료·취소 중에서 고를 수 있어요","사건 목록에 연도 고르기 칸을 넣었어요","사건 카드를 눌러도 목록이 맨 위로 올라가지 않아요"]},
+{"v":"10.1","n":["7번(신고·기타) 칸은 비어 있어도 확인 후 사건을 종료할 수 있어요"]}
+];/*END_NOTES*/
+function verGt(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<Math.max(a.length,b.length);i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x>y}return false}
+function notesHtml(list,from){const l=(list||[]).filter(x=>x&&x.v&&verGt(x.v,from)).slice(0,6);
+  return l.length?`<div class="updnotes">${l.map(x=>`<div><b>v${esc(x.v)}</b>${x.d?` <small>${esc(x.d)}</small>`:''}<ul>${(x.n||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}</div>`:''}
+
 
 /* 휴대폰·폴드: 표를 카드로 바꾸기 위한 표시(머리글 이름을 칸마다 붙임). PC 화면에는 영향 없음 */
 const M_WIDE=['상품명','옵션명','상품','주문번호','고객','고객명','메모','사유','반품사유','입고 배치(차수)','제품넘버','시리얼','연락처','주소'];
@@ -775,6 +806,7 @@ function initLogin(){
   $('lid').onkeydown=e=>{if(e.key==='Enter')$('lpw').focus()};
   $('sbtn').onclick=doSignup;
   $('pwSave').onclick=doChangePw;
+  $('meSave').onclick=saveMe;$('meCancel').onclick=()=>$('meModal').classList.add('hidden');$('mePw').onclick=()=>{$('meModal').classList.add('hidden');openPwModal(false)};
   $('pwCancel').onclick=()=>{if(ME&&ME.mustChange)return;$('pwModal').classList.add('hidden')};
 }
 async function doLogin(){
@@ -789,17 +821,34 @@ async function doLogin(){
   $('lbtn').disabled=false;
 }
 async function doSignup(){
-  const id=$('sid').value.trim().toLowerCase(), name=$('sname').value.trim(), pw=$('spw').value, pw2=$('spw2').value;
+  const id=$('sid').value.trim().toLowerCase(), name=$('sname').value.trim(), mail=$('smail').value.trim().toLowerCase(), pw=$('spw').value, pw2=$('spw2').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){$('signupErr').textContent='구글 메일 주소를 넣어 주세요 (예: name@gmail.com)';return}
   if(pw!==pw2){$('signupErr').textContent='비밀번호 확인이 일치하지 않아요.';return}
   $('sbtn').disabled=true;$('signupErr').textContent='';
   try{
-    await call('signup',id,name,pw);
-    ['sid','sname','spw','spw2'].forEach(k=>$(k).value='');
+    await call('signup2',id,name,pw,mail);
+    ['sid','sname','smail','spw','spw2'].forEach(k=>$(k).value='');
     showSignup(false);$('lid').value=id;
     $('loginErr').style.color='var(--good)';$('loginErr').textContent='가입 신청 완료! 관리자가 승인하면 로그인할 수 있어요.';
     setTimeout(()=>{$('loginErr').style.color=''},6000);
   }catch(e){$('signupErr').textContent=e.message}
   $('sbtn').disabled=false;
+}
+async function openMe(){
+  $('meErr').textContent='';$('meId').textContent=(ME&&ME.id)||'';$('meName').value=(ME&&ME.name)||'';$('meMail').value='';$('meMail').placeholder='불러오는 중…';
+  $('meModal').classList.remove('hidden');
+  try{const r=await call('myInfo',TOKEN);$('meId').textContent=r.id||'';if(!$('meName').matches(':focus'))$('meName').value=r.name||$('meName').value;if(!$('meMail').value)$('meMail').value=r.mail||''}catch(e){$('meErr').textContent=e.message}
+  $('meMail').placeholder='name@gmail.com';
+}
+async function saveMe(){
+  const name=$('meName').value.trim(),mail=$('meMail').value.trim().toLowerCase();
+  if(!name){$('meErr').textContent='이름을 입력해 주세요.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){$('meErr').textContent='구글 메일 주소를 넣어 주세요 (예: name@gmail.com)';return}
+  $('meSave').disabled=true;$('meErr').textContent='';
+  try{const r=await call('setMyInfo',TOKEN,{name,mail});ME.name=r.name||name;store.set('cd_me',JSON.stringify(ME));
+    $('who').textContent=`${ME.name}님 (${ME.role})`;$('meModal').classList.add('hidden');toast('내 정보를 저장했어요'+(r.share?' · '+r.share:''))}
+  catch(e){$('meErr').textContent=e.message}
+  $('meSave').disabled=false;
 }
 function openPwModal(force){
   ['opw','npw','npw2'].forEach(k=>$(k).value='');$('pwErr').textContent='';
@@ -2814,7 +2863,9 @@ document.addEventListener('click',e=>{const p=$('bellPanel');if(p&&!p.hidden&&e.
 async function startApp(){
   appPushSync();
   {const v=$('appVer');if(v)v.textContent='v'+APP_VER;let f=null;try{f=sessionStorage.getItem('cd_upd_from');sessionStorage.removeItem('cd_upd_from')}catch(e){}
-   if(f)setTimeout(()=>toast(f===APP_VER?`지금이 최신 화면이에요 (v${APP_VER})`:`v${f} → v${APP_VER}로 업데이트했어요`),600);}
+   if(f)setTimeout(()=>{const nh=f===APP_VER?'':notesHtml(APP_NOTES,f);if(!nh){toast(f===APP_VER?`지금이 최신 화면이에요 (v${APP_VER})`:`v${f} → v${APP_VER}로 업데이트했어요`);return}
+     const d=document.createElement('div');d.className='modal';d.style.zIndex='9999';d.innerHTML=`<div class="login-card" style="max-width:380px"><div style="font-size:30px;line-height:1">✅</div><h3 style="margin:10px 0 12px;color:var(--ink)">v${esc(f)} → v${esc(APP_VER)}로 업데이트했어요</h3>${nh}<button class="btn fld-btn">확인</button></div>`;
+     d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)},600);}
   {const h0=decodeURIComponent(location.hash.slice(1)).split('/')[0];if(h0&&TABS.some(x=>x.id===h0))TAB=h0;}
   document.getElementById('login').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
@@ -4342,16 +4393,18 @@ function wPlanHtml(pl){
 /* 직원(계정) 관리 (관리자) */
 async function renderStaff(m,head){
   m.innerHTML=head+'<div class="loading"><div class="spin"></div>불러오는 중…</div>';
-  let list;try{list=await call('listUsers',TOKEN)}catch(e){m.innerHTML=`<div class="banner err">${esc(e.message)}</div>`;return}
+  let list;try{list=await call('listUsers2',TOKEN)}catch(e){m.innerHTML=`<div class="banner err">${esc(e.message)}</div>`;return}
   const pending=list.filter(u=>u.status==='대기');
   const pill=s=>s==='사용'?'<span class="pill ok">사용 중</span>':s==='대기'?'<span class="pill warn">승인 대기</span>':'<span class="pill">중지됨</span>';
   m.innerHTML=head+`
   ${pending.length?`<div class="banner info">가입 승인을 기다리는 직원이 <b>${pending.length}명</b> 있어요.</div>`:''}
   <div class="card"><h3>직원 계정</h3>
-  <p class="muted" style="margin-top:-4px">직원은 로그인 화면의 <b>회원가입</b>으로 신청하고, 여기서 승인하면 사용할 수 있어요. 퇴사자는 "사용 중지"를 누르면 바로 접속이 막혀요.</p>
+  <p class="muted" style="margin-top:-4px">직원은 로그인 화면의 <b>회원가입</b>으로 신청하고, 여기서 승인하면 사용할 수 있어요. 퇴사자는 "사용 중지"를 누르면 바로 접속이 막혀요.<br>
+    <b>관리자</b>로 바꾸면 그 사람의 <b>구글 메일</b>로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요.</p>
   <div class="tbl-wrap"><table><thead><tr>
-    <th class="l">아이디</th><th class="l">이름</th><th class="l">권한</th><th class="l">상태</th><th class="l">가입일</th><th class="l">마지막 접속</th><th></th></tr></thead>
+    <th class="l">아이디</th><th class="l">이름</th><th class="l">구글 메일</th><th class="l">권한</th><th class="l">상태</th><th class="l">가입일</th><th class="l">마지막 접속</th><th></th></tr></thead>
   <tbody>${list.map(u=>`<tr><td class="l"><b>${esc(u.id)}</b>${u.me?' <span class="muted">(나)</span>':''}</td><td class="l">${esc(u.name)}</td>
+    <td class="l" style="white-space:nowrap"><input class="input" type="email" data-a="mail" data-r="${u.row}" value="${esc(u.mail||'')}" placeholder="name@gmail.com" style="padding:4px 8px;width:190px">${u.shared?' <span class="pill ok" title="드라이브 폴더 공유됨: '+esc(u.shared)+'">📂 공유</span>':''}</td>
     <td class="l"><select class="input" data-a="role" data-r="${u.row}" style="padding:4px 8px">${['직원','관리자'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></td>
     <td class="l">${pill(u.status)}</td><td class="l muted">${esc(u.joined||'-')}</td><td class="l muted">${esc(u.last||'-')}</td>
     <td>${u.status==='대기'?`<button class="btn" data-a="status" data-v="사용" data-r="${u.row}">승인</button> <button class="btn danger" data-a="status" data-v="중지" data-r="${u.row}">거절</button>`
@@ -4363,11 +4416,13 @@ async function renderStaff(m,head){
     try{
       if(b.dataset.a==='reset'){const r=await call('resetPassword',TOKEN,row);
         alertBox(`임시 비밀번호: <b style="font-size:20px">${esc(r.temp)}</b><br>직원에게 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 돼요.`);}
-      else{await call('setUserStatus',TOKEN,row,b.dataset.v);toast(b.dataset.v==='사용'?'사용할 수 있게 했어요':'사용 중지했어요')}
+      else{const r=await call('setUserStatus2',TOKEN,row,b.dataset.v);toast((b.dataset.v==='사용'?'사용할 수 있게 했어요':'사용 중지했어요')+(r&&r.share?' · '+r.share:''))}
       renderStaff(m,head);
     }catch(e){toast(e.message)}});
   m.querySelectorAll('select[data-a="role"]').forEach(s=>s.onchange=async()=>{
-    try{await call('setUserRole',TOKEN,Number(s.dataset.r),s.value);toast('권한을 바꿨어요')}catch(e){toast(e.message);renderStaff(m,head)}});
+    try{const r=await call('setUserRole2',TOKEN,Number(s.dataset.r),s.value);toast('권한을 바꿨어요'+(r&&r.share?' · '+r.share:''));if(r&&r.share)renderStaff(m,head)}catch(e){toast(e.message);renderStaff(m,head)}});
+  m.querySelectorAll('input[data-a="mail"]').forEach(x=>x.onchange=async()=>{
+    try{const r=await call('setUserMail',TOKEN,Number(x.dataset.r),x.value.trim());toast(r&&r.share?r.share:'메일을 저장했어요');renderStaff(m,head)}catch(e){toast(e.message);renderStaff(m,head)}});
 }
 /* 사무실 PC 크롬 확장프로그램 연결: [정산·광고 받기] 버튼 (확장프로그램이 있는 크롬에서만 보임) */
 let EXT=false, EXT_BUSY=false;
@@ -4406,10 +4461,11 @@ async function checkUpdate(manual){
     if(!r.ok)throw new Error('화면 파일을 찾지 못했어요');
     const html=await r.text();
     const nv=(html.match(/const APP_VER='([^']+)'/)||[])[1]||'';
+    let notes=[];try{notes=JSON.parse((html.match(/const APP_NOTES=(\[[\s\S]*?\]);\/\*END_NOTES\*\//)||[])[1].replace(/\/\*[\s\S]*?\*\//g,''))}catch(e){}
     let old=null;try{old=localStorage.getItem('cd_html');localStorage.setItem('cd_html',html)}catch(e){}
     // 지금 보고 있는 화면의 버전(APP_VER)과 GitHub 최신 화면의 버전을 비교 (버전이 없으면 저장본과 비교)
     if(nv?nv===APP_VER:old===html){if(manual)toast(`지금이 최신 화면이에요 (v${APP_VER})`);return;}
-    if(manual)updGo();else updFront(nv);
+    if(manual)updGo();else updFront(nv,notes);
   }catch(e){if(manual)toast('업데이트 확인 실패: '+e.message)}
 }
 function updGo(){try{sessionStorage.setItem('cd_upd_from',APP_VER)}catch(e){}location.reload()}
@@ -4426,7 +4482,7 @@ function updTitle(on){   // 다른 창을 보고 있어도 알아보게: 탭 제
   if(IN_PC)return;   // PC 프로그램 창은 안 깜빡임 (제목이 바뀔 때마다 작업표시줄 아이콘이 사이트 마크로 돌아가서 KD매와 번갈아 보임)
   let f=false;UPD.blink=setInterval(()=>{f=!f;document.title=f?'🔄 새 버전이 나왔어요':UPD.title},1000);
 }
-function updFront(nv){
+function updFront(nv,notes){
   if(Date.now()<UPD.snooze||document.getElementById('nvb'))return;UPD.nv=nv;
   // 창을 맨 앞으로: 창에 포커스 + 탭 제목 깜빡임 + (알림을 허용해 둔 PC면) 윈도우 알림 → 누르면 이 창이 앞으로
   try{window.focus()}catch(e){}updTitle(true);
@@ -4434,8 +4490,8 @@ function updFront(nv){
     const n=new Notification('한국데이터 매출 대시보드',{body:`새 버전 ${nv?'v'+nv:''}이 나왔어요 · 눌러서 업데이트`,tag:'cd-upd',requireInteraction:true});
     n.onclick=()=>{try{window.focus()}catch(e){}n.close()}}}catch(e){}
   const d=document.createElement('div');d.id='nvb';d.className='modal';d.style.zIndex='9999';
-  d.innerHTML=`<div class="login-card" style="text-align:center;max-width:340px"><div style="font-size:32px;line-height:1">🔄</div>
-    <h3 style="margin:10px 0 6px;color:var(--ink)">새 버전 ${nv?'v'+esc(nv):''}이 나왔어요</h3>
+  d.innerHTML=`<div class="login-card" style="text-align:center;max-width:380px"><div style="font-size:32px;line-height:1">🔄</div>
+    <h3 style="margin:10px 0 10px;color:var(--ink)">새 버전 ${nv?'v'+esc(nv):''}이 나왔어요</h3>${notesHtml(notes,APP_VER)}
     <p id="nvbMsg" style="color:var(--sub);font-size:14px;line-height:1.6;margin:0 0 14px"></p>
     <button class="btn fld-btn" id="nvbGo">지금 업데이트</button>
     <button class="btn-ghost" id="nvbLater" style="margin-top:8px;width:100%">나중에 (30분 뒤 다시 알림)</button></div>`;
