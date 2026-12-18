@@ -31,6 +31,7 @@ button,input,select{font:inherit}
 .fld{width:100%;display:block;margin-bottom:10px;padding:12px 14px;font-size:15px}
 .fld-btn{width:100%;padding:12px;font-size:15px}
 .login-card a{color:var(--brand);font-weight:600;text-decoration:none}
+.stafft td,.stafft th{padding-left:8px;padding-right:8px;white-space:nowrap}.stafft td.muted{font-size:12.5px}
 .updnotes{text-align:left;max-height:260px;overflow:auto;background:#f1f5f9;border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:13px;color:var(--ink)}.updnotes ul{margin:3px 0 8px;padding-left:18px}.updnotes li{margin:2px 0;line-height:1.5}.updnotes small{color:var(--sub);font-weight:400}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
 .login-err{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}
@@ -695,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.7';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"10.8","d":"2026-12-18","n":["직원 관리: [비밀번호 초기화] 자리에 [정보 수정] 버튼 — 이름·구글 메일 고치기와 비밀번호 초기화를 한 창에서 해요","직원 관리 표를 한 줄에 들어가게 줄이고 ◀ ▶ 버튼을 없앴어요","사건 자료함: 다른 사람이 구글 드라이브에 직접 올린 파일도 [×]로 지울 수 있어요 (사건에서 빠지고 '_대시보드에서 지운 파일' 폴더로 옮겨져요)"]},
 {"v":"10.7","d":"2026-12-18","n":["회원가입할 때 구글 메일을 꼭 넣어야 해요","직원 관리에서 구글 메일을 넣고 고칠 수 있어요","오른쪽 위 [내 정보]에서 각자 이름·구글 메일을 고칠 수 있어요 (비밀번호 변경도 여기 있어요)","관리자가 되면 그 구글 메일로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요"]},
 {"v":"10.6","d":"2026-12-18","n":["업데이트할 때 이번에 바뀐 내용을 보여 줘요"]},
 {"v":"10.5","d":"2026-12-18","n":["새 사건 창에서 사건일을 고객사명 앞으로 옮겼어요"]},
@@ -3098,7 +3100,7 @@ function shortDate(o){return typeof o==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(o
 /* 모든 표(매출표 제외): 창보다 넓으면 표 상자를 창 아래 끝까지 맞추고(옆 스크롤바가 화면에 보이게) ◀ / 오른쪽 ▶ 버튼 */
 function fitTables(){
   document.querySelectorAll('#main .tbl-wrap').forEach(w=>{
-    if(w.id==='salesTbl')return;
+    if(w.id==='salesTbl'||w.classList.contains('nomove'))return;
     let mv=w.previousElementSibling;if(!(mv&&mv.classList.contains('hmove')))mv=null;
     const over=innerWidth>700&&w.scrollWidth>w.clientWidth+2;
     if(!over){if(mv)mv.remove();w.style.maxHeight='';w.style.overflow='';return;}
@@ -4391,6 +4393,36 @@ function wPlanHtml(pl){
 
 
 /* 직원(계정) 관리 (관리자) */
+function staffEdit(u,m,head){   // [정보 수정]: 이름·구글 메일 + 비밀번호 초기화
+  const d=document.createElement('div');d.className='modal';d.style.zIndex='70';
+  d.innerHTML=`<div class="login-card" style="text-align:left">
+    <h1 style="font-size:18px">직원 정보 수정</h1>
+    <p style="margin:0 0 12px">아이디: <b>${esc(u.id)}</b></p>
+    <div style="font-size:13px;color:var(--sub);margin:0 0 4px">이름</div>
+    <input class="input fld" data-k="name" value="${esc(u.name||'')}" placeholder="이름">
+    <div style="font-size:13px;color:var(--sub);margin:0 0 4px">구글 메일 <span style="font-size:12px">(관리자는 이 메일로 드라이브 폴더가 열려요)</span></div>
+    <input class="input fld" data-k="mail" type="email" value="${esc(u.mail||'')}" placeholder="name@gmail.com" autocapitalize="off">
+    <button class="btn fld-btn" data-k="save">저장</button>
+    <button class="btn sec fld-btn" data-k="reset" style="margin-top:8px">비밀번호 초기화</button>
+    <button class="btn sec fld-btn" data-k="close" style="margin-top:8px">닫기</button>
+    <div class="login-err" data-k="err"></div></div>`;
+  document.body.appendChild(d);const q=k=>d.querySelector(`[data-k="${k}"]`),err=t=>{q('err').textContent=t};
+  q('close').onclick=()=>d.remove();
+  q('save').onclick=async()=>{
+    const name=q('name').value.trim(),mail=q('mail').value.trim().toLowerCase();
+    if(!name)return err('이름을 입력해 주세요.');
+    if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return err('메일 주소를 확인해 주세요 (예: name@gmail.com)');
+    q('save').disabled=true;err('');
+    try{const r=await call('setUserInfo',TOKEN,Number(u.row),{name,mail});d.remove();
+      if(u.me){ME.name=r.name||name;store.set('cd_me',JSON.stringify(ME));$('who').textContent=`${ME.name}님 (${ME.role})`}
+      toast('정보를 저장했어요'+(r&&r.share?' · '+r.share:''));renderStaff(m,head)}
+    catch(e){err(e.message);q('save').disabled=false}};
+  q('reset').onclick=async()=>{
+    if(!confirm(`${u.name} (${u.id}) 님의 비밀번호를 임시 비밀번호로 초기화할까요?`))return;
+    try{const r=await call('resetPassword',TOKEN,Number(u.row));d.remove();
+      alertBox(`임시 비밀번호: <b style="font-size:20px">${esc(r.temp)}</b><br>직원에게 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 돼요.`)}
+    catch(e){err(e.message)}};
+}
 async function renderStaff(m,head){
   m.innerHTML=head+'<div class="loading"><div class="spin"></div>불러오는 중…</div>';
   let list;try{list=await call('listUsers2',TOKEN)}catch(e){m.innerHTML=`<div class="banner err">${esc(e.message)}</div>`;return}
@@ -4401,22 +4433,21 @@ async function renderStaff(m,head){
   <div class="card"><h3>직원 계정</h3>
   <p class="muted" style="margin-top:-4px">직원은 로그인 화면의 <b>회원가입</b>으로 신청하고, 여기서 승인하면 사용할 수 있어요. 퇴사자는 "사용 중지"를 누르면 바로 접속이 막혀요.<br>
     <b>관리자</b>로 바꾸면 그 사람의 <b>구글 메일</b>로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요.</p>
-  <div class="tbl-wrap"><table><thead><tr>
+  <div class="tbl-wrap nomove"><table class="stafft"><thead><tr>
     <th class="l">아이디</th><th class="l">이름</th><th class="l">구글 메일</th><th class="l">권한</th><th class="l">상태</th><th class="l">가입일</th><th class="l">마지막 접속</th><th></th></tr></thead>
   <tbody>${list.map(u=>`<tr><td class="l"><b>${esc(u.id)}</b>${u.me?' <span class="muted">(나)</span>':''}</td><td class="l">${esc(u.name)}</td>
-    <td class="l" style="white-space:nowrap"><input class="input" type="email" data-a="mail" data-r="${u.row}" value="${esc(u.mail||'')}" placeholder="name@gmail.com" style="padding:4px 8px;width:190px">${u.shared?' <span class="pill ok" title="드라이브 폴더 공유됨: '+esc(u.shared)+'">📂 공유</span>':''}</td>
+    <td class="l" style="white-space:nowrap"><input class="input" type="email" data-a="mail" data-r="${u.row}" value="${esc(u.mail||'')}" placeholder="name@gmail.com" style="padding:3px 6px;width:165px;font-size:12px">${u.shared?' <span class="pill ok" title="드라이브 폴더 공유됨: '+esc(u.shared)+'">📂 공유</span>':''}</td>
     <td class="l"><select class="input" data-a="role" data-r="${u.row}" style="padding:4px 8px">${['직원','관리자'].map(r=>`<option ${r===u.role?'selected':''}>${r}</option>`).join('')}</select></td>
     <td class="l">${pill(u.status)}</td><td class="l muted">${esc(u.joined||'-')}</td><td class="l muted">${esc(u.last||'-')}</td>
     <td>${u.status==='대기'?`<button class="btn" data-a="status" data-v="사용" data-r="${u.row}">승인</button> <button class="btn danger" data-a="status" data-v="중지" data-r="${u.row}">거절</button>`
-      :`<button class="btn sec" data-a="reset" data-r="${u.row}">비밀번호 초기화</button>
+      :`<button class="btn sec" data-a="edit" data-r="${u.row}">정보 수정</button>
         <button class="btn ${u.status==='사용'?'danger':'sec'}" data-a="status" data-v="${u.status==='사용'?'중지':'사용'}" data-r="${u.row}">${u.status==='사용'?'사용 중지':'다시 사용'}</button>`}</td></tr>`).join('')}
   </tbody></table></div></div>`;
   m.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{
     const row=Number(b.dataset.r);
+    if(b.dataset.a==='edit'){const u=list.find(x=>Number(x.row)===row);if(u)staffEdit(u,m,head);return}
     try{
-      if(b.dataset.a==='reset'){const r=await call('resetPassword',TOKEN,row);
-        alertBox(`임시 비밀번호: <b style="font-size:20px">${esc(r.temp)}</b><br>직원에게 알려주세요. 처음 로그인할 때 새 비밀번호로 바꾸게 돼요.`);}
-      else{const r=await call('setUserStatus2',TOKEN,row,b.dataset.v);toast((b.dataset.v==='사용'?'사용할 수 있게 했어요':'사용 중지했어요')+(r&&r.share?' · '+r.share:''))}
+      {const r=await call('setUserStatus2',TOKEN,row,b.dataset.v);toast((b.dataset.v==='사용'?'사용할 수 있게 했어요':'사용 중지했어요')+(r&&r.share?' · '+r.share:''))}
       renderStaff(m,head);
     }catch(e){toast(e.message)}});
   m.querySelectorAll('select[data-a="role"]').forEach(s=>s.onchange=async()=>{
