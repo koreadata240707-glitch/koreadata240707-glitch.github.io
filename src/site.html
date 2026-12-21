@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='10.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"10.9","d":"2026-12-21","n":["계약서: 사건 폴더를 자동으로 만들지 않고, [PDF 계약서 생성] 때 '새 사건 폴더 만들기' 또는 '기존 사건에 연결'을 골라요 (이름이 조금 달라 같은 회사 사건이 2개 생기던 문제)","계약서 화면 📁 줄의 [사건 폴더 고르기]로 미리 골라 둘 수도 있어요. 비슷한 이름의 사건을 맨 위에 보여 줘요","사업자등록증 자동 입력 때도 사건을 새로 만들지 않아요 (같은 고객사 사건이 있으면 거기에 넣어요)"]},
 {"v":"10.8","d":"2026-12-18","n":["직원 관리: [비밀번호 초기화] 자리에 [정보 수정] 버튼 — 이름·구글 메일 고치기와 비밀번호 초기화를 한 창에서 해요","직원 관리 표를 한 줄에 들어가게 줄이고 ◀ ▶ 버튼을 없앴어요","사건 자료함: 다른 사람이 구글 드라이브에 직접 올린 파일도 [×]로 지울 수 있어요 (사건에서 빠지고 '_대시보드에서 지운 파일' 폴더로 옮겨져요)"]},
 {"v":"10.7","d":"2026-12-18","n":["회원가입할 때 구글 메일을 꼭 넣어야 해요","직원 관리에서 구글 메일을 넣고 고칠 수 있어요","오른쪽 위 [내 정보]에서 각자 이름·구글 메일을 고칠 수 있어요 (비밀번호 변경도 여기 있어요)","관리자가 되면 그 구글 메일로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요"]},
 {"v":"10.6","d":"2026-12-18","n":["업데이트할 때 이번에 바뀐 내용을 보여 줘요"]},
@@ -1589,9 +1590,9 @@ async function ctBizRead(file,f,lock,redraw){
     if(r.fid){f.bizFid=r.fid;f.bizName=file.name;const bh=$('ctBizHas');if(bh)bh.hidden=false}
     redraw();const msg=`${keys.length}칸을 채웠어요. 노란 칸이 맞는지 확인해 주세요.`;toast(msg);
     const cn=String(f.cname||'').trim();   // 8.5: 1. 사건 자료함에 이 고객사 사건을 만들거나 찾아 사업자등록증을 '0. 거래처정보' 칸에
-    if(r.fid&&cn&&f.sec!=='ind'){if(sp)sp.textContent='사건 폴더 만드는 중…';
+    if(r.fid&&cn&&f.sec!=='ind'){if(sp)sp.textContent='사건 폴더 찾는 중…';
       try{const k=await call('rsBizCase',TOKEN,cn,r.fid);CS=null;
-        toast(`${msg} · 1. 사건 자료함에 "${k.name}" 사건을 ${k.made?'만들고':'찾아'} 사업자등록증을 0. 거래처정보 칸에 넣었어요`);
+        if(k.none)toast(`${msg} · 사건 폴더는 [PDF 계약서 생성] 때 새로 만들거나 기존 사건에 연결해요`);else toast(`${msg} · 1. 사건 자료함에 "${k.name}" 사건을 ${k.made?'만들고':'찾아'} 사업자등록증을 0. 거래처정보 칸에 넣었어요`);
         const cur=CT&&CT.cur;if(cur&&cur.id&&cur.f===f)ctCaseNote(cur)}
       catch(e){toast(`${msg} · 사건 폴더는 만들지 못했어요: ${e.message}`)}}
   }catch(e){toast(e.message)}finally{if(sp)sp.textContent=old;if(lab)lab.classList.remove('busy')}
@@ -1640,6 +1641,11 @@ async function ctPreview(c,mode,readonly){
       let saved=false;
       if(!readonly&&!c.id){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);saved=true;
         await draw();if(!built)throw new Error('PDF를 만들지 못했어요');btn.textContent='PDF 만드는 중…'}   // 계약번호가 들어간 페이지로 다시
+      if(final&&!readonly&&c.id&&c.f.sec!=='ind'){   // 10.9: 사건을 자동으로 만들지 않고 새로 만들기 / 기존 사건 연결을 고름
+        let has=null;try{has=(await call('rsForCt',TOKEN,c.id)).cases||[]}catch(e){}
+        if(has&&!has.length){btn.textContent='사건 폴더 고르는 중…';
+          if(!await ctPickCase(c))throw new Error('사건 폴더를 고르지 않아서 PDF를 만들지 않았어요');
+          btn.textContent='PDF 만드는 중…'}}
       const blob=await ctPdf(c,built.pages,(i,n)=>{btn.textContent=`PDF 만드는 중… ${i}/${n}쪽`});const name=ctFileName(c,final?'':'draft',ctNth(c,final?'pdf':'draft'));
       if(readonly)ctSaveBlob(blob,name);
       if(direct&&!saved){btn.textContent='저장 중…';const s=await call('ctSave',TOKEN,ctSaveArg(c));Object.assign(c,s.contract);ctSyncList(s.contract);}
@@ -2180,14 +2186,50 @@ async function ctTaxXlsx(f,k,btn){
   }catch(err){toast('엑셀 저장 실패: '+(err.message||err))}
   finally{if(btn){btn.disabled=false;btn.textContent='엑셀 저장 (홈택스 일괄발급용)'}}
 }
+/* 10.9: 계약서를 넣을 사건 폴더 고르기 — 새로 만들기 / 기존 사건에 연결. 고르면 {id,name}, 취소면 null */
+async function ctPickCase(c){
+  const cn=String(c.f.cname||'').trim(),d=ctToday(),nm=`${d.replace(/-/g,'').slice(2)}.${cn}`;
+  if(!cn){toast('고객사명을 먼저 넣어 주세요');return null}
+  let cases=[];try{cases=((await call('rsInit',TOKEN)).cases||[]).filter(x=>!x.removed)}catch(e){toast(e.message);return null}
+  const norm=x=>String(x||'').replace(/주식회사|㈜|\(주\)|\s+/g,'').toLowerCase(),n=norm(cn).replace(/\([^)]*\)/g,'');
+  const base=x=>norm(x.cname||String(x.name||'').replace(/^\d{6}\./,'')).replace(/\([^)]*\)/g,'');
+  const sim=n.length>=2?cases.filter(x=>{const b=base(x);return b&&(b.includes(n)||n.includes(b))}):[];
+  const rest=cases.filter(x=>!sim.includes(x));
+  const opt=x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`;
+  return new Promise(res=>{
+    const m=document.createElement('div');m.className='modal';m.style.zIndex='90';
+    m.innerHTML=`<div class="login-card" style="text-align:left;max-width:460px">
+      <h1 style="font-size:18px">📁 계약서를 넣을 사건 폴더</h1>
+      <p style="margin:0 0 12px;font-size:13.5px">계약서${c.f.bizFid?'·사업자등록증':''}이 들어갈 <b>1. 사건 자료함</b> 사건을 골라 주세요.</p>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 10px;font-size:14px;cursor:pointer"><input type="radio" name="pkc" value="link" style="width:auto;margin:3px 0 0"${sim.length?' checked':''}${cases.length?'':' disabled'}><span><b>기존 사건에 연결</b>${sim.length?` <span class="pill ok">비슷한 이름 ${sim.length}개</span>`:''}</span></label>
+      <select data-k="sel" style="margin:0 0 14px 24px;width:calc(100% - 24px)"${cases.length?'':' disabled'}>${sim.length?`<optgroup label="비슷한 이름">${sim.map(opt).join('')}</optgroup><optgroup label="다른 사건">${rest.map(opt).join('')}</optgroup>`:cases.map(opt).join('')||'<option value="">사건이 없어요</option>'}</select>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;font-size:14px;cursor:pointer"><input type="radio" name="pkc" value="new" style="width:auto;margin:3px 0 0"${sim.length?'':' checked'}><span><b>새 사건 폴더 만들기</b><br><span style="font-size:13px;color:var(--sub)">${esc(nm)}</span></span></label>
+      <button class="btn fld-btn" data-k="ok">확인</button>
+      <button class="btn sec fld-btn" data-k="no" style="margin-top:8px">취소</button>
+      <div class="login-err" data-k="err"></div></div>`;
+    document.body.appendChild(m);const q=k=>m.querySelector(`[data-k="${k}"]`);
+    q('sel').onchange=()=>{m.querySelector('input[value=link]').checked=true};
+    q('no').onclick=()=>{m.remove();res(null)};
+    q('ok').onclick=async()=>{
+      const how=(m.querySelector('input[name=pkc]:checked')||{}).value,id=q('sel').value;
+      if(how==='link'&&!id){q('err').textContent='연결할 사건을 골라 주세요';return}
+      q('ok').disabled=true;q('ok').textContent=how==='link'?'연결하는 중…':'사건 만드는 중…';q('err').textContent='';
+      try{let r;
+        if(how==='link'){r=(await call('rsLinkCt',TOKEN,id,c.id)).case}
+        else{const x=await call('rsCreate',TOKEN,{name:nm,cname:cn,date:d,kind:'랜섬웨어',contracts:[c.id]});r={id:x.case.id,name:x.case.name}}
+        CS=null;m.remove();toast(how==='link'?`"${r.name}" 사건에 연결했어요`:`"${r.name}" 사건 폴더를 만들었어요`);res(r)}
+      catch(e){q('err').textContent=e.message;q('ok').disabled=false;q('ok').textContent='확인'}};
+  });
+}
 async function ctCaseNote(c){const el=$('ctCaseNote');if(!el)return;
   const go=async id=>{ctSetMode('case');try{if(!CS||!CS.slots)await csLoad(true);CS.newForm=null;CS.cur=null;await csLoadFiles(id)}catch(e){toast(e.message)}show('contract')};
   const paint=list=>{if(!el.isConnected)return;
     if(list.length){el.innerHTML=`📁 [PDF 계약서 생성]을 누르면 <b>1. 사건 자료함</b> ${list.map(x=>`<a data-csgo="${esc(x.id)}">${esc(x.name)}</a>`).join(', ')}의 <b>${ctCaseSlot(c)}</b> 칸에도 자동 저장돼요.${c.f.bizFid&&c.f.sec!=='ind'?' 사업자등록증은 <b>0. 거래처정보</b> 칸에 들어가요.':''}`;
       el.querySelectorAll('[data-csgo]').forEach(a=>a.onclick=()=>go(a.dataset.csgo));return}
     el.innerHTML=(c.f.sec==='ind'?`📁 <b>1. 사건 자료함</b>에 이 고객사 사건이 없어요. 사건을 만들면 PDF가 그 사건의 <b>${ctCaseSlot(c)}</b> 칸에 자동 저장돼요.`
-      :`📁 <b>1. 사건 자료함</b>에 이 고객사 사건이 없어요. <b>[PDF 계약서 생성]</b>을 누르면 <b>${esc(ctToday().replace(/-/g,'').slice(2)+'.'+String(c.f.cname||'고객사명').trim())}</b> 사건이 자동으로 만들어지고, 계약서는 <b>${ctCaseSlot(c)}</b>${c.f.bizFid?', 사업자등록증은 <b>0. 거래처정보</b>':''} 칸에 들어가요. 지금 미리 만들 수도 있어요.`)+`<button type="button" class="btn sec" id="ctMkCase">1. 사건 자료함에 사건 만들기</button>`;
-    $('ctMkCase').onclick=async()=>{const nm=(c.f.sec==='ind'?String(c.f.caseName||'').replace(/\s*의\s*건$/,''):String(c.f.cname||'')).trim();
+      :`📁 이 계약서를 넣을 <b>1. 사건 자료함</b> 사건 폴더가 아직 없어요. <b>[PDF 계약서 생성]</b> 때 <b>새로 만들기</b>나 <b>기존 사건에 연결</b>을 고르게 돼요. 지금 미리 골라 둘 수도 있어요.`)+`<button type="button" class="btn sec" id="ctMkCase">${c.f.sec==='ind'?'1. 사건 자료함에 사건 만들기':'사건 폴더 고르기 (새로 만들기·기존 사건 연결)'}</button>`;
+    $('ctMkCase').onclick=async()=>{if(c.f.sec!=='ind'){const r=await ctPickCase(c);if(r&&el.isConnected)paint([r]);return}
+      const nm=(c.f.sec==='ind'?String(c.f.caseName||'').replace(/\s*의\s*건$/,''):String(c.f.cname||'')).trim();
       if(!nm){toast(c.f.sec==='ind'?'"~의 건"을 먼저 넣고 저장해 주세요':'고객사명을 먼저 넣고 저장해 주세요');return}
       const b=$('ctMkCase');if(b.disabled)return;b.disabled=true;b.textContent='사건 만드는 중…';
       const d=ctToday();try{const r=await call('rsCreate',TOKEN,{name:`${d.replace(/-/g,'').slice(2)}.${nm}`,cname:nm,date:d,kind:'랜섬웨어',contracts:[c.id]});
