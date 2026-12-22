@@ -241,7 +241,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .ctform .ctrow.ctcost{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .ctform .ctcost>.ctbtc,.ctform .ctcost>.ctcard{flex:none;width:100%;max-width:100%;margin:0;box-sizing:border-box;border-radius:12px;padding:10px 14px 12px}
 .ctcard{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;border:1px solid #e2e8f0;background:#f8fafc}
-.ctcard.fee{border-color:#c7d2fe;background:#eef2ff}.ctcard label.wide{flex:1 1 100%}.ctcard label.wide input{width:100%;box-sizing:border-box}
+.ctcard.fee{border-color:#c7d2fe;background:#eef2ff}.ctcard.ctgrid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.ctcard.ctgrid3::before{grid-column:1/-1}.ctcard.ctgrid3>label{min-width:0}.ctform .ctcost .ctcard.ctgrid3>label input,.ctform .ctcost .ctcard.ctgrid3 #ct_tripDays{width:100%;max-width:100%;box-sizing:border-box}.ctcard.ctgrid3>label.wide{grid-column:auto}.ctcard label.wide{flex:1 1 100%}.ctcard label.wide input{width:100%;box-sizing:border-box}
 .ctform .ctcost>.ctbtc{border-color:#fcd34d;background:#fffbeb}
 .ctform .ctcost>.ctbtc::before,.ctcard::before{content:attr(data-t);display:block;flex:0 0 100%;font-size:12px;font-weight:800;letter-spacing:-.2px;margin-bottom:6px;color:#475569}
 .ctform .ctcost>.ctbtc::before{content:'해커비 시세 (빗썸)';color:#b45309}.ctcard.fee::before{color:#4338ca}
@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.2","d":"2026-12-22","n":["계약서 출장·추가 작업 칸을 한 줄에 2칸씩 맞췄어요: 출장 일수·1일 단가 / 추가 작업비·추가 작업 내용","추가 작업 내용 예시: 백업 장비 대여, 복호화 지원 등"]},
 {"v":"11.1","d":"2026-12-22","n":["사업자등록증 자동 입력이 빨라졌어요: 사진은 작게 줄여서 보내고, 글자가 들어 있는 PDF는 서버를 거치지 않고 바로 읽어요","원본 사업자등록증 저장은 글자 읽기와 동시에 해서 기다리지 않아요","PDF 계약서 미리보기의 [직인 넣기]는 기본으로 꺼져 있어요. 직인이 필요할 때만 체크해요","계약서 [↺ 입력값 초기화]가 고객사 정보만이 아니라 입력 칸 전체(계약 정보·비용·특약 포함)를 처음 상태로 돌려요. 계약서 종류·회사는 그대로예요","[PDF 계약서 생성]을 누르면 자동 견적 표(기준 금액·서비스 비용·출장비·부가세·최종 금액)를 먼저 보여 줘요. 금액이 맞으면 [이 금액으로 PDF 생성]","추가 작업비 옆에 ‘추가 작업 내용’ 칸이 생겼어요. 적으면 계약서 3조 표에 ‘추가 작업비 (내용)’으로 들어가요","계약서 진행 상태: 법률·세무 검토를 없앴어요. 직원은 [관리자에게 승인 요청] → 관리자 [승인] 한 번이면 정식 PDF를 만들 수 있어요. 관리자는 지금처럼 바로 발행해요"]},
 {"v":"11.0","d":"2026-12-22","n":["계약서 3조 결제 비용 표: 출장·작업비 줄의 단가 칸에 1일 단가 대신 그 줄 전체 금액(일수 × 1일 단가)을 넣어요. 이제 모든 줄이 단가 + 부가세 = 총액으로 맞아요"]},
 {"v":"10.9","d":"2026-12-21","n":["계약서: 사건 폴더를 자동으로 만들지 않고, [PDF 계약서 생성] 때 '새 사건 폴더 만들기' 또는 '기존 사건에 연결'을 골라요 (이름이 조금 달라 같은 회사 사건이 2개 생기던 문제)","계약서 화면 📁 줄의 [사건 폴더 고르기]로 미리 골라 둘 수도 있어요. 비슷한 이름의 사건을 맨 위에 보여 줘요","사업자등록증 자동 입력 때도 사건을 새로 만들지 않아요 (같은 고객사 사건이 있으면 거기에 넣어요)"]},
@@ -1393,8 +1394,8 @@ function ctFormView(b,m){
       <div class="ctcard fee" data-t="${c.type==='pay'?'대행비':'서비스 비용'}"><div class="ctlab wide">${c.type==='pay'?'대행비':'서비스 비용'} 넣는 방식<div class="ctrates" id="ctFeeMode"><button type="button" data-fm="rate" class="${f.feeMode==='amt'?'':'on'}">요율 %</button><button type="button" data-fm="amt" class="${f.feeMode==='amt'?'on':''}">금액</button></div></div>
       <label class="wide" id="ctFeeBox"${f.feeMode==='amt'?'':' hidden'}>${c.type==='pay'?'대행비':'서비스 비용'} (원) * <span class="muted" style="font-weight:400">계약서에 % 없이 이 금액 그대로 들어가요</span><input id="ct_fee" class="num" inputmode="numeric" value="${f.fee?won(f.fee):''}" placeholder="0"></label>
       <div class="ctlab wide" id="ctRateBox"${f.feeMode==='amt'?' hidden':''}>${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div></div>
-      <div class="ctcard" data-t="출장·추가 작업">${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
-      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}${ctIn('extraMemo','추가 작업 내용 <span class="muted" style="font-weight:400">(계약서 표에 같이 들어가요)</span>',f.extraMemo||'',{wide:1,ph:'예: 서버 재구축, 백업 장비 설정'})}</div></div>`}
+      <div class="ctcard ctgrid3" data-t="출장·추가 작업">${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
+      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}${ctIn('extraMemo','추가 작업 내용 <span class="muted" style="font-weight:400">(계약서 표에 같이 들어가요)</span>',f.extraMemo||'',{wide:1,ph:'예: 백업 장비 대여, 복호화 지원 등'})}</div></div>`}
     <h3>특약사항 <span class="muted" style="font-weight:400;font-size:12px">한 줄에 하나씩 · 계약서에 번호를 붙여 들어가요</span></h3>
     <label class="wide"><textarea id="ct_special" placeholder="예) 복호화 키 수령 후 3일 이내 원격 지원을 제공한다.">${esc(f.special||'')}</textarea></label>
     <div class="ctguide"><b>작성 방법</b> · 번호는 쓰지 마세요. 계약서에 (1), (2)가 자동으로 붙어요.
