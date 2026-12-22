@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.3';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.3","d":"2026-12-22","n":["광고비가 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 광고센터 광고 보고서를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","광고 탭·이번 달 광고비·추정이익의 광고비가 그 자료로 채워져요. 받기에 실패하면 종 알림으로 이유가 와요","계약서 출장·추가 작업 칸: 추가 작업 내용을 왼쪽, 추가 작업비를 오른쪽(출장 1일 단가 아래)으로 바꿨어요"]},
 {"v":"11.2","d":"2026-12-22","n":["계약서 출장·추가 작업 칸을 한 줄에 2칸씩 맞췄어요: 출장 일수·1일 단가 / 추가 작업비·추가 작업 내용","추가 작업 내용 예시: 백업 장비 대여, 복호화 지원 등"]},
 {"v":"11.1","d":"2026-12-22","n":["사업자등록증 자동 입력이 빨라졌어요: 사진은 작게 줄여서 보내고, 글자가 들어 있는 PDF는 서버를 거치지 않고 바로 읽어요","원본 사업자등록증 저장은 글자 읽기와 동시에 해서 기다리지 않아요","PDF 계약서 미리보기의 [직인 넣기]는 기본으로 꺼져 있어요. 직인이 필요할 때만 체크해요","계약서 [↺ 입력값 초기화]가 고객사 정보만이 아니라 입력 칸 전체(계약 정보·비용·특약 포함)를 처음 상태로 돌려요. 계약서 종류·회사는 그대로예요","[PDF 계약서 생성]을 누르면 자동 견적 표(기준 금액·서비스 비용·출장비·부가세·최종 금액)를 먼저 보여 줘요. 금액이 맞으면 [이 금액으로 PDF 생성]","추가 작업비 옆에 ‘추가 작업 내용’ 칸이 생겼어요. 적으면 계약서 3조 표에 ‘추가 작업비 (내용)’으로 들어가요","계약서 진행 상태: 법률·세무 검토를 없앴어요. 직원은 [관리자에게 승인 요청] → 관리자 [승인] 한 번이면 정식 PDF를 만들 수 있어요. 관리자는 지금처럼 바로 발행해요"]},
 {"v":"11.0","d":"2026-12-22","n":["계약서 3조 결제 비용 표: 출장·작업비 줄의 단가 칸에 1일 단가 대신 그 줄 전체 금액(일수 × 1일 단가)을 넣어요. 이제 모든 줄이 단가 + 부가세 = 총액으로 맞아요"]},
@@ -780,6 +781,49 @@ let BUSY_N=0,BUSY_IN=0;const BUSY_SKIP={bellPoll:1};
 ['confirm','prompt','alert'].forEach(k=>{const f=window[k];window[k]=function(){const r=f.apply(window,arguments);BUSY_IN=Date.now();return r}});
 function busyOn(fn){if(BUSY_SKIP[fn]||(!BUSY_N&&Date.now()-BUSY_IN>800))return null;BUSY_N++;document.documentElement.classList.add('busy');
   return ()=>setTimeout(()=>{if(--BUSY_N<=0){BUSY_N=0;document.documentElement.classList.remove('busy')}},50)}   /* 이어서 부르는 요청까지 한 번에 */
+/* 11.3: 'KD 윙 알림' 확장이 광고센터에서 직접 받은 광고 자료(adPull)로, 수집 프로그램 자료보다 최신 날짜를 채움.
+   광고 탭(일별·상품별), 일별·월별 광고비·광고매출, 추정이익(광고비 VAT 포함만큼 뺌), 요약지표를 같이 맞춤 */
+function adMerge(d,a){
+  try{
+    if(!d||!a||!Array.isArray(a.days)||!d.kpi)return d;
+    const k=d.kpi,last=String(k['광고 마지막 날짜']||''),V=1.1,r0=Math.round,N=v=>Number(v)||0;
+    const ext=a.days.filter(x=>x&&x.d>last&&x.d<=String(a.to||''));
+    if(!ext.length&&!(String(a.to||'')>last))return d;
+    const day={};(d.daily||[]).forEach(r=>{day[r['날짜']]=r});
+    const mon={};(d.monthly||[]).forEach(r=>{mon[r['월']]=r});
+    const now=new Date(),ym=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');
+    const thisM=ym(now),lastM=ym(new Date(now.getFullYear(),now.getMonth()-1,1));
+    const kd={};   // 월별 바뀐 양
+    const ad=(d.adDaily||[]).filter(r=>!(r['날짜']>last));
+    for(const x of ext){
+      const vat=r0(x.spend*V),row=day[x.d],m=x.d.slice(0,7);
+      const old=row?N(row['광고비']):0,oldS=row?N(row['광고매출']):0;
+      if(row){row['광고비']=vat;row['광고매출']=r0(x.sales);
+        if(typeof row['추정이익']==='number')row['추정이익']=r0(row['추정이익']-(vat-old));
+        if(typeof row['정산기준이익']==='number')row['정산기준이익']=r0(row['정산기준이익']-(vat-old));}
+      const q=kd[m]||(kd[m]={ad:0,raw:0,sales:0});q.ad+=vat-old;q.raw+=x.spend-old/V;q.sales+=x.sales-oldS;
+      const sales=row?N(row['매출액']):0;
+      if(x.spend||x.sales)ad.push({'날짜':x.d,'광고비(VAT별도)':r0(x.spend),'광고비(VAT포함)':vat,'광고매출(14일)':r0(x.sales),'ROAS':x.spend?Math.round(x.sales/x.spend*1e4)/1e4:'',
+        '노출수':r0(x.imp),'클릭수':r0(x.clk),'전체매출':sales,'광고매출비중':sales?Math.round(x.sales/sales*1e4)/1e4:''});
+    }
+    ad.sort((p,q)=>p['날짜']<q['날짜']?1:-1);d.adDaily=ad;
+    for(const m in kd){const r=mon[m],q=kd[m];if(!r)continue;r['광고비']=r0(N(r['광고비'])+q.ad);r['광고매출']=r0(N(r['광고매출'])+q.sales);
+      if(typeof r['추정이익']==='number')r['추정이익']=r0(r['추정이익']-q.ad);}
+    const t=kd[thisM]||{ad:0,raw:0,sales:0},l=kd[lastM]||{ad:0};
+    k['이번 달 광고비']=r0(N(k['이번 달 광고비'])+t.ad);k['지난 달 광고비']=r0(N(k['지난 달 광고비'])+l.ad);
+    k['이번 달 광고매출']=r0(N(k['이번 달 광고매출'])+t.sales);k['이번 달 광고비(VAT별도)']=r0(N(k['이번 달 광고비(VAT별도)'])+t.raw);
+    if(k['이번 달 추정이익']!==undefined&&k['이번 달 추정이익']!=='')k['이번 달 추정이익']=r0(N(k['이번 달 추정이익'])-t.ad);
+    k['광고 마지막 날짜']=a.to;k['광고 데이터 있음']=1;
+    if(Array.isArray(a.prods)&&a.prods.length){   // 상품별: 확장이 받은 최근 31일
+      const pm={};(d.products||[]).forEach(p=>{pm[String(p['옵션ID'])]=p});
+      d.adProducts=a.prods.map(p=>{const q=pm[p.vid]||{};return {'상품명':q['상품명']||p.name,'옵션명':q['옵션명']||'','옵션ID':Number(p.vid)||p.vid,'광고비(VAT별도)':r0(p.spend),'광고매출(14일)':r0(p.sales),
+        'ROAS':p.spend?Math.round(p.sales/p.spend*1e4)/1e4:'','클릭수':r0(p.clk),'광고판매수량':r0(p.qty),'전체매출':N(q['매출액'])}});
+    }
+    d.adExt={at:a.at||'',to:a.to};
+  }catch(e){console.warn('adMerge',e)}
+  return d;
+}
+function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null)]).then(([d,a])=>adMerge(d,a))}
 function call(fn, ...args){const off=busyOn(fn),p=call0(fn,...args);if(off)p.then(off,off);return p}
 function call0(fn, ...args){
   const done=(r,res,rej)=>{
@@ -1395,7 +1439,7 @@ function ctFormView(b,m){
       <label class="wide" id="ctFeeBox"${f.feeMode==='amt'?'':' hidden'}>${c.type==='pay'?'대행비':'서비스 비용'} (원) * <span class="muted" style="font-weight:400">계약서에 % 없이 이 금액 그대로 들어가요</span><input id="ct_fee" class="num" inputmode="numeric" value="${f.fee?won(f.fee):''}" placeholder="0"></label>
       <div class="ctlab wide" id="ctRateBox"${f.feeMode==='amt'?' hidden':''}>${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div></div>
       <div class="ctcard ctgrid3" data-t="출장·추가 작업">${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
-      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}${ctIn('extraMemo','추가 작업 내용 <span class="muted" style="font-weight:400">(계약서 표에 같이 들어가요)</span>',f.extraMemo||'',{wide:1,ph:'예: 백업 장비 대여, 복호화 지원 등'})}</div></div>`}
+      ${ctIn('extraMemo','추가 작업 내용 <span class="muted" style="font-weight:400">(계약서 표에 같이 들어가요)</span>',f.extraMemo||'',{wide:1,ph:'예: 백업 장비 대여, 복호화 지원 등'})}${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}</div></div>`}
     <h3>특약사항 <span class="muted" style="font-weight:400;font-size:12px">한 줄에 하나씩 · 계약서에 번호를 붙여 들어가요</span></h3>
     <label class="wide"><textarea id="ct_special" placeholder="예) 복호화 키 수령 후 3일 이내 원격 지원을 제공한다.">${esc(f.special||'')}</textarea></label>
     <div class="ctguide"><b>작성 방법</b> · 번호는 쓰지 마세요. 계약서에 (1), (2)가 자동으로 붙어요.
@@ -2965,7 +3009,7 @@ async function startApp(){
   else document.getElementById('main').innerHTML='<div class="loading"><div class="spin"></div>불러오는 중…</div>';
   // 2) 최신 데이터를 받아서 바뀌었으면 다시 그림
   try{
-    const fresh=await call('getData',TOKEN);
+    const fresh=await getDataX();
     const changed=!cached||JSON.stringify(fresh)!==JSON.stringify(cached);
     DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
     if(!cached||(changed&&!['costs','staff','warranty','contract'].includes(TAB))){buildNav();show(TAB,'replace');}
@@ -2979,14 +3023,14 @@ function autoRefresh(){
     if(document.hidden){if(ntfOn())bellPull();return}
     bellPull();
     if(document.querySelector('.modal'))return;
-    try{const fresh=await call('getData',TOKEN);if(JSON.stringify(fresh)===JSON.stringify(DATA))return;
+    try{const fresh=await getDataX();if(JSON.stringify(fresh)===JSON.stringify(DATA))return;
       DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
       if(['costs','staff','warranty','contract'].includes(TAB))return;
       const y=window.scrollY;buildNav();show(TAB,'replace');window.scrollTo(0,y);
     }catch(e){}
   },180000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&TOKEN&&Date.now()-(window.__arLast||0)>60000){window.__arLast=Date.now();bellPull();
-    call('getData',TOKEN).then(fresh=>{if(JSON.stringify(fresh)===JSON.stringify(DATA))return;DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
+    getDataX().then(fresh=>{if(JSON.stringify(fresh)===JSON.stringify(DATA))return;DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
       if(!['costs','staff','warranty','contract'].includes(TAB)){const y=window.scrollY;buildNav();show(TAB,'replace');window.scrollTo(0,y)}}).catch(()=>{})}});
 }
 /* 브라우저 뒤로가기 지원: 화면마다 주소 뒤에 #탭 을 붙여 기록 */
@@ -3023,7 +3067,7 @@ function show(t,mode){
   const adLast=(DATA.kpi||{})['광고 마지막 날짜']||'';
   const adOld=adLast&&(Date.now()-new Date(adLast+'T00:00:00+09:00').getTime())>8*864e5;
   const head=(DATA.status?`<div class="banner err">⚠️ ${esc(DATA.status)}</div>`:'')+
-    (adOld&&ME&&ME.role==='관리자'?`<div class="banner info">📢 광고 보고서가 ${esc(adLast)}까지만 들어와 있어요. 사무실 PC 크롬의 "광고·정산 자동 받기" 아이콘에 빨간 ! 가 있으면 광고센터에 다시 로그인해 주세요.</div>`:'')+
+    (adOld&&ME&&ME.role==='관리자'?`<div class="banner info">📢 광고 보고서가 ${esc(adLast)}까지만 들어와 있어요. 크롬 ‘KD 윙 알림’ 아이콘을 눌러 [광고 지금 받기]를 눌러 보세요 (Wing·광고센터 로그인 필요).</div>`:'')+
     `<div class="updrow"><p class="updated">마지막 업데이트: ${esc(DATA.updated||'-')}</p>${extBtn()}</div>`;
   ({home:renderHome,sales:renderSales,products:renderProducts,returns:renderReturns,
     stock:renderStock,settle:renderSettle,ads:renderAds,costs:renderCosts,warranty:renderWarranty,contract:renderContract,staff:renderStaff})[t](m,head);
@@ -3357,7 +3401,7 @@ function renderAds(m,head){
   <div class="card"><h3>상품별 광고 성과 <span class="muted">최근 30일 · ROAS 낮은 순으로 보기 가능</span></h3>
     <div class="toolbar"><span class="seg" id="segA"><button data-s="spend" class="on">광고비 많은 순</button><button data-s="roas">ROAS 낮은 순</button></span></div>
     <div class="tbl-wrap" id="adT"></div></div>
-  <p class="muted">※ 쿠팡 광고센터 [매출 성장 광고 보고서]를 일별·상품 단위로 받아 바탕화면 "쿠팡" 폴더에 넣으면 반영돼요. 광고매출은 클릭 후 14일 안에 생긴 구매 기준이라 최근 며칠은 조금씩 늘어나요.</p>`;
+  <p class="muted">※ 크롬 ‘KD 윙 알림’ 확장이 매일 아침 쿠팡 광고센터 [매출 성장 광고 보고서](일별·상품)를 받아 반영해요${DATA.adExt?' (마지막: '+esc(DATA.adExt.to)+'까지)':''}. 광고매출은 클릭 후 14일 안에 생긴 구매 기준이라 최근 며칠은 조금씩 늘어나요.</p>`;
   const dd=daily.slice(0,60).reverse();
   charts.ad=new Chart(document.getElementById('cAd'),{type:'bar',data:{labels:dd.map(r=>String(r['날짜']).slice(5)),datasets:[
     {type:'line',label:'광고매출',data:dd.map(r=>r['광고매출(14일)']),borderColor:'#2563eb',backgroundColor:'#2563eb',tension:.3,pointRadius:0,yAxisID:'y'},
@@ -4558,7 +4602,7 @@ async function refreshData(){
   if(!TOKEN)return;
   toast('최신 자료를 받는 중…');
   try{
-    const fresh=await call('getData',TOKEN);
+    const fresh=await getDataX();
     const same=JSON.stringify(fresh)===JSON.stringify(DATA);
     DATA=fresh;try{store.set('cd_data',JSON.stringify(fresh))}catch(e){}
     const y=window.scrollY;buildNav();show(TAB,'replace');window.scrollTo(0,y);
