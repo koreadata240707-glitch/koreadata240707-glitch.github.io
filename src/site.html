@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='10.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.0","d":"2026-12-22","n":["계약서 3조 결제 비용 표: 출장·작업비 줄의 단가 칸에 1일 단가 대신 그 줄 전체 금액(일수 × 1일 단가)을 넣어요. 이제 모든 줄이 단가 + 부가세 = 총액으로 맞아요"]},
 {"v":"10.9","d":"2026-12-21","n":["계약서: 사건 폴더를 자동으로 만들지 않고, [PDF 계약서 생성] 때 '새 사건 폴더 만들기' 또는 '기존 사건에 연결'을 골라요 (이름이 조금 달라 같은 회사 사건이 2개 생기던 문제)","계약서 화면 📁 줄의 [사건 폴더 고르기]로 미리 골라 둘 수도 있어요. 비슷한 이름의 사건을 맨 위에 보여 줘요","사업자등록증 자동 입력 때도 사건을 새로 만들지 않아요 (같은 고객사 사건이 있으면 거기에 넣어요)"]},
 {"v":"10.8","d":"2026-12-18","n":["직원 관리: [비밀번호 초기화] 자리에 [정보 수정] 버튼 — 이름·구글 메일 고치기와 비밀번호 초기화를 한 창에서 해요","직원 관리 표를 한 줄에 들어가게 줄이고 ◀ ▶ 버튼을 없앴어요","사건 자료함: 다른 사람이 구글 드라이브에 직접 올린 파일도 [×]로 지울 수 있어요 (사건에서 빠지고 '_대시보드에서 지운 파일' 폴더로 옮겨져요)"]},
 {"v":"10.7","d":"2026-12-18","n":["회원가입할 때 구글 메일을 꼭 넣어야 해요","직원 관리에서 구글 메일을 넣고 고칠 수 있어요","오른쪽 위 [내 정보]에서 각자 이름·구글 메일을 고칠 수 있어요 (비밀번호 변경도 여기 있어요)","관리자가 되면 그 구글 메일로 드라이브 폴더(복구 프로젝트·우리 회사 자료)가 자동으로 열리고, 직원으로 내리거나 사용 중지하면 빠져요"]},
@@ -1035,7 +1036,7 @@ function ctFill(col,c,vals,k,opt){
   const tb=col.querySelector('table[data-ct=pay]');
   if(tb){const it=tb.querySelector('tr[data-row=item]'),sum=tb.querySelector('tr[data-row=sum]');
     if(it&&sum){k.lines.forEach(l=>{const r=it.cloneNode(true);r.removeAttribute('data-row');const td=[...r.cells];
-        [l.name,l.qty,won(l.unit),won(l.vat),won(l.total)].forEach((x,i)=>td[i]&&ctCellSet(td[i],x));sum.before(r);});
+        [l.name,l.qty,won(l.amt),won(l.vat),won(l.total)].forEach((x,i)=>td[i]&&ctCellSet(td[i],x));sum.before(r);});
       it.remove();const sc=[...sum.cells];const tail=[won(k.supply),won(k.vat),won(k.total)];
       for(let i=0;i<3;i++){const td=sc[sc.length-3+i];if(td)ctCellSet(td,tail[i]);}
       sum.setAttribute('data-sum',k.total);}
