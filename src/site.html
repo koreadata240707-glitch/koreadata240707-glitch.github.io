@@ -241,7 +241,7 @@ input.wdempty:not(:focus)::-webkit-datetime-edit{color:transparent}
 .ctform .ctrow.ctcost{display:flex;flex-direction:column;align-items:stretch;gap:10px}
 .ctform .ctcost>.ctbtc,.ctform .ctcost>.ctcard{flex:none;width:100%;max-width:100%;margin:0;box-sizing:border-box;border-radius:12px;padding:10px 14px 12px}
 .ctcard{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;border:1px solid #e2e8f0;background:#f8fafc}
-.ctcard.fee{border-color:#c7d2fe;background:#eef2ff}
+.ctcard.fee{border-color:#c7d2fe;background:#eef2ff}.ctcard label.wide{flex:1 1 100%}.ctcard label.wide input{width:100%;box-sizing:border-box}
 .ctform .ctcost>.ctbtc{border-color:#fcd34d;background:#fffbeb}
 .ctform .ctcost>.ctbtc::before,.ctcard::before{content:attr(data-t);display:block;flex:0 0 100%;font-size:12px;font-weight:800;letter-spacing:-.2px;margin-bottom:6px;color:#475569}
 .ctform .ctcost>.ctbtc::before{content:'해커비 시세 (빗썸)';color:#b45309}.ctcard.fee::before{color:#4338ca}
@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.1","d":"2026-12-22","n":["사업자등록증 자동 입력이 빨라졌어요: 사진은 작게 줄여서 보내고, 글자가 들어 있는 PDF는 서버를 거치지 않고 바로 읽어요","원본 사업자등록증 저장은 글자 읽기와 동시에 해서 기다리지 않아요","PDF 계약서 미리보기의 [직인 넣기]는 기본으로 꺼져 있어요. 직인이 필요할 때만 체크해요","계약서 [↺ 입력값 초기화]가 고객사 정보만이 아니라 입력 칸 전체(계약 정보·비용·특약 포함)를 처음 상태로 돌려요. 계약서 종류·회사는 그대로예요","[PDF 계약서 생성]을 누르면 자동 견적 표(기준 금액·서비스 비용·출장비·부가세·최종 금액)를 먼저 보여 줘요. 금액이 맞으면 [이 금액으로 PDF 생성]","추가 작업비 옆에 ‘추가 작업 내용’ 칸이 생겼어요. 적으면 계약서 3조 표에 ‘추가 작업비 (내용)’으로 들어가요","계약서 진행 상태: 법률·세무 검토를 없앴어요. 직원은 [관리자에게 승인 요청] → 관리자 [승인] 한 번이면 정식 PDF를 만들 수 있어요. 관리자는 지금처럼 바로 발행해요"]},
 {"v":"11.0","d":"2026-12-22","n":["계약서 3조 결제 비용 표: 출장·작업비 줄의 단가 칸에 1일 단가 대신 그 줄 전체 금액(일수 × 1일 단가)을 넣어요. 이제 모든 줄이 단가 + 부가세 = 총액으로 맞아요"]},
 {"v":"10.9","d":"2026-12-21","n":["계약서: 사건 폴더를 자동으로 만들지 않고, [PDF 계약서 생성] 때 '새 사건 폴더 만들기' 또는 '기존 사건에 연결'을 골라요 (이름이 조금 달라 같은 회사 사건이 2개 생기던 문제)","계약서 화면 📁 줄의 [사건 폴더 고르기]로 미리 골라 둘 수도 있어요. 비슷한 이름의 사건을 맨 위에 보여 줘요","사업자등록증 자동 입력 때도 사건을 새로 만들지 않아요 (같은 고객사 사건이 있으면 거기에 넣어요)"]},
 {"v":"10.8","d":"2026-12-18","n":["직원 관리: [비밀번호 초기화] 자리에 [정보 수정] 버튼 — 이름·구글 메일 고치기와 비밀번호 초기화를 한 창에서 해요","직원 관리 표를 한 줄에 들어가게 줄이고 ◀ ▶ 버튼을 없앴어요","사건 자료함: 다른 사람이 구글 드라이브에 직접 올린 파일도 [×]로 지울 수 있어요 (사건에서 빠지고 '_대시보드에서 지운 파일' 폴더로 옮겨져요)"]},
@@ -980,10 +981,11 @@ function ctCalc(f){
   const lines=[{k:'base',name:pay?'해커비':'기준 금액',qty:bt&&f.btcQty!=='1'?btc+' BTC':'1',unit:base,amt:base,basis:bt?`${btc} BTC × ${won(bp)}원`:'기준 금액'},
     {k:'svc',name:pay?'결제대행수수료':'서비스 비용',qty:fa?'1':rate+'%',unit:svc,amt:svc,basis:fa?(pay?'대행비':'서비스 비용'):`기준 금액 × ${rate}%`}];
   if(trip)lines.push({k:'trip',name:'출장·작업비',qty:'최소 '+days+'일',unit:unit,amt:trip,basis:`${days}일 × ${won(unit)}원`});
-  if(extra)lines.push({k:'extra',name:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:'추가 작업'});
+  const xm=String(f.extraMemo||'').trim();   // 11.1: 추가 작업 내용
+  if(extra)lines.push({k:'extra',name:xm?`추가 작업비 (${xm})`:'추가 작업비',qty:'1',unit:extra,amt:extra,basis:xm||'추가 작업'});
   lines.forEach(l=>{l.vat=Math.round(l.amt/10);l.total=l.amt+l.vat});
   const supply=lines.reduce((s,l)=>s+l.amt,0),vat=lines.reduce((s,l)=>s+l.vat,0);
-  return {base,rate,fa,svc,days,unit,trip,extra,lines,supply,vat,total:supply+vat,btc:bt?{btc,price:bp,at:String(f.btcAt||''),base,calc:Math.round(ctBtcNum(f.btc)*bp)}:null};
+  return {base,rate,fa,svc,days,unit,trip,extra,extraMemo:xm,lines,supply,vat,total:supply+vat,btc:bt?{btc,price:bp,at:String(f.btcAt||''),base,calc:Math.round(ctBtcNum(f.btc)*bp)}:null};
 }
 function ctKDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''}
 function ctToday(){const d=new Date(Date.now()+9*3600e3);return d.toISOString().slice(0,10)}
@@ -1392,7 +1394,7 @@ function ctFormView(b,m){
       <label class="wide" id="ctFeeBox"${f.feeMode==='amt'?'':' hidden'}>${c.type==='pay'?'대행비':'서비스 비용'} (원) * <span class="muted" style="font-weight:400">계약서에 % 없이 이 금액 그대로 들어가요</span><input id="ct_fee" class="num" inputmode="numeric" value="${f.fee?won(f.fee):''}" placeholder="0"></label>
       <div class="ctlab wide" id="ctRateBox"${f.feeMode==='amt'?' hidden':''}>${ind?'수수료율':'적용 요율'} <span class="ctrhint" id="ctRateHint"></span><div class="ctrates" id="ctRates">${(ind?CT_RATES_IND:CT_RATES).map(r=>`<button type="button" data-r="${r}" class="${Number(f.rate)===r?'on':''}">${r}%</button>`).join('')}<span class="ctrin">직접 <input id="ct_rate" inputmode="decimal" value="${esc(f.rate)}">%</span></div></div></div>
       <div class="ctcard" data-t="출장·추가 작업">${ctIn('tripDays','출장 일수',f.tripDays,{num:1,ph:'0'})}${ctIn('tripUnit','출장 1일 단가 (원)',f.tripUnit?won(f.tripUnit):'',{num:1,ph:'0'})}
-      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}</div></div>`}
+      ${ctIn('extra','추가 작업비 (원)',f.extra?won(f.extra):'',{num:1,ph:'0'})}${ctIn('extraMemo','추가 작업 내용 <span class="muted" style="font-weight:400">(계약서 표에 같이 들어가요)</span>',f.extraMemo||'',{wide:1,ph:'예: 서버 재구축, 백업 장비 설정'})}</div></div>`}
     <h3>특약사항 <span class="muted" style="font-weight:400;font-size:12px">한 줄에 하나씩 · 계약서에 번호를 붙여 들어가요</span></h3>
     <label class="wide"><textarea id="ct_special" placeholder="예) 복호화 키 수령 후 3일 이내 원격 지원을 제공한다.">${esc(f.special||'')}</textarea></label>
     <div class="ctguide"><b>작성 방법</b> · 번호는 쓰지 마세요. 계약서에 (1), (2)가 자동으로 붙어요.
@@ -1423,7 +1425,7 @@ function ctFormView(b,m){
         <b style="display:block;margin-top:10px">기록</b><div class="ctlog">${(c.log||[]).slice().reverse().map(l=>`<div>${esc(l.at)} · ${esc(l.by)} · ${esc(l.action)}${l.memo?' — '+esc(l.memo):''}</div>`).join('')||'-'}</div></div>`:''}
     </div></div>`;
   const read=()=>{const g=id=>{const e=$('ct_'+id);return e?e.value:undefined};
-    ['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email','date','recDate','ndaFrom','ndaTo','our_mgr','our_tel','our_email','special','caseName'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=v});
+    ['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email','date','recDate','ndaFrom','ndaTo','our_mgr','our_tel','our_email','special','caseName','extraMemo'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=v});
     ['base','tripDays','tripUnit','extra','fee'].forEach(x=>{const v=g(x);if(v!==undefined)f[x]=ctInt(v)||''});
     if(c.type==='pay'&&$('ct_btc')){f.btc=ctBtcStr(g('btc'));f.btcPrice=ctInt(g('btcPrice'))||'';f.btcAt=g('btcDay')?g('btcDay')+' '+g('btcHour'):'';if(g('btcUp'))f.btcUp=Number(g('btcUp'));if(g('btcQty')==='1')f.btcQty='1';else delete f.btcQty;
       /* BTC·시세가 바뀔 때만 기준 금액을 다시 채움. 그 뒤 기준 금액은 직접 고칠 수 있음 */
@@ -1439,14 +1441,7 @@ function ctFormView(b,m){
   const drawCalc=()=>{read();syncRate();const el=$('ctCalc');
     if(nda){el.innerHTML='<b>비용</b><p class="muted" style="font-size:13px;line-height:1.6;margin:6px 0 0">비밀유지계약서에는 금액이 들어가지 않아요.</p>';return;}
     const k=ctCalc(f);
-    el.innerHTML=`<b>자동 견적</b><table style="margin-top:6px">
-      <tr><td>기준 금액</td><td>${won(k.base)}</td></tr>
-      <tr><td>서비스 비용 <span class="muted">${k.fa?'금액':k.rate+'%'}</span></td><td>${won(k.svc)}</td></tr>
-      <tr><td>출장·작업비 <span class="muted">${k.days}일 × ${won(k.unit)}</span></td><td>${won(k.trip)}</td></tr>
-      <tr><td>추가 작업비</td><td>${won(k.extra)}</td></tr>
-      <tr><td><b>공급가액</b></td><td>${won(k.supply)}</td></tr>
-      <tr><td>부가세 <span class="muted">10%</span></td><td>${won(k.vat)}</td></tr>
-      <tr class="tot"><td>최종 계약 금액</td><td>${won(k.total)}원</td></tr></table>`;if(ind)ctTaxDraw(f,k);};
+    el.innerHTML=`<b>자동 견적</b>${ctQuoteHtml(k)}`;if(ind)ctTaxDraw(f,k);};
   drawCalc();ctApprView(c,m);
   const form=$('ctForm');
   if(lock)form.querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true);
@@ -1496,7 +1491,8 @@ function ctFormView(b,m){
   const nw=$('ctBtcNow');if(nw)nw.onclick=e=>{e.preventDefault();if(lock||!bl)return;const k=new Date(Date.now()+9*3600e3);
     $('ct_btcDay').value=k.toISOString().slice(0,10);$('ct_btcHour').value=String(k.getUTCHours());bl.onclick()};
   const ck0=$('ctBtcChk');if(ck0)ck0.onclick=e=>{e.preventDefault();const sx=$('ctBtcSrc');if(sx)sx.hidden=!sx.hidden};
-  const bc=$('ctBizClr');if(bc)bc.onclick=()=>{if(lock||!confirm('고객사(갑) 정보 칸을 모두 비울까요? (계약 정보·비용은 그대로)'))return;['cname','bizno','ceo','rep','addr','biztype','bizitem','mgr','tel','email'].forEach(k=>{f[k]='';const e=$('ct_'+k);if(e){e.value='';e.classList.remove('ctfilled')}});delete f.bizFid;delete f.bizName;const bh=$('ctBizHas');if(bh)bh.hidden=true;drawCalc();toast('고객사 정보를 비웠어요')};
+  const bc=$('ctBizClr');if(bc)bc.onclick=()=>{if(lock||!confirm('입력한 내용을 모두 지우고 처음 상태로 돌릴까요? (계약서 종류·회사는 그대로, 저장해야 반영돼요)'))return;
+    const nb=ctBlank().f;nb.type=c.type;nb.company=c.company;Object.keys(f).forEach(k=>delete f[k]);Object.assign(f,nb);ctFormView(b,m);toast('입력값을 모두 처음 상태로 돌렸어요')};   // 11.1: 고객사 정보만이 아니라 전체
   $('ctSave').onclick=()=>ctSaveNow(b,m);
   $('ctPrev').onclick=()=>{read();ctPreview(c,'view')};
   $('ctPdf').onclick=()=>{read();ctPreview(c,'pdf')};
@@ -1513,13 +1509,13 @@ function ctFormView(b,m){
 function ctApprView(c,m){
   const el=$('ctAppr');if(!el)return;const a=c.approval||{};
   const who=x=>x?`<span class="ctok">✓</span> ${esc(x.by)} <span class="muted">${esc(x.at)}</span>`:'<span class="muted">대기</span>';
-  let html=`<div class="ctchk"><div>법률 검토: ${who(a.legal)}</div><div>세무 검토: ${who(a.tax)}</div><div>발행 승인: ${who(a.approved)}</div></div>`;
+  let html=`<div class="ctchk"><div>관리자 승인: ${who(a.approved)}</div></div>`;
   const act=[];
-  if(!c.id)html+='<div class="muted" style="font-size:12px;margin-top:6px">먼저 저장해야 검토를 요청할 수 있어요. 승인 전 PDF에는 "검토용 초안" 표시가 들어가고 직인이 빠져요.</div>';
-  else if(c.status==='작성중')act.push(['request','검토 요청']);
-  else if(c.status==='검토요청'){if(!a.legal)act.push(['legal','법률 검토 완료']);if(!a.tax)act.push(['tax','세무 검토 완료']);if(a.legal&&a.tax&&ctAdm())act.push(['approve','발행 승인']);if(ctAdm())act.push(['reject','반려(다시 작성)']);}
+  if(!c.id)html+='<div class="muted" style="font-size:12px;margin-top:6px">먼저 저장해야 승인을 요청할 수 있어요. 관리자 승인 전 PDF에는 "검토용 초안" 표시가 들어가고 직인이 빠져요.</div>';
+  else if(c.status==='작성중'&&!ctAdm())act.push(['request','관리자에게 승인 요청']);
+  else if(c.status==='검토요청'){if(ctAdm())act.push(['approve','승인']);else html+='<div class="muted" style="font-size:12px;margin-top:6px">관리자 승인을 기다리는 중이에요. 승인되면 [PDF 계약서 생성]으로 정식 PDF(직인 포함)를 만들 수 있어요.</div>';if(ctAdm())act.push(['reject','반려(다시 작성)']);}
   if(c.id&&!['체결','취소'].includes(c.status))act.push(['cancel','계약 취소']);
-  if(ctDirect(c))html+='<div class="muted" style="font-size:12px;margin-top:6px">관리자는 검토 없이 [PDF 계약서 생성]을 누르면 바로 정식 PDF(직인 포함)로 발행돼요.</div>';
+  if(ctDirect(c))html+='<div class="muted" style="font-size:12px;margin-top:6px">관리자는 승인 없이 [PDF 계약서 생성]을 누르면 바로 정식 PDF로 발행돼요.</div>';
   if(c.id&&c.status==='취소'){act.push(['reopen','다시 작성']);act.push(['delete','계약서 지우기'])}   // 지우기는 취소된 계약서만
   html+=act.length?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${act.map(([k,l])=>`<button class="btn ${k==='approve'?'':'sec'}" style="padding:6px 10px;font-size:12.5px${k==='delete'?';color:#b91c1c':''}" data-ca="${k}">${l}</button>`).join('')}</div>`:'';
   if(c.id&&c.status==='취소')html+='<div class="muted" style="font-size:12px;margin-top:6px">취소된 계약서만 지울 수 있어요. 지우면 계약 이력에서 사라지고, PDF·서명본과 1. 사건 자료함 '+ctCaseSlot(c)+' 칸의 사본은 드라이브 휴지통으로 가요 (30일 안에 되살릴 수 있어요).</div>';
@@ -1573,23 +1569,48 @@ async function ctPdfPng(file){   // 8.9
   await pg.render({canvasContext:cx,viewport:vp}).promise;
   return await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('그림 변환 실패')),'image/png'));
 }
+/* 11.1: 사진은 긴 쪽 2000px JPEG로 줄여서 글자 읽기에 보냄 (원본은 따로 저장) */
+async function ctShrink(blob){
+  try{const bmp=await createImageBitmap(blob),sc=Math.min(1,2000/Math.max(bmp.width,bmp.height));
+    if(sc>=1&&blob.size<1.5e6&&/jpe?g|png/.test(blob.type))return blob;
+    const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*sc);cv.height=Math.round(bmp.height*sc);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);
+    const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.88));return b&&b.size<blob.size?b:blob}catch(e){return blob}}
+/* 11.1: 글자가 들어 있는 PDF는 화면에서 바로 읽음 (1~2쪽, 같은 줄끼리 모아 위→아래) */
+async function ctPdfText(file){
+  const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib)await ctScript(V+'pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;let out='';
+  for(let p=1;p<=Math.min(2,pdf.numPages);p++){const tc=await (await pdf.getPage(p)).getTextContent(),rows=[];
+    tc.items.forEach(it=>{const s=String(it.str||'');if(!s)return;const y=it.transform[5],x=it.transform[4];
+      let r=rows.find(q=>Math.abs(q.y-y)<3);if(!r){r={y,it:[]};rows.push(r)}r.it.push({x,w:it.width||0,h:Math.abs(it.transform[0])||10,s})});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{let line='',end=null;   // 글자 조각을 그대로 이어 붙이고, 사이가 벌어진 곳만 한 칸 띄움
+      r.it.sort((a,b)=>a.x-b.x).forEach(q=>{if(end!==null&&q.x-end>q.h*0.3&&!/\s$/.test(line)&&!/^\s/.test(q.s))line+=' ';line+=q.s;end=q.x+q.w});
+      out+=line.replace(/\s+/g,' ').trim()+'\n'})}
+  return out}
 async function ctBizRead(file,f,lock,redraw){
   if(!file||lock)return;if(file.size>10*1024*1024){toast('10MB 이하 파일만 읽을 수 있어요');return}
   const mime=file.type||(/\.pdf$/i.test(file.name)?'application/pdf':'');
   if(!/^(image\/(png|jpe?g|gif|bmp|webp)|application\/pdf)$/.test(mime)){toast('JPG·PNG 사진이나 PDF만 읽을 수 있어요');return}
   const lab=$('ctBizLab'),sp=lab&&lab.querySelector('span'),old=sp&&sp.textContent;if(sp)sp.textContent='읽는 중…';if(lab)lab.classList.add('busy');
-  try{const r=await call('ctOcr',TOKEN,mime,await ctB64(file),file.name);let got=ctParseBiz(r.text||'');
-    if(mime==='application/pdf'&&!got.bizno){   // 8.9: 안 글자가 깨진 PDF → 1쪽을 그림으로 바꿔 다시 읽기 (원본 사본은 첫 번째 것만)
-      try{if(sp)sp.textContent='다시 읽는 중…';const r2=await call('ctOcr',TOKEN,'image/png',await ctB64(await ctPdfPng(file)),file.name,true);
-        const g2=ctParseBiz(r2.text||'');if(Object.keys(g2).length>Object.keys(got).length)got=g2}catch(e){}}
+  /* 11.1: 원본 저장(ctKeepBiz, 서버 v66)은 글자 읽기와 동시에 */
+  const keepP=ctB64(file).then(b=>call('ctKeepBiz',TOKEN,mime,b,file.name)).catch(e=>({err:e.message}));
+  try{let got={};
+    if(mime==='application/pdf'){try{got=ctParseBiz(await ctPdfText(file))}catch(e){got={}}
+      if(!(got.bizno&&got.cname&&got.ceo)){if(sp)sp.textContent='그림으로 읽는 중…';   // 글자가 없거나 깨진 PDF → 1쪽을 그림으로 한 번만 읽기
+        const pb=await ctShrink(await ctPdfPng(file)),r2=await call('ctOcr',TOKEN,pb.type||'image/png',await ctB64(pb),file.name,true);const g2=ctParseBiz(r2.text||'');
+        if(Object.keys(g2).length>Object.keys(got).length)got=g2}}
+    else{const sb=await ctShrink(file),r1=await call('ctOcr',TOKEN,sb.type||mime,await ctB64(sb),file.name,true);got=ctParseBiz(r1.text||'')}
     const keys=Object.keys(got);
     if(!keys.length){toast('글자를 못 읽었어요. 더 선명한 사진으로 다시 올리거나 직접 입력해 주세요.');return}
     const cur=k=>{const e=$('ct_'+k);return String(e?e.value:f[k]||'').trim()};
     const diff=keys.filter(k=>cur(k)&&cur(k)!==got[k]);
     if(diff.length&&!confirm(`이미 입력된 ${diff.map(k=>CT_FL[k]).join(', ')}을(를) 사업자등록증 내용으로 바꿀까요?`))return;
     keys.forEach(k=>{f[k]=got[k];const e=$('ct_'+k);if(e){e.value=got[k];e.classList.add('ctfilled')}});
-    if(r.fid){f.bizFid=r.fid;f.bizName=file.name;const bh=$('ctBizHas');if(bh)bh.hidden=false}
     redraw();const msg=`${keys.length}칸을 채웠어요. 노란 칸이 맞는지 확인해 주세요.`;toast(msg);
+    if(sp)sp.textContent='원본 저장 중…';const r=await keepP;if(r&&r.err)toast('사업자등록증 원본은 저장하지 못했어요: '+r.err);   // 11.1: 칸은 먼저 채우고 원본 저장은 뒤에
+    if(r&&r.fid){f.bizFid=r.fid;f.bizName=file.name;const bh=$('ctBizHas');if(bh)bh.hidden=false}
     const cn=String(f.cname||'').trim();   // 8.5: 1. 사건 자료함에 이 고객사 사건을 만들거나 찾아 사업자등록증을 '0. 거래처정보' 칸에
     if(r.fid&&cn&&f.sec!=='ind'){if(sp)sp.textContent='사건 폴더 찾는 중…';
       try{const k=await call('rsBizCase',TOKEN,cn,r.fid);CS=null;
@@ -1607,11 +1628,30 @@ async function ctUploadSigned(c,file,b,m){
     Object.assign(c,r.contract);ctSyncList(r.contract);toast('서명본을 올리고 체결로 바꿨어요');ctFormView(b,m)}catch(e){toast(e.message)}
 }
 /* 미리보기 · PDF · 인쇄 */
+/* 11.1: 자동 견적 표 (계약서 화면 카드 · PDF 생성 전 확인 팝업 같이 씀) */
+function ctQuoteHtml(k){return `<table style="margin-top:6px">
+      <tr><td>기준 금액</td><td>${won(k.base)}</td></tr>
+      <tr><td>서비스 비용 <span class="muted">${k.fa?'금액':k.rate+'%'}</span></td><td>${won(k.svc)}</td></tr>
+      <tr><td>출장·작업비 <span class="muted">${k.days}일 × ${won(k.unit)}</span></td><td>${won(k.trip)}</td></tr>
+      <tr><td>추가 작업비${k.extraMemo?` <span class="muted">${esc(k.extraMemo)}</span>`:''}</td><td>${won(k.extra)}</td></tr>
+      <tr><td><b>공급가액</b></td><td>${won(k.supply)}</td></tr>
+      <tr><td>부가세 <span class="muted">10%</span></td><td>${won(k.vat)}</td></tr>
+      <tr class="tot"><td>최종 계약 금액</td><td>${won(k.total)}원</td></tr></table>`}
+function ctQuoteAsk(c){return new Promise(res=>{   // 11.1: [PDF 계약서 생성] 전에 금액 확인. 만들면 true
+  const k=ctCalc(c.f),m=document.createElement('div');m.className='modal';m.style.zIndex='90';
+  m.innerHTML=`<div class="login-card ctcalc" style="text-align:left;max-width:420px">
+    <h1 style="font-size:18px;margin-bottom:4px">📋 이 금액으로 계약서를 만들까요?</h1>
+    <p style="margin:0 0 6px;font-size:13.5px">${esc(ctIsInd(c)?(ctCase(c.f.caseName)||''):(c.f.cname||''))} · ${esc(CT_TYPES[c.type]||'')}</p>
+    ${ctQuoteHtml(k)}
+    <button class="btn fld-btn" data-k="ok" style="margin-top:14px">이 금액으로 PDF 생성</button>
+    <button class="btn sec fld-btn" data-k="no" style="margin-top:8px">취소 (돌아가서 고치기)</button></div>`;
+  document.body.appendChild(m);const q=k=>m.querySelector(`[data-k="${k}"]`);
+  q('ok').onclick=()=>{m.remove();res(true)};q('no').onclick=()=>{m.remove();res(false)};q('ok').focus()})}
 async function ctPreview(c,mode,readonly){
   const direct=!readonly&&(ctDirect(c)||(!c.id&&ctAdm()&&['작성중','검토요청'].includes(c.status||'작성중'))),final=ctIsFinal(c)||direct;   // 저장 전이라도 관리자면 저장한 것처럼 바로 발행
   const ov=document.createElement('div');ov.className='ctmodal';
   ov.innerHTML=`<div class="ctmbar"><b>${esc(CT_TYPES[c.type])} · ${esc(ctIsInd(c)?(ctCase(c.f.caseName)||'건명 미입력'):(c.f.cname||'고객사 미입력'))} ${final?'':'<span class="ctst" style="background:#dc2626;margin-left:6px">검토용 초안</span>'}</b>
-    ${final&&CT.seals[ctSealKey(c)]?'<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ctSeal" checked> 직인 넣기</label>':''}
+    ${final&&CT.seals[ctSealKey(c)]?'<label style="font-size:13px;display:flex;gap:4px;align-items:center"><input type="checkbox" id="ctSeal"> 직인 넣기</label>':''}
     <button class="btn ct-2line" id="ctMPdf" style="background:#0f766e">${final?'PDF 계약서 생성':'초안 PDF 만들기'}<small class="ct-sub">${ctDrvSub(c)}</small></button><button class="btn sec" id="ctMPrint">인쇄</button><button class="btn sec" id="ctMClose">닫기</button></div>
     <div class="ctmbody"><div class="ctpages" id="ctPages"><div class="loading" style="color:#fff"><div class="spin"></div>페이지 만드는 중…</div></div><div class="ctcheck" id="ctChecks"></div></div>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';
@@ -1637,6 +1677,7 @@ async function ctPreview(c,mode,readonly){
   $('ctMPdf').onclick=async()=>{
     if(!built)return;const bad=built.checks.filter(x=>!x.ok);
     if(bad.length&&!confirm('검증에서 문제가 있어요:\n- '+bad.map(x=>x.msg).join('\n- ')+'\n\n그래도 PDF를 만들까요?'))return;
+    if(final&&!readonly&&c.type!=='nda'&&!await ctQuoteAsk(c))return;   // 11.1: 정식 PDF 전에 견적 확인
     const btn=$('ctMPdf');btn.disabled=true;btn.textContent='PDF 만드는 중…';
     try{
       let saved=false;
