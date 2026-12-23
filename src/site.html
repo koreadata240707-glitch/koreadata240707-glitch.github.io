@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.6';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.6","d":"2026-12-23","n":["매출·정산을 Wing 정산 리포트 원본으로 바로잡아요: 사무실 자료가 겹쳐 들어가 6월 매출이 두세 배로 보이던 것(2,555만 → Wing 판매분석과 같은 1,086만 기준) 등","크롬 ‘KD 윙 알림’이 2월부터 모든 주의 정산 리포트를 받아 오고, 사무실 자료와 다른 날·주만 리포트 숫자로 바꿔요 (맞는 날은 그대로)","날짜별 매출·판매수량·원가·추정이익, 옵션별 매출, 월 합계, 주별 정산, 물류비, 월별/연도별 결산이 같이 바뀌어요"]},
 {"v":"11.5","d":"2026-12-23","n":["반품·정산이 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 Wing 정산 리포트(판매수수료·입출고비/배송비)를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","12-11 이후 ‘예상’으로만 보이던 날짜별 취소·반품이 실제 숫자로 바뀌고, 반품 목록·주별 정산·물류비·월별/연도별 결산에도 들어가요","월별 결산: 고른 달부터 그 전 달까지 모두 보여요. 표가 넓으면 [◀]·[오른쪽 ▶]로 옆으로 옮겨요","연도별 결산: 2026년·2027년처럼 해마다 한 칸씩만 보여요 (달 칸 없음)","결산 엑셀(CSV): 항목 이름이 엑셀에서 깨지던 것(= 이익 등이 수식으로 읽힘) 고침","월별·연도별 결산 표: 항목과 숫자 사이 빈칸을 없애고, 설명을 제목 옆 괄호로 옮겨 세로로 짧아졌어요"]},
 {"v":"11.4","d":"2026-12-23","n":["정산 탭에 작은 탭 [월별 결산]·[연도별 결산] 추가: 달마다 매출 → 취소·반품 → 판매수수료 → 쿠팡 정산금 → 물류비(입출고·배송) → 광고비 → 상품 원가 → 이익을 한 표로 봐요 (기존 화면은 [주별 정산] 탭에 그대로). 월별 결산은 기준 월을, 연도별 결산은 연도를 골라서 봐요","말일까지 정산이 들어온 달은 ‘확정’, 아직 들어오는 달은 ‘진행 중’(회색)으로 보여요. 원가가 빈 상품이 있으면 알려 주고, 표를 엑셀(CSV)로 받을 수 있어요"]},
 {"v":"11.3","d":"2026-12-22","n":["광고비가 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 광고센터 광고 보고서를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","광고 탭·이번 달 광고비·추정이익의 광고비가 그 자료로 채워져요. 받기에 실패하면 종 알림으로 이유가 와요","계약서 출장·추가 작업 칸: 추가 작업 내용을 왼쪽, 추가 작업비를 오른쪽(출장 1일 단가 아래)으로 바꿨어요"]},
@@ -825,70 +826,123 @@ function adMerge(d,a){
   }catch(e){console.warn('adMerge',e)}
   return d;
 }
-/* 11.5: 'KD 윙 알림'이 보낸 Wing 정산 리포트(settlePull)로 '정산 반영 마지막 매출인식일' 뒤 날짜를 채움.
-   계산은 사무실 수집 프로그램과 같게 맞춤 (11-23~12-10 실제 자료와 대조): 날짜 = 매출인식일, 판매액(A*B) 기준,
-   정산취소 중 입출고비/배송비 줄이 있는 주문 = 반품, 없는 주문 = 취소. 주별 정산은 매출금액(A*B-C) 기준 */
+/* 11.6: 'KD 윙 알림'이 보낸 Wing 정산 리포트(settlePull)로 매출·정산을 바로잡음 (2월부터 모든 주).
+   사무실 자료와 같은 날은 그대로 두고, 다른 날(6월처럼 겹쳐 들어간 날)·아직 없는 날만 리포트 숫자로 바꿈.
+   계산은 사무실 수집 프로그램과 같게 맞춤 (11-23~12-09 실제 자료와 대조): 날짜 = 매출인식일, 판매액(A*B) 기준,
+   정산취소 중 입출고비/배송비 리포트에 나온 주문 = 반품, 없는 주문 = 취소. 주별 정산은 매출금액(A*B-C) 기준.
+   추정이익 = 순매출 − 원가(반품 뺀 수량) − 광고비, 정산기준이익 = 정산금액 − 원가(반품 뺀 수량) − 광고비 */
+function stNorm(r){   // 11.5 원본 모양 → 11.6 짧은 모양 (확장 11.6이 보내는 모양)
+  const sh=r.sheets||{},N=v=>Number(v)||0;if(sh.v===2)return sh;
+  if(r.type==='CATEGORY_TR'){const t=Object.values(sh).find(a=>Array.isArray(a)&&a[0]&&a[0][17]==='판매수량(B)');if(!t)return null;const s=[],n={};
+    for(const x of t.slice(1)){if(!x||!x[5])continue;const o=String(x[11]);s.push([String(x[3]||''),String(x[4]||''),String(x[5]),o,N(x[17]),N(x[18]),N(x[20]),N(x[24]),N(x[27])+N(x[28])]);if(!n[o])n[o]=[String(x[14]||''),String(x[15]||'')]}
+    return {v:2,s,n}}
+  const ids=new Set(),d={};['입출고비','배송비'].forEach((nm,ti)=>{const A=ti?21:22,F=ti?25:24;for(const y of (sh[nm]||[]).slice(5)){if(!y||!y[6])continue;ids.add(String(y[6]));
+    const k=String(y[4]||'')+'|'+ti,o=d[k]=d[k]||[0,0,0,0];o[0]+=N(y[A]);o[1]+=N(y[A+1]);o[2]+=N(y[F]);o[3]++}});
+  return {v:2,ids:[...ids],d};
+}
 function stMerge(d,st){
   try{
     if(!d||!d.kpi||!st||!Array.isArray(st.reports)||!st.reports.length)return d;
-    const N=v=>Number(v)||0,k=d.kpi,L0=String(k['정산 반영 마지막 매출인식일']||'');
-    const weeks={},W=new Set(),logi=[];let starts=[];
+    const N=v=>Number(v)||0,R0=Math.round,k=d.kpi,L0=String(k['정산 반영 마지막 매출인식일']||'');
+    const nx=t=>{const z=new Date(t+'T00:00:00Z');z.setUTCDate(z.getUTCDate()+1);return z.toISOString().slice(0,10)};
+    const yd=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);   // 오늘은 아직 진행 중 → 어제까지만
+    const weeks={},W=new Set(),LG={},names={};
     for(const r of st.reports){
-      const sh=r.sheets||{},m=String(r.key).match(/(\d{4}-\d\d-\d\d)-(\d{4}-\d\d-\d\d)$/);if(!m)continue;
-      if(r.type==='CATEGORY_TR'){const t=Object.values(sh).find(a=>a&&a[0]&&a[0][17]==='판매수량(B)');if(t){weeks[m[2]]=t.slice(1).filter(x=>x&&x[5]);starts.push(m[1])}}
-      else if(r.type==='WAREHOUSING_SHIPPING'){for(const n of ['입출고비','배송비']){(sh[n]||[]).slice(5).forEach(y=>{if(!y||!y[6])return;W.add(String(y[6]));
-        const A=n==='입출고비'?22:21;logi.push({n,d:String(y[4]||''),a:N(y[A]),b:N(y[A+1]),c:n==='입출고비'?N(y[24]):N(y[25])})})}}
+      const m=String(r.key).match(/(\d{4}-\d\d-\d\d)-(\d{4}-\d\d-\d\d)$/);if(!m)continue;const z=stNorm(r);if(!z)continue;
+      if(r.type==='CATEGORY_TR'){weeks[m[2]]={a:m[1],b:m[2],s:z.s||[]};Object.assign(names,z.n||{})}
+      else{(z.ids||[]).forEach(i=>W.add(String(i)));Object.entries(z.d||{}).forEach(([kk,v])=>{LG[kk]=LG[kk]?LG[kk].map((x,i)=>x+N(v[i])):v.map(N)})}
     }
-    const all=[].concat(...Object.values(weeks));if(!all.length)return d;
-    const yd=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);   // 오늘은 아직 진행 중 → 어제까지만 '실제'
-    let maxD=all.reduce((a,x)=>String(x[4])>a?String(x[4]):a,'');if(maxD>yd)maxD=yd;
-    if(!(maxD>L0))return d;
-    // 1) 날짜별 취소·반품 (L0 다음 날 ~ maxD)
-    const day={};(d.daily||[]).forEach(r=>{day[r['날짜']]=r});
-    const agg={};for(const x of all){const dd=String(x[4]);if(!(dd>L0&&dd<=maxD))continue;const o=agg[dd]=agg[dd]||{c:0,r:0,amt:0,pay:0};
-      if(N(x[17])<0){o.amt-=N(x[18]);if(W.has(String(x[5])))o.r-=N(x[17]);else o.c-=N(x[17])}o.pay+=N(x[24])}
-    for(const r of d.daily||[]){const dd=r['날짜'];if(!(dd>L0&&dd<=maxD))continue;const o=agg[dd]||{c:0,r:0,amt:0,pay:0};
-      r['취소수량']=o.c;r['반품수량']=o.r;r['반품건수']=o.c+o.r;r['취소반품액']=Math.round(o.amt);r['순매출']=N(r['매출액'])-Math.round(o.amt);
-      r['순판매수량']=N(r['판매수량'])-o.c-o.r;r['정산금액']=Math.round(o.pay);r['취소반품구분']='실제';r['확인중수량']=0}
-    // 2) 반품 목록
-    const ret=all.filter(x=>N(x[17])<0&&String(x[4])>L0&&String(x[4])<=maxD).map(x=>({'매출인식일':String(x[4]),'결제일':String(x[3]),'주문번호':x[5],'상품명':x[14],'옵션명':x[15],'옵션ID':x[11],'수량':-N(x[17]),'금액':-N(x[18])}));
+    const all=[].concat(...Object.values(weeks).map(w=>w.s));if(!all.length)return d;
+    let maxD=all.reduce((a,x)=>x[1]>a?x[1]:a,'');if(maxD>yd)maxD=yd;
+    // 옵션별 개당 원가: 사무실 옵션별 매출 전체 기간(원가 ÷ 판매수량), 없으면 상품 목록
+    const U={},uq={},uc={};(d.optDaily||[]).forEach(o=>{const id=String(o['옵션ID']),q=N(o['판매수량']),c=N(o['원가']);if(q>0&&c>0){uq[id]=(uq[id]||0)+q;uc[id]=(uc[id]||0)+c}});
+    (d.products||[]).forEach(p=>{if(N(p['판매수량'])>0&&N(p['원가'])>0)U[String(p['옵션ID'])]=N(p['원가'])/N(p['판매수량'])});
+    Object.keys(uq).forEach(id=>{U[id]=uc[id]/uq[id]});
+    // 날짜별로 모으기  (x = [결제일, 매출인식일, 주문ID, 옵션ID, 수량, 판매액, 매출금액, 정산대상액, 수수료])
+    const blank=()=>({ord:new Set(),q:0,s:0,c:0,r:0,amt:0,pay:0,cp:0,cn:0,miss:false,opt:{}}),ag={};
+    for(const x of all){const dd=x[1];if(!dd||dd>maxD)continue;const o=ag[dd]=ag[dd]||blank(),q=N(x[4]),id=String(x[3]),u=U[id];
+      const op=o.opt[id]=o.opt[id]||{q:0,s:0,rq:0};
+      if(q>0){o.ord.add(String(x[2]));o.q+=q;o.s+=N(x[5]);op.q+=q;op.s+=N(x[5]);if(u!==undefined)o.cp+=u*q}
+      else if(q<0){o.amt-=N(x[5]);if(W.has(String(x[2])))o.r-=q;else o.c-=q;op.rq-=q}
+      if(u!==undefined)o.cn+=u*q;else if(q)o.miss=true;
+      o.pay+=N(x[7])}
+    const cover=new Set();Object.values(weeks).forEach(w=>{for(let t=w.a;t<=w.b&&t<=maxD;t=nx(t))cover.add(t)});
+    // 1) 날짜별: 매출·판매수량이 사무실 자료와 다르면 리포트로 바꿈. 취소·반품·정산금액은 리포트로
+    const fixed=new Set(),months=new Set();
+    for(const r of d.daily||[]){const dd=String(r['날짜']);if(!cover.has(dd))continue;const o=ag[dd]||blank();
+      const same=N(r['판매수량'])===o.q&&R0(N(r['매출액']))===R0(o.s);
+      if(!same){r['주문건수']=o.ord.size;r['판매수량']=o.q;r['매출액']=R0(o.s);r['원가']=R0(o.cp);fixed.add(dd)}
+      const was=[r['취소수량'],r['반품수량'],r['취소반품액'],r['정산금액']].join();
+      r['취소수량']=o.c;r['반품수량']=o.r;r['반품건수']=o.c+o.r;r['취소반품액']=R0(o.amt);r['순매출']=N(r['매출액'])-R0(o.amt);
+      r['순판매수량']=N(r['판매수량'])-o.c-o.r;r['정산금액']=R0(o.pay);r['취소반품구분']='실제';r['확인중수량']=0;
+      if(!same||dd>L0){r['추정이익']=R0(N(r['순매출'])-o.cn-N(r['광고비']));r['정산기준이익']=o.miss?'':R0(o.pay-o.cn-N(r['광고비']))}
+      if(!same||was!==[r['취소수량'],r['반품수량'],r['취소반품액'],r['정산금액']].join())months.add(dd.slice(0,7))}
+    // 1-1) 바꾼 날의 옵션별 매출 (매출·상품 화면)
+    if(fixed.size){
+      d.optDaily=(d.optDaily||[]).filter(o=>!fixed.has(String(o['날짜'])));
+      const known=new Set((d.optNames||[]).map(o=>String(o['옵션ID'])));
+      for(const dd of fixed){const o=ag[dd];if(!o)continue;for(const [id,v] of Object.entries(o.opt)){if(!v.q&&!v.rq)continue;const u=U[id];
+        d.optDaily.push({'날짜':dd,'옵션ID':Number(id)||id,'판매수량':v.q,'매출액':R0(v.s),'원가':u!==undefined?R0(u*v.q):'','추정이익':u!==undefined?R0(v.s-u*v.q):'','반품수량':v.rq});
+        if(!known.has(id)&&names[id]&&Array.isArray(d.optNames)){d.optNames.push({'옵션ID':Number(id)||id,'상품명':names[id].join(' ').trim(),'옵션명':''});known.add(id)}}}
+      d.optDaily.sort((a,b)=>String(a['날짜'])<String(b['날짜'])?1:String(a['날짜'])>String(b['날짜'])?-1:0)}
+    // 1-2) 바뀐 달의 월 합계 = 그 달 날짜별 합
+    for(const mo of months){const row=(d.monthly||[]).find(x=>x['월']===mo);if(!row)continue;const D=(d.daily||[]).filter(x=>String(x['날짜']).startsWith(mo));
+      Object.keys(row).forEach(f=>{if(f!=='월'&&typeof row[f]==='number')row[f]=R0(D.reduce((t,x)=>t+N(x[f]),0))})}
+    // 2) 반품 목록 (정산 반영 마지막 날 뒤만 더함)
+    const ret=all.filter(x=>N(x[4])<0&&x[1]>L0&&x[1]<=maxD).map(x=>({'매출인식일':x[1],'결제일':x[0],'주문번호':Number(x[2])||x[2],'상품명':(names[x[3]]||[''])[0],'옵션명':(names[x[3]]||['',''])[1],'옵션ID':Number(x[3])||x[3],'수량':-N(x[4]),'금액':-N(x[5])}));
     d.recentReturns=ret.concat(d.recentReturns||[]).sort((a,b)=>a['매출인식일']<b['매출인식일']?1:a['매출인식일']>b['매출인식일']?-1:0).slice(0,150);
     // 2-1) 옵션별 반품·취소 표 + 반품률 카드 (반품률 = 최근 28일 (취소+반품) ÷ 판매수량)
     const RS={};(d.reasons||[]).forEach(r=>{RS[String(r['옵션ID'])]=r});
-    for(const x of all){const dd=String(x[4]);if(!(dd>L0&&dd<=maxD))continue;const id=String(x[11]);
-      let r=RS[id];if(!r){r=RS[id]={'상품명':String(x[14]||'')+' '+String(x[15]||''),'옵션명':'','옵션ID':x[11],'판매수량':0,'반품·취소수량':0,'반품률':0,'반품·취소금액':0};(d.reasons=d.reasons||[]).push(r)}
-      if(N(x[17])>0)r['판매수량']+=N(x[17]);else{r['반품·취소수량']-=N(x[17]);r['반품·취소금액']-=N(x[18])}}
+    for(const x of all){if(!(x[1]>L0&&x[1]<=maxD))continue;const id=String(x[3]),q=N(x[4]);
+      let r=RS[id];if(!r){r=RS[id]={'상품명':(names[id]||[]).join(' ').trim(),'옵션명':'','옵션ID':Number(id)||id,'판매수량':0,'반품·취소수량':0,'반품률':0,'반품·취소금액':0};(d.reasons=d.reasons||[]).push(r)}
+      if(q>0)r['판매수량']+=q;else{r['반품·취소수량']-=q;r['반품·취소금액']-=N(x[5])}}
     (d.reasons||[]).forEach(r=>{r['반품률']=N(r['판매수량'])?Math.round(N(r['반품·취소수량'])/N(r['판매수량'])*1e4)/1e4:0});
     (d.reasons||[]).sort((a,b)=>N(b['반품·취소수량'])-N(a['반품·취소수량']));
     {const lo=new Date(new Date(maxD+'T00:00:00Z').getTime()-28*864e5).toISOString().slice(0,10),D=(d.daily||[]).filter(r=>r['날짜']>lo&&r['날짜']<=maxD);
      const q=D.reduce((t,r)=>t+N(r['판매수량']),0);if(q)k['최근 30일 반품률']=Math.round(D.reduce((t,r)=>t+N(r['취소수량'])+N(r['반품수량']),0)/q*1e4)/1e4}
-    // 3) 주별 정산: 리포트가 있는 주 중 대시보드에 없거나 덜 들어온 주를 바꿈
-    const U={};(d.products||[]).forEach(p=>{if(N(p['판매수량'])>0&&N(p['원가'])>0)U[String(p['옵션ID'])]=N(p['원가'])/N(p['판매수량'])});
+    // 3) 주별 정산: 사무실 줄이 리포트와 다르거나(매출금액·판매수량·끝 날) 없으면 리포트로
     const S=d.settlements||[];
     for(const end of Object.keys(weeks)){
-      const rows=weeks[end];if(!rows.length)continue;
+      const rows=weeks[end].s;if(!rows.length)continue;
+      const pos=rows.filter(x=>N(x[4])>0),neg=rows.filter(x=>N(x[4])<0),sm=(a,j)=>a.reduce((t,x)=>t+N(x[j]),0);
+      const lo=rows.reduce((a,x)=>!a||x[1]<a?x[1]:a,''),hi=rows.reduce((a,x)=>x[1]>a?x[1]:a,'');
       const i=S.findIndex(r=>String(r['정산주기(종료일)'])===end),old=S[i];
-      const lo=rows.reduce((a,x)=>!a||String(x[4])<a?String(x[4]):a,''),hi=rows.reduce((a,x)=>String(x[4])>a?String(x[4]):a,'');
-      if(old&&String(old['매출인식(끝)'])>=hi)continue;
-      const pos=rows.filter(x=>N(x[17])>0),neg=rows.filter(x=>N(x[17])<0),sm=(a,j)=>a.reduce((t,x)=>t+N(x[j]),0);
-      let cost=0,miss=false;rows.forEach(x=>{const u=U[String(x[11])];if(u===undefined)miss=true;else cost+=u*N(x[17])});
-      const pay=Math.round(sm(rows,24));
-      const row={'정산주기(종료일)':end,'매출인식(시작)':lo,'매출인식(끝)':hi,'주문건수':new Set(pos.map(x=>String(x[5]))).size,'판매수량':sm(pos,17),'취소수량':-sm(neg,17),
-        '매출금액':Math.round(sm(pos,20)),'취소금액':-Math.round(sm(neg,20)),'판매수수료(VAT포함)':Math.round(sm(rows,27)+sm(rows,28)),'정산대상액':pay,'원가':Math.round(cost),
-        '정산기준이익':miss?'원가 일부 미입력':pay-Math.round(cost)};
+      if(old&&String(old['매출인식(끝)'])>=hi&&R0(N(old['매출금액']))===R0(sm(pos,6))&&N(old['판매수량'])===sm(pos,4))continue;
+      let cost=0,miss=false;rows.forEach(x=>{const u=U[String(x[3])];if(u===undefined)miss=true;else cost+=u*N(x[4])});
+      const pay=R0(sm(rows,7));
+      const row={'정산주기(종료일)':end,'매출인식(시작)':lo,'매출인식(끝)':hi,'주문건수':new Set(pos.map(x=>String(x[2]))).size,'판매수량':sm(pos,4),'취소수량':-sm(neg,4),
+        '매출금액':R0(sm(pos,6)),'취소금액':-R0(sm(neg,6)),'판매수수료(VAT포함)':R0(sm(rows,8)),'정산대상액':pay,'원가':R0(cost),'정산기준이익':miss?'원가 일부 미입력':pay-R0(cost)};
       if(i>=0)S[i]=row;else S.push(row);
     }
     S.sort((a,b)=>String(a['정산주기(종료일)'])<String(b['정산주기(종료일)'])?1:-1);d.settlements=S;
-    // 4) 물류비: 리포트가 1일부터 다 있는 달은 리포트로 다시 계산 (매출인식일 기준 달)
-    starts=starts.sort();const first=starts[0]||'9999';
-    const months={};logi.forEach(z=>{const m=z.d.slice(0,7);if(!m||m+'-01'<first)return;const key=m+'|'+z.n,o=months[key]=months[key]||{'월':m,'구분':z.n,'정가':0,'프로모션할인':0,'세이버할인':0,'청구':0,'건수':0};
-      o['정가']+=z.a;o['세이버할인']+=z.b;o['청구']+=z.c;o['건수']++});
-    const mk=Object.values(months);if(mk.length){const ms=new Set(mk.map(o=>o['월']));d.logiMonthly=(d.logiMonthly||[]).filter(o=>!ms.has(o['월'])).concat(mk).sort((a,b)=>a['월']<b['월']?-1:a['월']>b['월']?1:0)}
-    k['정산 반영 마지막 매출인식일']=maxD;k['정산 확장 반영']=L0+' 다음 날 ~ '+maxD;
+    // 4) 물류비: 매출을 바로잡은 달 + 정산 반영 마지막 날이 든 달부터는 리포트로 (매출인식일 기준 달)
+    const lm={},L0m=L0.slice(0,7);
+    Object.entries(LG).forEach(([kk,v])=>{const p=kk.split('|'),mo=p[0].slice(0,7);if(!mo||!(months.has(mo)&&fixedMonth(mo)||mo>=L0m))return;
+      const n=p[1]==='1'?'배송비':'입출고비',key=mo+'|'+n,o=lm[key]=lm[key]||{'월':mo,'구분':n,'정가':0,'프로모션할인':0,'세이버할인':0,'청구':0,'건수':0};
+      o['정가']+=v[0];o['세이버할인']+=v[1];o['청구']+=v[2];o['건수']+=v[3]});
+    function fixedMonth(mo){for(const t of fixed)if(t.startsWith(mo))return true;return false}
+    const mk=Object.values(lm);if(mk.length){const ms=new Set(mk.map(o=>o['월']));d.logiMonthly=(d.logiMonthly||[]).filter(o=>!ms.has(o['월'])).concat(mk).sort((a,b)=>a['월']<b['월']?-1:a['월']>b['월']?1:0)}
+    if(maxD>L0)k['정산 반영 마지막 매출인식일']=maxD;
+    k['정산 확장 반영']='리포트 '+Object.keys(weeks).length+'주 · 바로잡은 날 '+fixed.size+'일';
     return d;
   }catch(e){console.warn('stMerge',e);return d}
 }
-function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null),call('settlePull',TOKEN).catch(()=>null)]).then(([d,a,st])=>stMerge(adMerge(d,a),st))}
+/* 11.6: 정산 리포트는 10년 치까지 쌓이므로 이 브라우저(IndexedDB)에 받아 두고, 새로 들어오거나 바뀐 주만 서버에서 받음 */
+function stIdb(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const q=indexedDB.open('kd-settle',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function stIdbGet(db){return new Promise(res=>{const t=db.transaction('r').objectStore('r').get('all');t.onsuccess=()=>res(t.result||{});t.onerror=()=>res({})})}
+function stIdbSet(db,v){return new Promise(res=>{const t=db.transaction('r','readwrite');t.objectStore('r').put(v,'all');t.oncomplete=()=>res(true);t.onerror=()=>res(false)})}
+async function stPullX(){
+  let db=null,cache={};try{db=await stIdb();cache=await stIdbGet(db)}catch(e){db=null}
+  if(!db)return call('settlePull',TOKEN);
+  const meta=(await call('settlePull',TOKEN,{meta:1})).reports||[],K=r=>r.key+'|'+r.type;
+  const need=meta.filter(r=>!cache[K(r)]||cache[K(r)].at!==r.at).map(K);
+  for(let i=0;i<need.length;i+=40){const p=await call('settlePull',TOKEN,{keys:need.slice(i,i+40)});   // 처음엔 40개씩 나눠 받음
+    (p.reports||[]).forEach(r=>{if(r.sheets){const z=stNorm(r);if(z)cache[K(r)]={at:r.at,sheets:z}}})}
+  const live=new Set(meta.map(K));Object.keys(cache).forEach(k=>{if(!live.has(k))delete cache[k]});
+  if(need.length||Object.keys(cache).length!==meta.length)await stIdbSet(db,cache);
+  return {reports:meta.filter(r=>cache[K(r)]).map(r=>({key:r.key,type:r.type,at:r.at,sheets:cache[K(r)].sheets}))};
+}
+function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null),stPullX().catch(()=>call('settlePull',TOKEN).catch(()=>null))]).then(([d,a,st])=>stMerge(adMerge(d,a),st))}
 function call(fn, ...args){const off=busyOn(fn),p=call0(fn,...args);if(off)p.then(off,off);return p}
 function call0(fn, ...args){
   const done=(r,res,rej)=>{
