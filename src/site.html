@@ -698,7 +698,7 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
 const APP_VER='11.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
-{"v":"11.5","d":"2026-12-23","n":["반품·정산이 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 Wing 정산 리포트(판매수수료·입출고비/배송비)를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","12-11 이후 ‘예상’으로만 보이던 날짜별 취소·반품이 실제 숫자로 바뀌고, 반품 목록·주별 정산·물류비·월별/연도별 결산에도 들어가요","월별 결산: 고른 달부터 그 전 달까지 모두 보여요. 표가 넓으면 [◀]·[오른쪽 ▶]로 옆으로 옮겨요","연도별 결산: 2026년·2027년처럼 해마다 한 칸씩만 보여요 (달 칸 없음)"]},
+{"v":"11.5","d":"2026-12-23","n":["반품·정산이 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 Wing 정산 리포트(판매수수료·입출고비/배송비)를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","12-11 이후 ‘예상’으로만 보이던 날짜별 취소·반품이 실제 숫자로 바뀌고, 반품 목록·주별 정산·물류비·월별/연도별 결산에도 들어가요","월별 결산: 고른 달부터 그 전 달까지 모두 보여요. 표가 넓으면 [◀]·[오른쪽 ▶]로 옆으로 옮겨요","연도별 결산: 2026년·2027년처럼 해마다 한 칸씩만 보여요 (달 칸 없음)","결산 엑셀(CSV): 항목 이름이 엑셀에서 깨지던 것(= 이익 등이 수식으로 읽힘) 고침"]},
 {"v":"11.4","d":"2026-12-23","n":["정산 탭에 작은 탭 [월별 결산]·[연도별 결산] 추가: 달마다 매출 → 취소·반품 → 판매수수료 → 쿠팡 정산금 → 물류비(입출고·배송) → 광고비 → 상품 원가 → 이익을 한 표로 봐요 (기존 화면은 [주별 정산] 탭에 그대로). 월별 결산은 기준 월을, 연도별 결산은 연도를 골라서 봐요","말일까지 정산이 들어온 달은 ‘확정’, 아직 들어오는 달은 ‘진행 중’(회색)으로 보여요. 원가가 빈 상품이 있으면 알려 주고, 표를 엑셀(CSV)로 받을 수 있어요"]},
 {"v":"11.3","d":"2026-12-22","n":["광고비가 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 광고센터 광고 보고서를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","광고 탭·이번 달 광고비·추정이익의 광고비가 그 자료로 채워져요. 받기에 실패하면 종 알림으로 이유가 와요","계약서 출장·추가 작업 칸: 추가 작업 내용을 왼쪽, 추가 작업비를 오른쪽(출장 1일 단가 아래)으로 바꿨어요"]},
 {"v":"11.2","d":"2026-12-22","n":["계약서 출장·추가 작업 칸을 한 줄에 2칸씩 맞췄어요: 출장 일수·1일 단가 / 추가 작업비·추가 작업 내용","추가 작업 내용 예시: 백업 장비 대여, 복호화 지원 등"]},
@@ -3578,7 +3578,7 @@ function renderMonthClose(el,year){
   if($('mcPick'))$('mcPick').onchange=e=>{if(year)MC_YEAR=e.target.value;else MC_END=e.target.value;renderMonthClose(el,year)};
   const cl=$('mcCost');if(cl)cl.onclick=e=>{e.preventDefault();show('costs')};
   $('mcCsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-    const L=[['항목'].concat(C.map(c=>c.label+' ('+st(c)+')'))].concat(MC_LINES.map(([l,f])=>[l].concat(C.map(c=>Math.round(f(c)))))).concat([['이익률'].concat(C.map(c=>(c.rate*100).toFixed(1)+'%'))]);
+    const L=[['항목'].concat(C.map(c=>c.label+' ('+st(c)+')'))].concat(MC_LINES.map(([l,f])=>[l.replace(/^[=±−+\-]\s*/,'')].concat(C.map(c=>Math.round(f(c)))))).concat([['이익률'].concat(C.map(c=>(c.rate*100).toFixed(1)+'%'))]);
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
     a.download=csvName+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
 }
