@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.4';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.5';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.5","d":"2026-12-23","n":["반품·정산이 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 Wing 정산 리포트(판매수수료·입출고비/배송비)를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","12-11 이후 ‘예상’으로만 보이던 날짜별 취소·반품이 실제 숫자로 바뀌고, 반품 목록·주별 정산·물류비·월별/연도별 결산에도 들어가요","월별 결산: 고른 달부터 그 전 달까지 모두 보여요. 표가 넓으면 [◀]·[오른쪽 ▶]로 옆으로 옮겨요","연도별 결산: 2026년·2027년처럼 해마다 한 칸씩만 보여요 (달 칸 없음)"]},
 {"v":"11.4","d":"2026-12-23","n":["정산 탭에 작은 탭 [월별 결산]·[연도별 결산] 추가: 달마다 매출 → 취소·반품 → 판매수수료 → 쿠팡 정산금 → 물류비(입출고·배송) → 광고비 → 상품 원가 → 이익을 한 표로 봐요 (기존 화면은 [주별 정산] 탭에 그대로). 월별 결산은 기준 월을, 연도별 결산은 연도를 골라서 봐요","말일까지 정산이 들어온 달은 ‘확정’, 아직 들어오는 달은 ‘진행 중’(회색)으로 보여요. 원가가 빈 상품이 있으면 알려 주고, 표를 엑셀(CSV)로 받을 수 있어요"]},
 {"v":"11.3","d":"2026-12-22","n":["광고비가 다시 이어져요: 크롬 ‘KD 윙 알림’ 확장이 광고센터 광고 보고서를 하루 한 번 직접 받아 대시보드로 보내요 (사무실 PC를 거치지 않음)","광고 탭·이번 달 광고비·추정이익의 광고비가 그 자료로 채워져요. 받기에 실패하면 종 알림으로 이유가 와요","계약서 출장·추가 작업 칸: 추가 작업 내용을 왼쪽, 추가 작업비를 오른쪽(출장 1일 단가 아래)으로 바꿨어요"]},
 {"v":"11.2","d":"2026-12-22","n":["계약서 출장·추가 작업 칸을 한 줄에 2칸씩 맞췄어요: 출장 일수·1일 단가 / 추가 작업비·추가 작업 내용","추가 작업 내용 예시: 백업 장비 대여, 복호화 지원 등"]},
@@ -824,7 +825,70 @@ function adMerge(d,a){
   }catch(e){console.warn('adMerge',e)}
   return d;
 }
-function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null)]).then(([d,a])=>adMerge(d,a))}
+/* 11.5: 'KD 윙 알림'이 보낸 Wing 정산 리포트(settlePull)로 '정산 반영 마지막 매출인식일' 뒤 날짜를 채움.
+   계산은 사무실 수집 프로그램과 같게 맞춤 (11-23~12-10 실제 자료와 대조): 날짜 = 매출인식일, 판매액(A*B) 기준,
+   정산취소 중 입출고비/배송비 줄이 있는 주문 = 반품, 없는 주문 = 취소. 주별 정산은 매출금액(A*B-C) 기준 */
+function stMerge(d,st){
+  try{
+    if(!d||!d.kpi||!st||!Array.isArray(st.reports)||!st.reports.length)return d;
+    const N=v=>Number(v)||0,k=d.kpi,L0=String(k['정산 반영 마지막 매출인식일']||'');
+    const weeks={},W=new Set(),logi=[];let starts=[];
+    for(const r of st.reports){
+      const sh=r.sheets||{},m=String(r.key).match(/(\d{4}-\d\d-\d\d)-(\d{4}-\d\d-\d\d)$/);if(!m)continue;
+      if(r.type==='CATEGORY_TR'){const t=Object.values(sh).find(a=>a&&a[0]&&a[0][17]==='판매수량(B)');if(t){weeks[m[2]]=t.slice(1).filter(x=>x&&x[5]);starts.push(m[1])}}
+      else if(r.type==='WAREHOUSING_SHIPPING'){for(const n of ['입출고비','배송비']){(sh[n]||[]).slice(5).forEach(y=>{if(!y||!y[6])return;W.add(String(y[6]));
+        const A=n==='입출고비'?22:21;logi.push({n,d:String(y[4]||''),a:N(y[A]),b:N(y[A+1]),c:n==='입출고비'?N(y[24]):N(y[25])})})}}
+    }
+    const all=[].concat(...Object.values(weeks));if(!all.length)return d;
+    const yd=new Date(Date.now()+9*3600e3-864e5).toISOString().slice(0,10);   // 오늘은 아직 진행 중 → 어제까지만 '실제'
+    let maxD=all.reduce((a,x)=>String(x[4])>a?String(x[4]):a,'');if(maxD>yd)maxD=yd;
+    if(!(maxD>L0))return d;
+    // 1) 날짜별 취소·반품 (L0 다음 날 ~ maxD)
+    const day={};(d.daily||[]).forEach(r=>{day[r['날짜']]=r});
+    const agg={};for(const x of all){const dd=String(x[4]);if(!(dd>L0&&dd<=maxD))continue;const o=agg[dd]=agg[dd]||{c:0,r:0,amt:0,pay:0};
+      if(N(x[17])<0){o.amt-=N(x[18]);if(W.has(String(x[5])))o.r-=N(x[17]);else o.c-=N(x[17])}o.pay+=N(x[24])}
+    for(const r of d.daily||[]){const dd=r['날짜'];if(!(dd>L0&&dd<=maxD))continue;const o=agg[dd]||{c:0,r:0,amt:0,pay:0};
+      r['취소수량']=o.c;r['반품수량']=o.r;r['반품건수']=o.c+o.r;r['취소반품액']=Math.round(o.amt);r['순매출']=N(r['매출액'])-Math.round(o.amt);
+      r['순판매수량']=N(r['판매수량'])-o.c-o.r;r['정산금액']=Math.round(o.pay);r['취소반품구분']='실제';r['확인중수량']=0}
+    // 2) 반품 목록
+    const ret=all.filter(x=>N(x[17])<0&&String(x[4])>L0&&String(x[4])<=maxD).map(x=>({'매출인식일':String(x[4]),'결제일':String(x[3]),'주문번호':x[5],'상품명':x[14],'옵션명':x[15],'옵션ID':x[11],'수량':-N(x[17]),'금액':-N(x[18])}));
+    d.recentReturns=ret.concat(d.recentReturns||[]).sort((a,b)=>a['매출인식일']<b['매출인식일']?1:a['매출인식일']>b['매출인식일']?-1:0).slice(0,150);
+    // 2-1) 옵션별 반품·취소 표 + 반품률 카드 (반품률 = 최근 28일 (취소+반품) ÷ 판매수량)
+    const RS={};(d.reasons||[]).forEach(r=>{RS[String(r['옵션ID'])]=r});
+    for(const x of all){const dd=String(x[4]);if(!(dd>L0&&dd<=maxD))continue;const id=String(x[11]);
+      let r=RS[id];if(!r){r=RS[id]={'상품명':String(x[14]||'')+' '+String(x[15]||''),'옵션명':'','옵션ID':x[11],'판매수량':0,'반품·취소수량':0,'반품률':0,'반품·취소금액':0};(d.reasons=d.reasons||[]).push(r)}
+      if(N(x[17])>0)r['판매수량']+=N(x[17]);else{r['반품·취소수량']-=N(x[17]);r['반품·취소금액']-=N(x[18])}}
+    (d.reasons||[]).forEach(r=>{r['반품률']=N(r['판매수량'])?Math.round(N(r['반품·취소수량'])/N(r['판매수량'])*1e4)/1e4:0});
+    (d.reasons||[]).sort((a,b)=>N(b['반품·취소수량'])-N(a['반품·취소수량']));
+    {const lo=new Date(new Date(maxD+'T00:00:00Z').getTime()-28*864e5).toISOString().slice(0,10),D=(d.daily||[]).filter(r=>r['날짜']>lo&&r['날짜']<=maxD);
+     const q=D.reduce((t,r)=>t+N(r['판매수량']),0);if(q)k['최근 30일 반품률']=Math.round(D.reduce((t,r)=>t+N(r['취소수량'])+N(r['반품수량']),0)/q*1e4)/1e4}
+    // 3) 주별 정산: 리포트가 있는 주 중 대시보드에 없거나 덜 들어온 주를 바꿈
+    const U={};(d.products||[]).forEach(p=>{if(N(p['판매수량'])>0&&N(p['원가'])>0)U[String(p['옵션ID'])]=N(p['원가'])/N(p['판매수량'])});
+    const S=d.settlements||[];
+    for(const end of Object.keys(weeks)){
+      const rows=weeks[end];if(!rows.length)continue;
+      const i=S.findIndex(r=>String(r['정산주기(종료일)'])===end),old=S[i];
+      const lo=rows.reduce((a,x)=>!a||String(x[4])<a?String(x[4]):a,''),hi=rows.reduce((a,x)=>String(x[4])>a?String(x[4]):a,'');
+      if(old&&String(old['매출인식(끝)'])>=hi)continue;
+      const pos=rows.filter(x=>N(x[17])>0),neg=rows.filter(x=>N(x[17])<0),sm=(a,j)=>a.reduce((t,x)=>t+N(x[j]),0);
+      let cost=0,miss=false;rows.forEach(x=>{const u=U[String(x[11])];if(u===undefined)miss=true;else cost+=u*N(x[17])});
+      const pay=Math.round(sm(rows,24));
+      const row={'정산주기(종료일)':end,'매출인식(시작)':lo,'매출인식(끝)':hi,'주문건수':new Set(pos.map(x=>String(x[5]))).size,'판매수량':sm(pos,17),'취소수량':-sm(neg,17),
+        '매출금액':Math.round(sm(pos,20)),'취소금액':-Math.round(sm(neg,20)),'판매수수료(VAT포함)':Math.round(sm(rows,27)+sm(rows,28)),'정산대상액':pay,'원가':Math.round(cost),
+        '정산기준이익':miss?'원가 일부 미입력':pay-Math.round(cost)};
+      if(i>=0)S[i]=row;else S.push(row);
+    }
+    S.sort((a,b)=>String(a['정산주기(종료일)'])<String(b['정산주기(종료일)'])?1:-1);d.settlements=S;
+    // 4) 물류비: 리포트가 1일부터 다 있는 달은 리포트로 다시 계산 (매출인식일 기준 달)
+    starts=starts.sort();const first=starts[0]||'9999';
+    const months={};logi.forEach(z=>{const m=z.d.slice(0,7);if(!m||m+'-01'<first)return;const key=m+'|'+z.n,o=months[key]=months[key]||{'월':m,'구분':z.n,'정가':0,'프로모션할인':0,'세이버할인':0,'청구':0,'건수':0};
+      o['정가']+=z.a;o['세이버할인']+=z.b;o['청구']+=z.c;o['건수']++});
+    const mk=Object.values(months);if(mk.length){const ms=new Set(mk.map(o=>o['월']));d.logiMonthly=(d.logiMonthly||[]).filter(o=>!ms.has(o['월'])).concat(mk).sort((a,b)=>a['월']<b['월']?-1:a['월']>b['월']?1:0)}
+    k['정산 반영 마지막 매출인식일']=maxD;k['정산 확장 반영']=L0+' 다음 날 ~ '+maxD;
+    return d;
+  }catch(e){console.warn('stMerge',e);return d}
+}
+function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null),call('settlePull',TOKEN).catch(()=>null)]).then(([d,a,st])=>stMerge(adMerge(d,a),st))}
 function call(fn, ...args){const off=busyOn(fn),p=call0(fn,...args);if(off)p.then(off,off);return p}
 function call0(fn, ...args){
   const done=(r,res,rej)=>{
@@ -3491,11 +3555,10 @@ function renderMonthClose(el,year){
   if(!years.includes(MC_YEAR))MC_YEAR=years[0];
   let C,pick,title,csvName;
   if(year){
-    const ms=all.filter(m=>m.startsWith(MC_YEAR)),cols=ms.map(mcCol);
-    C=[mcSum(cols,MC_YEAR+'년 합계')].concat(cols);title='연도별 결산';csvName='연도별결산_'+MC_YEAR;
-    pick=`<label class="muted" style="font-size:13px">연도 <select id="mcPick">${years.map(y=>`<option value="${y}"${y===MC_YEAR?' selected':''}>${y}년</option>`).join('')}</select></label>`;
+    C=years.map(y=>Object.assign(mcSum(all.filter(m=>m.startsWith(y)).map(mcCol),y+'년'),{total:0}));title='연도별 결산';csvName='연도별결산';   // 11.5: 해마다 한 칸 (달 칸 없이)
+    pick='';
   }else{
-    const i=all.indexOf(MC_END);C=all.slice(i,i+6).map(mcCol);title='월별 결산';csvName='월별결산_'+C[C.length-1].m+'_'+C[0].m;
+    const i=all.indexOf(MC_END);C=all.slice(i).map(mcCol);title='월별 결산';csvName='월별결산_'+C[C.length-1].m+'_'+C[0].m;
     pick=`<label class="muted" style="font-size:13px">기준 월 <select id="mcPick">${all.map(m=>`<option value="${m}"${m===MC_END?' selected':''}>${m.replace('-','년 ')}월</option>`).join('')}</select></label>`;
   }
   const noCost=(DATA.products||[]).filter(p=>!(Number(p['원가'])>0)).length,open=C.filter(c=>!c.done&&!c.total);
@@ -3503,8 +3566,8 @@ function renderMonthClose(el,year){
   const td=(c,v,b)=>`<td style="text-align:right;${c.total?'background:#f8fafc;':''}${c.done||c.total?'':'color:#94a3b8;'}${b||c.total?'font-weight:700;':''}">${v}</td>`;
   const st=c=>c.total?(c.done?'모두 확정':'진행 중인 달 포함'):(c.done?'확정':'진행 중');
   el.innerHTML=`<div class="card"><h3>${title}<span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pick}<button class="btn sec" id="mcCsv" style="padding:7px 12px;font-size:13px">엑셀(CSV)로 받기</button></span></h3>
-  <p class="muted" style="margin:0 0 10px">${year?'고른 해의 달별 결산과 합계예요. ':'고른 달부터 이전 5개월까지 보여요. '}쿠팡 정산(매출 인식일 기준) − 로켓그로스 물류비 − 광고비 − 상품 원가로 계산했어요. 금액은 부가세 포함이고, 세무 결산이 아니라 회사 안에서 보는 숫자예요.</p>
-  <div class="tbl-wrap"><table style="width:100%;min-width:${150+C.length*110}px"><thead><tr><th class="l"></th>${C.map(c=>`<th style="text-align:right;${c.total?'background:#f8fafc':''}">${esc(c.label)}<br><span style="font-weight:600;font-size:12px;color:${c.done?'#16a34a':'#d97706'}">${st(c)}</span></th>`).join('')}</tr></thead><tbody>
+  <p class="muted" style="margin:0 0 10px">${year?'해마다 1년 치를 더한 결산이에요 (달별은 [월별 결산]). ':'고른 달부터 그 전 달까지 모두 보여요 (표가 화면보다 넓으면 [오른쪽 ▶]로 옛날 달). '}쿠팡 정산(매출 인식일 기준) − 로켓그로스 물류비 − 광고비 − 상품 원가로 계산했어요. 금액은 부가세 포함이고, 세무 결산이 아니라 회사 안에서 보는 숫자예요.</p>
+  <div class="tbl-wrap"><table style="${C.length<5?`width:auto;min-width:${260+C.length*160}px`:`width:100%;min-width:${150+C.length*110}px`}"><thead><tr><th class="l"></th>${C.map(c=>`<th style="text-align:right;${c.total?'background:#f8fafc':''}">${esc(c.label)}<br><span style="font-weight:600;font-size:12px;color:${c.done?'#16a34a':'#d97706'}">${st(c)}</span></th>`).join('')}</tr></thead><tbody>
   ${MC_LINES.map(([l,f,b])=>`<tr><td class="l" style="${b?'font-weight:700':''}">${l}</td>${C.map(c=>{const v=f(c);return td(c,l==='= 이익'?`<span style="color:${v<0?'#dc2626':'#16a34a'}">${W(v)}</span>`:W(v),b)}).join('')}</tr>`).join('')}
   <tr><td class="l">이익률 (취소 뺀 매출 대비)</td>${C.map(c=>td(c,(c.rate*100).toFixed(1)+'%')).join('')}</tr>
   </tbody></table></div>
@@ -3512,7 +3575,7 @@ function renderMonthClose(el,year){
   ${noCost?`<div class="banner info" style="margin-top:10px">⚠️ 원가가 비어 있는 상품 ${noCost}개 → 그만큼 원가가 덜 빠져서 이익이 실제보다 높게 나와요. <a href="#" id="mcCost">원가 채우기 →</a></div>`:''}
   </div>
   <p class="muted">※ 물류비 = 로켓그로스 입출고비·배송비 청구액(할인 뒤). 보관비 등 다른 비용은 아직 안 들어가요. 광고비 = 광고센터 광고비(VAT 포함).<br>※ 정산 주차는 매출 인식 시작일이 속한 달로 묶어요 (쿠팡이 말일에 주차를 끊어요).</p>`;
-  $('mcPick').onchange=e=>{if(year)MC_YEAR=e.target.value;else MC_END=e.target.value;renderMonthClose(el,year)};
+  if($('mcPick'))$('mcPick').onchange=e=>{if(year)MC_YEAR=e.target.value;else MC_END=e.target.value;renderMonthClose(el,year)};
   const cl=$('mcCost');if(cl)cl.onclick=e=>{e.preventDefault();show('costs')};
   $('mcCsv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const L=[['항목'].concat(C.map(c=>c.label+' ('+st(c)+')'))].concat(MC_LINES.map(([l,f])=>[l].concat(C.map(c=>Math.round(f(c)))))).concat([['이익률'].concat(C.map(c=>(c.rate*100).toFixed(1)+'%'))]);
