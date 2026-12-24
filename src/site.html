@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='11.8';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='11.9';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"11.9","d":"2026-12-24","n":["원가·마진 탭 정렬에 이름순(가나다)·재고 많은순·재고 적은순·날짜순(차수 날짜 최신)을 넣었어요. 날짜순으로 보면 차수 옆에 날짜도 같이 보여요"]},
 {"v":"11.8","d":"2026-12-24","n":["이익 기준을 하나로 맞췄어요: 홈·매출·상품·정산 모두 ‘쿠팡 정산금 − 원가 − 물류비 − 보관비 등 − 광고비’ (일별·주별·월별을 더하면 서로 같아요)","물류비에 부가세 10%가 빠져 있던 것, 밀크런이 두 번 빠지던 것을 바로잡았어요","홈의 이번 달·지난 달·어제 매출과 월말 예상을 매출 탭과 같은 숫자로 맞췄어요","상품별 매출은 취소·반품을 뺀 금액으로 바꾸고 물류비·보관비 등·광고비·이익 칸을 넣었어요 (상품별로 나눈 추정치)","반품 탭: 취소와 반품을 나눠서 보여주고, 최근 90일 합계를 실제 90일로 맞췄어요"]},
 {"v":"11.7","d":"2026-12-23","n":["월별·연도별 결산에 쿠팡이 정산에서 빼 가는 보관비와 기타 쿠팡 비용(밀크런·반품 처리·바코드 라벨 등)을 넣었어요 → 이익이 그만큼 정확해져요","판매가 없던 달(3월 등)도 빠지지 않고 ‘-’로 보여요","홈의 ‘이번 달 추정이익’ 카드가 ‘이번 달 이익 (정산 기준)’으로 바뀌어 정산 탭 월별 결산과 같은 숫자를 보여요"]},
 {"v":"11.6","d":"2026-12-23","n":["매출·정산을 Wing 정산 리포트 원본으로 바로잡아요: 사무실 자료가 겹쳐 들어가 6월 매출이 두세 배로 보이던 것(2,555만 → Wing 판매분석과 같은 1,086만 기준) 등","크롬 ‘KD 윙 알림’이 2월부터 모든 주의 정산 리포트를 받아 오고, 사무실 자료와 다른 날·주만 리포트 숫자로 바꿔요 (맞는 날은 그대로)","날짜별 매출·판매수량·원가·추정이익, 옵션별 매출, 월 합계, 주별 정산, 물류비, 월별/연도별 결산이 같이 바뀌어요"]},
@@ -3924,6 +3925,10 @@ function renderCostList(m,head){
       <select class="input" id="cb"><option value="">전체 차수</option>${batches.map(b=>`<option ${f.b===b?'selected':''}>${esc(b)}</option>`).join('')}</select>
       <select class="input" id="cs">
         <option value="batch" ${f.sort==='batch'?'selected':''}>최근 차수순</option>
+        <option value="name" ${f.sort==='name'?'selected':''}>이름순</option>
+        <option value="stock" ${f.sort==='stock'?'selected':''}>재고 많은순</option>
+        <option value="stockLow" ${f.sort==='stockLow'?'selected':''}>재고 적은순</option>
+        <option value="date" ${f.sort==='date'?'selected':''}>날짜순 (최신)</option>
         <option value="sales" ${f.sort==='sales'?'selected':''}>30일 판매 많은순</option>
         <option value="rate" ${f.sort==='rate'?'selected':''}>마진율 낮은순</option>
       </select>
@@ -3939,15 +3944,18 @@ function renderCostList(m,head){
     const q=f.q.toLowerCase();
     let rows=BOOK.items.map((it,i)=>({it,i,r:calcItem(it),s:itemStats(it,SM)}))
       .filter(x=>(!q||(x.it.name+' '+x.it.batch).toLowerCase().includes(q))&&(!f.b||x.it.batch===f.b)&&(!f.active||(x.it.opts||[]).length));
-    const order=[...new Set(BOOK.items.map(x=>x.batch))];
+    const order=[...new Set(BOOK.items.map(x=>x.batch))],bd=it=>String((batchOf(it.batch)||{}).date||'');
     if(f.sort==='sales')rows.sort((a,b)=>b.s.q30-a.s.q30);
     else if(f.sort==='rate')rows.sort((a,b)=>(a.r.price?a.r.rate:9)-(b.r.price?b.r.rate:9));
+    else if(f.sort==='name')rows.sort((a,b)=>String(a.it.name).trim().localeCompare(String(b.it.name).trim(),'ko',{numeric:true}));
+    else if(f.sort==='stock'||f.sort==='stockLow')rows.sort((a,b)=>b.s.hasStock-a.s.hasStock||(f.sort==='stock'?b.s.stock-a.s.stock:a.s.stock-b.s.stock));   // 재고 자료 없는 상품은 맨 뒤
+    else if(f.sort==='date')rows.sort((a,b)=>bd(b.it).localeCompare(bd(a.it))||a.i-b.i);
     else rows.sort((a,b)=>order.indexOf(b.it.batch)-order.indexOf(a.it.batch)||a.i-b.i);
     $('clist').innerHTML=rows.length?rows.map(({it,r,s})=>`
       <div class="crow" data-id="${esc(it.id)}">
         ${thumb(it.img||s.img,it.name)}
         <div class="cmain"><div class="cname">${esc(it.name)}</div>
-          <div class="cmeta"><span class="pill">${esc(it.batch||'차수 없음')}</span>
+          <div class="cmeta"><span class="pill">${esc(it.batch||'차수 없음')}${f.sort==='date'&&bd(it)?' · '+esc(bd(it)):''}</span>
           ${(it.opts||[]).length?`<span class="pill ok">옵션 ${it.opts.length}</span>`:''}
           ${s.q30?`<span class="muted">30일 ${wonx(s.q30)}개</span>`:''}
           ${s.hasStock?`<span class="muted">재고 ${wonx(s.stock)}</span>`:''}
