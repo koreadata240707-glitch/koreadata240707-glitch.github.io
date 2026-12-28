@@ -1,6 +1,6 @@
 {
-  "version": "7.5.0.0",
+  "version": "12.1.0.0",
   "exe": "https://koreadata240707-glitch.github.io/app/pc/KD-Dashboard.exe",
-  "sha256": "9B90DA58B66FD69BF57D8674063D7A26102D81768D3A3EB01B9A135E0D1B07F7",
-  "notes": "번호를 7.5로 맞춤 (대시보드 창 1024×800, 좁은 창에서 종 알림이 왼쪽으로 잘리던 것 고침)"
+  "sha256": "4F7B2BE08B32CCBDCD46759FFC912BC3EDF4D4092AA3960222883081B8BE4B86",
+  "notes": "대시보드 창을 가로 1280으로 넓힘 (1024에서는 표가 옆으로 끊김)"
 }
