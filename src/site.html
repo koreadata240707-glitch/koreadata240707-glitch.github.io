@@ -38,16 +38,16 @@ button,input,select{font:inherit}
 
 /* 앱 레이아웃 */
 header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top{max-width:1600px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top{padding:12px 16px;display:flex;align-items:center;gap:12px}
 .top .logo{width:38px;height:38px;margin:0}
 .top h2{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who{font-size:13px;color:var(--sub);white-space:nowrap}
 .btn-ghost{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer}
-nav{max-width:1600px;margin:0 auto;padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav{padding:0 12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{border:0;background:none;padding:10px 12px;font-size:14px;font-weight:600;color:var(--sub);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
 nav button.on{color:var(--brand);border-bottom-color:var(--brand)}
-main{max-width:1600px;margin:0 auto;padding:16px}
+main{padding:16px}
 .banner{border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
 .banner.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
 .banner.info{background:var(--brand-soft);color:#1e40af}
@@ -485,7 +485,7 @@ html.busy,html.busy *{cursor:progress!important}
 .ctcol .ctf{white-space:pre-wrap}
 @media (max-width:900px){.ctgrid{grid-template-columns:1fr}.ctside{position:static}.ctcheck{display:none}.ctrow.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* 상단 큰 구분 */
-.secsw{max-width:1600px;margin:0 auto;padding:4px 12px 6px;display:flex;gap:8px}
+.secsw{padding:4px 12px 6px;display:flex;gap:8px}
 .secsw[hidden]{display:none}
 .secsw button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 18px;font-size:15px;font-weight:700;color:var(--sub);cursor:pointer;white-space:nowrap}
 .secsw button.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -696,8 +696,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='12.0';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='12.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"12.1","d":"2026-12-28","n":["원가·마진 탭에 [같은 상품 묶기]가 생겼어요: 여러 차수로 사 온 상품을 묶으면 먼저 산 차수가 다 팔릴 때까지 그 원가, 그다음부터 다음 차수 원가로 이익을 계산해요 (선입선출)","차수 순서는 ▲▼로 직접 바꿀 수 있고, 아직 도착하지 않은 차수는 표시해 두면 계산에서 빠져요","같은 화면에 분실·반출·재입고 수량을 날짜와 함께 적을 수 있어요: 분실은 원가를 이익에서 빼고, 반출은 수량만 빼고, 재입고는 반출한 수량을 되돌려요","넓은 모니터에서 화면이 양옆 끝까지 넓어져요"]},
 {"v":"12.0","d":"2026-12-28","n":["정산 → 월별 결산이 빈 화면으로 나오던 오류를 고쳤어요 (연도별 결산도 같이)","쿠팡이 재고를 잃어버리거나 망가뜨렸을 때 주는 ‘재고 손실 보상금’을 월별·연도별 결산과 모든 이익에 더해요. 크롬 ‘KD 윙 알림’이 매일 받아 와요"]},
 {"v":"11.9","d":"2026-12-24","n":["원가·마진 탭 정렬에 이름순(가나다)·재고 많은순·재고 적은순·날짜순(차수 날짜 최신)을 넣었어요. 날짜순으로 보면 차수 옆에 날짜도 같이 보여요"]},
 {"v":"11.8","d":"2026-12-24","n":["이익 기준을 하나로 맞췄어요: 홈·매출·상품·정산 모두 ‘쿠팡 정산금 − 원가 − 물류비 − 보관비 등 − 광고비’ (일별·주별·월별을 더하면 서로 같아요)","물류비에 부가세 10%가 빠져 있던 것, 밀크런이 두 번 빠지던 것을 바로잡았어요","홈의 이번 달·지난 달·어제 매출과 월말 예상을 매출 탭과 같은 숫자로 맞췄어요","상품별 매출은 취소·반품을 뺀 금액으로 바꾸고 물류비·보관비 등·광고비·이익 칸을 넣었어요 (상품별로 나눈 추정치)","반품 탭: 취소와 반품을 나눠서 보여주고, 최근 90일 합계를 실제 90일로 맞췄어요"]},
@@ -844,7 +845,18 @@ function stNorm(r){   // 11.5 원본 모양 → 11.6 짧은 모양 (확장 11.6�
     const k=String(y[4]||'')+'|'+ti,o=d[k]=d[k]||[0,0,0,0];o[0]+=N(y[A]);o[1]+=N(y[A+1]);o[2]+=N(y[F]);o[3]++}});
   return {v:2,ids:[...ids],d};
 }
-function stMerge(d,st){
+/* 12.0: 선입선출 원가. fx = ffBuild() 결과 [{opts:{옵션ID:묶음 수}, lots:[{q,u}] (쓰는 순서대로, 도착 전 차수는 뺌), losses:[{d,q,t}]}]
+   묶은 상품은 (판매 − 취소·반품) 개수를 날짜 순으로 세면서 앞 차수부터 원가를 씀. 마지막 차수까지 다 쓰면 마지막 차수 원가로 이어 감.
+   돌려줌: 정산 줄 → 그 줄의 원가(취소·반품은 −), 달 → 분실로 적은 재고 원가 */
+function ffCost(lots,n){if(n<=0)return n*lots[0].u;let c=0;for(let i=0;i<lots.length;i++){const t=i===lots.length-1?n:Math.min(n,lots[i].q);c+=t*lots[i].u;n-=t;if(n<=0)break}return c}
+function ffRun(fx,all){
+  const F={cost:new Map(),lost:{}},by={};(fx||[]).forEach((g,i)=>Object.keys(g.opts).forEach(id=>by[id]=i));
+  const ev=(fx||[]).map(g=>g.losses.map(l=>({d:l.d,o:1,q:l.t==='재입고'?-l.q:l.q,l})));
+  for(const x of all){const i=by[String(x[3])];if(i===undefined||!x[1])continue;ev[i].push({d:x[1],o:0,q:(Number(x[4])||0)*fx[i].opts[String(x[3])],x})}
+  ev.forEach((E,i)=>{let n=0,c=0;E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.o-b.o||b.q-a.q).forEach(e=>{n+=e.q;const t=ffCost(fx[i].lots,n),k=t-c;c=t;
+    if(e.x)F.cost.set(e.x,k);else if(e.l.t==='분실'){const m=e.d.slice(0,7);F.lost[m]=(F.lost[m]||0)+k}})});
+  return F}
+function stMerge(d,st,fx){
   try{
     if(!d||!d.kpi||!st||!Array.isArray(st.reports)||!st.reports.length)return d;
     const N=v=>Number(v)||0,R0=Math.round,k=d.kpi,L0=String(k['정산 반영 마지막 매출인식일']||'');
@@ -864,13 +876,15 @@ function stMerge(d,st){
     const U={},uq={},uc={};(d.optDaily||[]).forEach(o=>{const id=String(o['옵션ID']),q=N(o['판매수량']),c=N(o['원가']);if(q>0&&c>0){uq[id]=(uq[id]||0)+q;uc[id]=(uc[id]||0)+c}});
     (d.products||[]).forEach(p=>{if(N(p['판매수량'])>0&&N(p['원가'])>0)U[String(p['옵션ID'])]=N(p['원가'])/N(p['판매수량'])});
     Object.keys(uq).forEach(id=>{U[id]=uc[id]/uq[id]});
+    const FF=ffRun(fx,all);d.fifoLost=FF.lost;
+    const cx=x=>{const c=FF.cost.get(x);if(c!==undefined)return c;const u=U[String(x[3])];return u===undefined?undefined:u*N(x[4])};   // 12.0: 이 줄의 원가 (묶은 상품은 선입선출)
     // 날짜별로 모으기  (x = [결제일, 매출인식일, 주문ID, 옵션ID, 수량, 판매액, 매출금액, 정산대상액, 수수료])
     const blank=()=>({ord:new Set(),q:0,s:0,c:0,r:0,amt:0,pay:0,cp:0,cn:0,miss:false,opt:{}}),ag={};
-    for(const x of all){const dd=x[1];if(!dd||dd>maxD)continue;const o=ag[dd]=ag[dd]||blank(),q=N(x[4]),id=String(x[3]),u=U[id];
-      const op=o.opt[id]=o.opt[id]||{q:0,s:0,c:0,r:0,a:0,p:0};op.p+=N(x[7]);
-      if(q>0){o.ord.add(String(x[2]));o.q+=q;o.s+=N(x[5]);op.q+=q;op.s+=N(x[5]);if(u!==undefined)o.cp+=u*q}
+    for(const x of all){const dd=x[1];if(!dd||dd>maxD)continue;const o=ag[dd]=ag[dd]||blank(),q=N(x[4]),id=String(x[3]),u=cx(x);
+      const op=o.opt[id]=o.opt[id]||{q:0,s:0,c:0,r:0,a:0,p:0,k:0,nc:false};op.p+=N(x[7]);if(u===undefined)op.nc=true;else op.k+=u;
+      if(q>0){o.ord.add(String(x[2]));o.q+=q;o.s+=N(x[5]);op.q+=q;op.s+=N(x[5]);if(u!==undefined)o.cp+=u}
       else if(q<0){o.amt-=N(x[5]);op.a-=N(x[5]);if(W.has(String(x[2]))){o.r-=q;op.r-=q}else{o.c-=q;op.c-=q}}
-      if(u!==undefined)o.cn+=u*q;else if(q)o.miss=true;
+      if(u!==undefined)o.cn+=u;else if(q)o.miss=true;
       o.pay+=N(x[7])}
     const cover=new Set();Object.values(weeks).forEach(w=>{for(let t=w.a;t<=w.b&&t<=maxD;t=nx(t))cover.add(t)});
     // 1) 날짜별: 매출·판매수량이 사무실 자료와 다르면 리포트로 바꿈. 취소·반품·정산금액은 리포트로
@@ -888,8 +902,8 @@ function stMerge(d,st){
     {
       d.optDaily=(d.optDaily||[]).filter(o=>!cover.has(String(o['날짜'])));
       const known=new Set((d.optNames||[]).map(o=>String(o['옵션ID'])));
-      for(const dd of cover){const o=ag[dd];if(!o)continue;for(const [id,v] of Object.entries(o.opt)){if(!v.q&&!v.c&&!v.r&&!v.p)continue;const u=U[id];
-        d.optDaily.push({'날짜':dd,'옵션ID':Number(id)||id,'판매수량':v.q,'취소수량':v.c,'반품수량':v.r,'매출액':R0(v.s-v.a),'정산금액':R0(v.p),'원가':u!==undefined?R0(u*(v.q-v.c-v.r)):''});
+      for(const dd of cover){const o=ag[dd];if(!o)continue;for(const [id,v] of Object.entries(o.opt)){if(!v.q&&!v.c&&!v.r&&!v.p)continue;
+        d.optDaily.push({'날짜':dd,'옵션ID':Number(id)||id,'판매수량':v.q,'취소수량':v.c,'반품수량':v.r,'매출액':R0(v.s-v.a),'정산금액':R0(v.p),'원가':v.nc?'':R0(v.k)});
         if(!known.has(id)&&names[id]&&Array.isArray(d.optNames)){d.optNames.push({'옵션ID':Number(id)||id,'상품명':names[id].join(' ').trim(),'옵션명':''});known.add(id)}}}
       d.optDaily.sort((a,b)=>String(a['날짜'])<String(b['날짜'])?1:String(a['날짜'])>String(b['날짜'])?-1:0)}
     // 1-2) 바뀐 달의 월 합계 = 그 달 날짜별 합
@@ -915,8 +929,9 @@ function stMerge(d,st){
       const pos=rows.filter(x=>N(x[4])>0),neg=rows.filter(x=>N(x[4])<0),sm=(a,j)=>a.reduce((t,x)=>t+N(x[j]),0);
       const lo=rows.reduce((a,x)=>!a||x[1]<a?x[1]:a,''),hi=rows.reduce((a,x)=>x[1]>a?x[1]:a,'');
       const i=S.findIndex(r=>String(r['정산주기(종료일)'])===end),old=S[i];
-      if(old&&String(old['매출인식(끝)'])>=hi&&R0(N(old['매출금액']))===R0(sm(pos,6))&&N(old['판매수량'])===sm(pos,4))continue;
-      let cost=0,miss=false;rows.forEach(x=>{const u=U[String(x[3])];if(u===undefined)miss=true;else cost+=u*N(x[4])});
+      let cost=0,miss=false;rows.forEach(x=>{const u=cx(x);if(u===undefined)miss=true;else cost+=u});
+      if(old&&String(old['매출인식(끝)'])>=hi&&R0(N(old['매출금액']))===R0(sm(pos,6))&&N(old['판매수량'])===sm(pos,4)){
+        if(rows.some(x=>FF.cost.has(x))){old['원가']=R0(cost);if(!miss)old['정산기준이익']=N(old['정산대상액'])-R0(cost)}continue}
       const pay=R0(sm(rows,7));
       const row={'정산주기(종료일)':end,'매출인식(시작)':lo,'매출인식(끝)':hi,'주문건수':new Set(pos.map(x=>String(x[2]))).size,'판매수량':sm(pos,4),'취소수량':-sm(neg,4),
         '매출금액':R0(sm(pos,6)),'취소금액':-R0(sm(neg,6)),'판매수수료(VAT포함)':R0(sm(rows,8)),'정산대상액':pay,'원가':R0(cost),'정산기준이익':miss?'원가 일부 미입력':pay-R0(cost)};
@@ -980,7 +995,27 @@ function profitAll(d){
   }catch(e){console.warn('profitAll',e)}
   return d;
 }
-function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null),stPullX().catch(()=>call('settlePull',TOKEN).catch(()=>null))]).then(([d,a,st])=>profitAll(stMerge(adMerge(d,a),st)))}
+function getDataX(){return Promise.all([call('getData',TOKEN),call('adPull',TOKEN).catch(()=>null),stPullX().catch(()=>call('settlePull',TOKEN).catch(()=>null)),ffPull()]).then(([d,a,st,fx])=>profitAll(stMerge(adMerge(d,a),st,fx)))}
+/* 12.0: 묶음 + 최신 원가표 → 선입선출 재료. 묶음이 없으면 원가표는 안 받음. 못 받으면 이 브라우저에 있는 지난 것으로 (이익이 갑자기 예전 방식으로 바뀌지 않게) */
+let FIFO=null;
+async function ffPull(){
+  if(!MONEY())return [];
+  let f=null;try{f=await call('fifoGet',TOKEN);swrPut('cd_swr_fifo',f)}catch(e){f=swrGet('cd_swr_fifo')}
+  if(FIFO&&f&&String(f.at||'')<String(FIFO.at||''))f=FIFO;   // 받는 사이에 이 화면에서 새로 저장했으면 새것으로
+  if(!f||!(f.groups||[]).length){FIFO=f;return []}
+  let b=null;try{b=await call('getCostBook',TOKEN);swrPut('cd_swr_cost',b)}catch(e){b=swrGet('cd_swr_cost')||BOOK}
+  if(FIFO&&String(f.at||'')<String(FIFO.at||''))f=FIFO;else FIFO=f;return b?ffBuild(f,b):[];
+}
+function ffByDate(items,B){const D=x=>String(((B.batches||[]).find(b=>b.name===x.batch)||{}).date||'9');return items.slice().sort((a,b)=>D(a)<D(b)?-1:D(a)>D(b)?1:B.items.indexOf(a)-B.items.indexOf(b))}   // 처음 묶을 때의 순서 = 차수 날짜 순
+function ffLots(items,B){   // 받은 순서 그대로. 수량 = 매입 수량 − 파손 (원가에 파손 몫이 이미 나뉘어 들어가 있음)
+  const bat=n=>(B.batches||[]).find(b=>b.name===n)||null;
+  return items.map(it=>{const b=bat(it.batch);return {it,date:String((b&&b.date)||''),q:Math.max(0,cnum(it.qty)-cnum(it.dmg)),u:costCalc(it,b,B.items.filter(x=>x.batch===it.batch)).landed}});
+}
+function ffBuild(f,B){
+  const by={},wait=new Set(f.wait||[]);B.items.forEach(x=>by[x.id]=x);
+  return (f.groups||[]).map(g=>{const its=g.items.map(i=>by[i]).filter(Boolean),opts={};its.forEach(x=>(x.opts||[]).forEach(o=>opts[String(o)]=optN(x,o)));
+    return {id:g.id,opts,lots:ffLots(its.filter(x=>!wait.has(x.batch)),B),losses:(g.losses||[]).slice()}}).filter(g=>g.lots.length);
+}
 function call(fn, ...args){const off=busyOn(fn),p=call0(fn,...args);if(off)p.then(off,off);return p}
 function call0(fn, ...args){
   const done=(r,res,rej)=>{
@@ -3207,6 +3242,7 @@ window.addEventListener('popstate',()=>{
   if(tab==='costs'&&TAB==='costs'&&typeof costGo==='function'&&BOOK){
     let v={view:'list',f:CV.f};
     if(a==='item')v={view:'item',id:b==='new'?null:b,f:CV.f};
+    else if(a==='fifo')v={view:'fifo',f:CV.f};
     else if(a==='batches')v={view:'batches',f:CV.f};
     else if(a==='batch')v={view:'batch',name:b==='new'?null:b,f:CV.f};
     costGo(v,'pop');return;
@@ -3329,7 +3365,7 @@ function fitSalesBox(){const w=document.getElementById('salesTbl');if(!w)return;
   const top=w.getBoundingClientRect().top+scrollY;w.style.maxHeight=Math.max(320,innerHeight-top-24)+'px';}
 addEventListener('resize',()=>fitSalesBox());
 function renderSales(m,head){
-  m.innerHTML=head+`<p class="muted" style="margin-top:-4px"><b>매출계 · 순판매수 = 쿠팡 Wing 판매분석과 같은 숫자</b>(취소·반품을 뺀 값, 오늘은 10분마다) · 주문금액 = 취소 전 금액 · 쿠팡 정산 예정액 = 판매수수료를 뺀, 쿠팡이 정산해 줄 돈<br>취소 = 출고 전 취소 · 반품 = 배송 후 돌아온 것 · 확인 중 = 물류비 리포트(약 1주 늦게 들어옴)가 오면 취소/반품으로 나뉨 · <span class="pill warn">예상</span> 오늘 줄의 주문수·판매수·취소·반품은 Wing 순판매수와 최근 60일 취소·반품 비율로 계산한 예상치(회색), 다음 날 아침 정산 엑셀로 실제 숫자로 바뀜${MONEY()?`<br><b>이익 = 쿠팡 정산 예정액 − 원가 − 물류비 − 보관비 등 + 재고 보상 − 광고비</b>, 재고 보상 = 쿠팡 재고 손실 보상금 (원가는 취소·반품 뺀 수량, 물류비·광고비는 부가세 포함, 보관비 등은 달 합계를 날짜 수로 나눔${DATA.deduct?'':' · <b>보관비 등은 아직 안 들어왔어요</b>'}) · * = 원가 빈 상품이 섞인 날 · 월별 이익은 정산 탭 [월별 결산]과 같고, 예상 줄은 안 들어가요`:''}</p><div class="card"><h3><span>매출 내역</span><span class="hscroll" id="salesMove" hidden><button data-d="-1" title="왼쪽으로">◀</button><button data-d="1" title="오른쪽 칸 보기">오른쪽 ▶</button></span><span class="seg" id="segS"><button data-v="daily" class="on">일별</button><button data-v="monthly">월별</button></span></h3>
+  m.innerHTML=head+`<p class="muted" style="margin-top:-4px"><b>매출계 · 순판매수 = 쿠팡 Wing 판매분석과 같은 숫자</b>(취소·반품을 뺀 값, 오늘은 10분마다) · 주문금액 = 취소 전 금액 · 쿠팡 정산 예정액 = 판매수수료를 뺀, 쿠팡이 정산해 줄 돈<br>취소 = 출고 전 취소 · 반품 = 배송 후 돌아온 것 · 확인 중 = 물류비 리포트(약 1주 늦게 들어옴)가 오면 취소/반품으로 나뉨 · <span class="pill warn">예상</span> 오늘 줄의 주문수·판매수·취소·반품은 Wing 순판매수와 최근 60일 취소·반품 비율로 계산한 예상치(회색), 다음 날 아침 정산 엑셀로 실제 숫자로 바뀜${MONEY()?`<br><b>이익 = 쿠팡 정산 예정액 − 원가 − 물류비 − 보관비 등 + 재고 보상 − 광고비</b>, 재고 보상 = 쿠팡 재고 손실 보상금 − 분실로 적은 재고 원가 (원가는 취소·반품 뺀 수량, 물류비·광고비는 부가세 포함, 보관비 등은 달 합계를 날짜 수로 나눔${DATA.deduct?'':' · <b>보관비 등은 아직 안 들어왔어요</b>'}) · * = 원가 빈 상품이 섞인 날 · 월별 이익은 정산 탭 [월별 결산]과 같고, 예상 줄은 안 들어가요`:''}</p><div class="card"><h3><span>매출 내역</span><span class="hscroll" id="salesMove" hidden><button data-d="-1" title="왼쪽으로">◀</button><button data-d="1" title="오른쪽 칸 보기">오른쪽 ▶</button></span><span class="seg" id="segS"><button data-v="daily" class="on">일별</button><button data-v="monthly">월별</button></span></h3>
   <div class="tbl-wrap" id="salesTbl"></div></div><div id="mcard"></div><div id="lcard"></div>`;
   drawMethod();drawLogi();
   const draw=v=>{const rows=(DATA[v]||[]).map(r=>Object.assign({},r,{'매출계':r['순매출']}));const key=v==='daily'?'날짜':'월';
@@ -3673,7 +3709,7 @@ function mcDed(m,D){let stor=0,oth=0,comp=0;Object.entries((D||DATA).deduct||{})
   Object.entries(f||{}).forEach(([n,v])=>{v=Number(v)||0;if(n==='CfsInventoryCompensation')comp+=v;else if(n==='StorageFee')stor+=v;else if(!MC_DED_SKIP.includes(n))oth+=v})});return {stor,oth,comp,lost:Number(((D||DATA).fifoLost||{})[m])||0}}   // 12.0: comp = 재고 손실 보상금(더함), lost = 분실로 적은 수량의 원가
 function mcSum(cols,label){const k=['sale','can','fee','pay','logi','stor','oth','comp','ad','cost','lost'],o={label,done:cols.every(c=>c.done),total:1};k.forEach(x=>o[x]=cols.reduce((a,c)=>a+c[x],0));return mcFin(o)}
 const MC_LINES=[['매출 (취소 전)',c=>c.sale],['− 취소·반품',c=>-c.can],['− 판매수수료',c=>-c.fee],['± 기타 정산 조정',c=>c.etc],['= 쿠팡 정산금',c=>c.pay,1],
-  ['− 물류비 (입출고·배송)',c=>-c.logi],['− 보관비',c=>-(c.stor||0)],['− 기타 쿠팡 비용 (반품 처리·라벨 등)',c=>-(c.oth||0)],['+ 재고 손실 보상금',c=>c.comp||0],['− 광고비',c=>-c.ad],['− 상품 원가',c=>-c.cost],['= 이익',c=>c.prof,1]];
+  ['− 물류비 (입출고·배송)',c=>-c.logi],['− 보관비',c=>-(c.stor||0)],['− 기타 쿠팡 비용 (반품 처리·라벨 등)',c=>-(c.oth||0)],['+ 재고 손실 보상금',c=>c.comp||0],['− 광고비',c=>-c.ad],['− 상품 원가',c=>-c.cost],['− 분실한 재고 원가',c=>-(c.lost||0)],['= 이익',c=>c.prof,1]];
 function renderMonthClose(el,year){
   const all=mcMonths(),k=DATA.kpi,lastS=String(k['정산 반영 마지막 매출인식일']||''),adLast=String(k['광고 마지막 날짜']||'');
   if(!all.length){el.innerHTML='<div class="card"><p class="muted">정산 자료가 아직 없어요.</p></div>';return}
@@ -3896,12 +3932,14 @@ async function renderCosts(m,head){
     try{BOOK=await call('getCostBook',TOKEN)}catch(e){m.innerHTML=`<div class="banner err">${esc(e.message)}</div>`;return}
   }
   if(CV.view==='item') return renderCostItem(m);
+  if(CV.view==='fifo') return renderFifo(m);
   if(CV.view==='batches') return renderBatches(m);
   if(CV.view==='batch') return renderBatchEdit(m);
   renderCostList(m,head);
 }
 function costHash(v){
   if(v.view==='item')return 'costs/item/'+encodeURIComponent(v.id||'new');
+  if(v.view==='fifo')return 'costs/fifo';
   if(v.view==='batches')return 'costs/batches';
   if(v.view==='batch')return 'costs/batch/'+encodeURIComponent(v.name||'new');
   return 'costs';
@@ -3920,7 +3958,7 @@ function renderCostList(m,head){
   const f=CV.f||{q:'',b:'',sort:'batch',active:true};CV.f=f;
   m.innerHTML=head+`
   <div class="card">
-    <h3><span>원가·마진 계산기</span><span style="display:flex;gap:6px"><button class="btn sec" id="cBatches">차수 관리</button><button class="btn" id="cNew">+ 새 상품</button></span></h3>
+    <h3><span>원가·마진 계산기</span><span style="display:flex;gap:6px"><button class="btn sec" id="cFifo">같은 상품 묶기</button><button class="btn sec" id="cBatches">차수 관리</button><button class="btn" id="cNew">+ 새 상품</button></span></h3>
     <p class="muted" style="margin:-4px 0 12px">상품을 누르면 사입비용 · 입고(밀크런/파레트) · 쿠팡 비용 · 마진 · 광고 시뮬레이션을 한 화면에서 계산해요. 저장하면 대시보드 이익 계산에도 반영돼요.</p>
     <div class="toolbar">
       <input class="input" id="cq" placeholder="상품명 검색" value="${esc(f.q)}" style="flex:1;min-width:160px;max-width:320px">
@@ -3971,7 +4009,7 @@ function renderCostList(m,head){
   ['cq','cb','cs','ca'].forEach(id=>$(id)[id==='cq'?'oninput':'onchange']=draw);
   $('clist').onclick=e=>{const r=e.target.closest('.crow');if(r)costGo({view:'item',id:r.dataset.id,f})};
   $('cNew').onclick=()=>costGo({view:'item',id:null,f});
-  $('cBatches').onclick=()=>costGo({view:'batches',f});
+  $('cBatches').onclick=()=>costGo({view:'batches',f});$('cFifo').onclick=()=>costGo({view:'fifo',f});
 }
 
 /* ── 상세 ── */
@@ -4212,6 +4250,74 @@ async function saveItem(){
     else toast('저장했어요. 대시보드 이익은 다음 자동 업데이트 때 반영돼요');
     costGo({view:'list',f});   // 저장하면 목록으로 돌아감
   }catch(e){toast(e.message);btn.disabled=false;btn.textContent='저장'}
+}
+
+/* ── 같은 상품 묶기 (12.0 선입선출 원가) ── */
+const ffNorm=s=>String(s||'').toLowerCase().replace(/silicon\s*power|실리콘파워|픽샵|pickshop|마코제이/g,'').replace(/\(\d+차\)/g,'').replace(/[^0-9a-z가-힣]/g,'');
+function ffSold(opts){let n=0;(DATA.optDaily||[]).forEach(o=>{const k=opts[String(o['옵션ID'])];if(k)n+=(cnum(o['판매수량'])-cnum(o['취소수량'])-cnum(o['반품수량']))*k});return n}
+let FF_N=0;
+async function ffSave(groups,msg,wait){   // 저장하고 이익을 다시 계산
+  const r=await call('fifoPut',TOKEN,JSON.stringify({at:(FIFO&&FIFO.at)||'',wait:wait||(FIFO&&FIFO.wait)||[],groups}));FIFO=r;swrPut('cd_swr_fifo',r);toast(msg);
+  const n=++FF_N;getDataX().then(d=>{if(n!==FF_N)return;DATA=d;try{store.set('cd_data',JSON.stringify(d))}catch(e){}if(TAB==='costs'&&CV.view==='fifo'&&!CV.edit&&!swrTyping())renderFifo($('main'))}).catch(()=>{});
+}
+async function renderFifo(m){
+  if(!FIFO){m.innerHTML='<div class="loading"><div class="spin"></div>불러오는 중…</div>';
+    try{FIFO=await call('fifoGet',TOKEN)}catch(e){m.innerHTML=`<div class="banner err">${esc(e.message)}</div>`;return}if(TAB!=='costs'||CV.view!=='fifo')return}
+  if(CV.edit)return renderFifoEdit(m);
+  const by={};BOOK.items.forEach(x=>by[x.id]=x);const G=FIFO.groups||[],wait=new Set(FIFO.wait||[]),used=new Set([].concat(...G.map(g=>g.items)));
+  const run=busy=>async(fn)=>{if(busy.on)return;busy.on=true;try{await fn();renderFifo(m)}catch(e){toast(e.message)}busy.on=false},go=run({});
+  const lotTbl=(its,g)=>{const opts={};its.forEach(x=>(x.opts||[]).forEach(o=>opts[String(o)]=optN(x,o)));const L=ffLots(its,BOOK),on=L.filter(l=>!wait.has(l.it.batch)),end=on[on.length-1];
+    const sold=ffSold(opts),lost=((g&&g.losses)||[]).reduce((t,l)=>t+(l.t==='재입고'?-l.q:l.q),0);let left=sold+lost;
+    return `<div class="tbl-wrap"><table><thead><tr><th class="l">차수</th><th class="l">수입 날짜</th><th>수량</th><th>개당 원가</th><th>나간 수량</th><th>남은 수량</th><th class="l">상태</th><th></th></tr></thead><tbody>${L.map((l,i)=>{
+      const w=wait.has(l.it.batch),mv=(g?`<button class="btn-ghost" data-a="up" data-n="${i}" ${i?'':'disabled'} title="먼저 쓰기" style="padding:3px 9px">▲</button> <button class="btn-ghost" data-a="dn" data-n="${i}" ${i<L.length-1?'':'disabled'} title="나중에 쓰기" style="padding:3px 9px">▼</button> `:'')+`<button class="btn-ghost" data-a="wait" data-b="${esc(l.it.batch)}" style="padding:3px 9px">${w?'도착했어요':'아직 도착 전'}</button>`;
+      if(w)return `<tr style="opacity:.6"><td class="l"><b>${esc(l.it.batch)}</b></td><td class="l">${esc(shortDate(l.date))}</td><td>${wonx(l.q)}</td><td>${wonx(Math.round(l.u))}</td><td>-</td><td>-</td><td class="l"><span class="pill warn">도착 전 · 계산 안 함</span></td><td style="white-space:nowrap">${mv}</td></tr>`;
+      const last=l===end,out=Math.max(0,last?left:Math.min(left,l.q));left-=out;const rem=l.q-out;
+      return `<tr><td class="l"><b>${esc(l.it.batch||'차수 없음')}</b></td><td class="l">${l.date?esc(shortDate(l.date)):'<span class="pill warn">날짜 없음</span>'}</td><td>${wonx(l.q)}${cnum(l.it.dmg)?` <span class="muted">(파손 ${wonx(l.it.dmg)} 뺌)</span>`:''}</td><td>${wonx(Math.round(l.u))}</td><td>${wonx(out)}</td><td>${rem<0?`<span class="down">${wonx(-rem)}개 더 팔림</span>`:wonx(rem)}</td><td class="l">${rem<=0?'<span class="pill">다 나감</span>':out>0?'<span class="pill ok">지금 이 원가</span>':'<span class="pill">대기</span>'}</td><td style="white-space:nowrap">${mv}</td></tr>`}).join('')}</tbody></table></div>
+      <p class="muted" style="margin:6px 0 0">판매 ${wonx(sold)}개 (취소·반품 뺌, 옵션 ${Object.keys(opts).length}개 합)${lost?` · 분실·반출 ${wonx(lost)}개`:''}${Object.keys(opts).length?'':' · <span class="pill warn">연결된 쿠팡 옵션 없음</span>'}</p>`};
+  const cand={};BOOK.items.filter(x=>!used.has(x.id)).forEach(x=>{const k=ffNorm(x.name);if(k)(cand[k]=cand[k]||[]).push(x)});
+  const C=Object.values(cand).filter(a=>a.length>1),today=ymd(new Date());
+  m.innerHTML=`<div class="dhead"><button class="btn-ghost" id="dBack">← 목록</button><div class="dtitle" style="flex:1">같은 상품 묶기</div><button class="btn" id="ffNew">+ 직접 묶기</button></div>
+  <div class="card"><p class="muted" style="margin:0">여러 번 나눠 사 온 같은 상품을 묶으면, <b>위에 있는 차수가 다 나갈 때까지 그 원가</b>를 쓰고 그다음부터 다음 차수 원가로 이익을 계산해요. 순서는 ▲▼로 바꾸고, 아직 안 온 차수는 [아직 도착 전]을 누르면 계산에서 빠져요(그 차수 상품 모두). 원가·희망판매가·옵션 연결은 바뀌지 않아요. 묶기를 풀면 예전 방식으로 돌아가요.</p></div>
+  ${G.map((g,i)=>{const its=g.items.map(x=>by[x]).filter(Boolean),gone=g.items.length-its.length;
+    return `<div class="card" data-g="${i}"><h3><span>${esc(g.name)}</span><span style="display:flex;gap:6px"><button class="btn sec" data-a="edit">상품 바꾸기</button><button class="btn sec" data-a="del">묶기 풀기</button></span></h3>
+    ${gone?`<div class="banner info">원가표에서 지워진 상품 ${gone}개는 빼고 계산해요.</div>`:''}${lotTbl(its,g)}
+    <h4 class="lsub">분실·반출·재입고 <span class="muted">분실 = 원가를 이익에서 뺌 · 반출 = 회사로 돌아온 것, 수량만 뺌 · 재입고 = 반출한 것을 다시 넣음, 수량을 되돌림</span></h4>
+    ${(g.losses||[]).map(l=>`<div style="display:flex;gap:10px;align-items:center;padding:4px 0"><span class="pill ${l.t==='분실'?'bad':''}">${esc(l.t)}</span><span>${esc(shortDate(l.d))}</span><b>${wonx(l.q)}개</b><span class="muted">${esc(l.m||'')}</span><button class="btn-ghost" data-a="ldel" data-l="${esc(l.id)}" style="padding:3px 9px">지우기</button></div>`).join('')}
+    <div class="toolbar" style="margin-top:6px"><input class="input" type="date" data-k="d" max="${today}" value="${today}" style="width:150px"><select class="input" data-k="t"><option>분실</option><option>반출</option><option>재입고</option></select>
+      <input class="input" data-k="q" inputmode="numeric" placeholder="수량" style="width:80px"><input class="input" data-k="m" placeholder="메모 (안 적어도 돼요)" maxlength="100" style="flex:1;min-width:130px;max-width:280px"><button class="btn sec" data-a="ladd">추가</button></div></div>`}).join('')||'<div class="card"><div class="empty">아직 묶은 상품이 없어요. 아래 후보에서 고르거나 [+ 직접 묶기]를 누르세요.</div></div>'}
+  ${C.length?`<div class="card"><h3><span>이름이 같은 후보 ${C.length}개 <span class="muted">맞는 것만 묶으세요</span></span></h3>${C.map((a,i)=>`<div data-c="${i}" style="padding:12px 0;border-top:1px solid var(--line)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><b style="flex:1;min-width:200px">${esc(a[0].name.trim())}</b><button class="btn" data-a="take">이대로 묶기</button><button class="btn sec" data-a="pick">골라서 묶기</button></div>${lotTbl(a)}</div>`).join('')}</div>`:''}`;
+  $('dBack').onclick=()=>costGo({view:'list',f:CV.f});
+  const edit=e=>{CV.edit=e;renderFifo(m);window.scrollTo(0,0)};
+  $('ffNew').onclick=()=>edit({i:-1,ids:[]});
+  const gid=()=>'g'+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+  m.onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||CV.view!=='fifo'||CV.edit)return;const a=b.dataset.a,gc=b.closest('[data-g]'),cc=b.closest('[data-c]'),i=gc?+gc.dataset.g:-1,g=G[i];
+    if(a==='take'){const x=C[+cc.dataset.c];go(()=>ffSave(G.concat([{id:gid(),name:x[0].name.trim(),items:ffByDate(x,BOOK).map(y=>y.id),losses:[]}]),'묶었어요. 이익을 다시 계산하는 중이에요'))}
+    else if(a==='wait'){const n=b.dataset.b,w=new Set(wait);w.has(n)?w.delete(n):w.add(n);go(()=>ffSave(G,w.has(n)?n+'는 도착할 때까지 계산에서 빼요':n+'를 계산에 넣었어요',[...w]))}
+    else if(a==='up'||a==='dn'){const L=g.items.filter(x=>by[x]),j=+b.dataset.n,k=j+(a==='up'?-1:1);[L[j],L[k]]=[L[k],L[j]];go(()=>ffSave(G.map((x,q)=>q!==i?x:Object.assign({},x,{items:L})),'순서를 바꿨어요'))}
+    else if(a==='pick')edit({i:-1,ids:C[+cc.dataset.c].map(y=>y.id)});
+    else if(a==='edit')edit({i,ids:g.items.slice()});
+    else if(a==='del'){if(confirm('이 묶음을 풀까요? 적어 둔 분실·반출 수량도 같이 지워져요. (원가는 그대로예요)'))go(()=>ffSave(G.filter((x,j)=>j!==i),'묶기를 풀었어요'))}
+    else if(a==='ldel'){if(confirm('이 줄을 지울까요?'))go(()=>ffSave(G.map((x,j)=>j!==i?x:Object.assign({},x,{losses:x.losses.filter(l=>l.id!==b.dataset.l)})),'지웠어요'))}
+    else if(a==='ladd'){const v=k=>gc.querySelector(`[data-k="${k}"]`).value.trim(),q=cnum(v('q')),d=v('d');
+      if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today)return toast('날짜를 확인해 주세요 (오늘까지)');if(!(q>0)||q%1)return toast('수량을 1 이상 숫자로 적어 주세요');
+      if(v('t')==='재입고'){const s=t=>(g.losses||[]).reduce((n,l)=>n+(l.t===t?l.q:0),0);if(s('재입고')+q>s('반출'))return toast('되돌릴 수 있는 반출 수량은 '+(s('반출')-s('재입고'))+'개예요')}
+      go(()=>ffSave(G.map((x,j)=>j!==i?x:Object.assign({},x,{losses:(x.losses||[]).concat([{id:gid(),d,q,t:v('t'),m:v('m'),by:ME.name}]).sort((p,r)=>p.d<r.d?-1:p.d>r.d?1:0)})),v('t')+' '+q+'개를 적었어요'))}};
+}
+function renderFifoEdit(m){
+  const E=CV.edit,G=FIFO.groups||[],g=G[E.i],other=new Set([].concat(...G.filter((x,j)=>j!==E.i).map(x=>x.items))),sel=new Set(E.ids);
+  m.innerHTML=`<div class="dhead"><button class="btn-ghost" id="dBack">← 묶음 목록</button><div class="dtitle" style="flex:1">${g?'상품 바꾸기':'직접 묶기'}</div><button class="btn" id="ffOk">저장</button></div>
+  <div class="card"><p class="muted" style="margin-top:0">같은 상품의 1차·2차를 모두 고르세요. 순서는 처음엔 차수 날짜대로 놓이고, 묶음 화면에서 ▲▼로 바꿀 수 있어요. 분실·반출만 적을 상품은 하나만 골라도 돼요.</p>
+  <div class="toolbar"><input class="input" id="ffq" placeholder="상품명·차수 검색" style="flex:1;min-width:160px;max-width:320px"><span class="muted" id="ffn"></span></div><div id="fflist"></div></div>`;
+  const draw=()=>{const q=$('ffq').value.trim().toLowerCase();
+    const R=BOOK.items.filter(x=>sel.has(x.id)||!q||(x.name+' '+x.batch).toLowerCase().includes(q)).sort((a,b)=>sel.has(b.id)-sel.has(a.id)||String(a.name).trim().localeCompare(String(b.name).trim(),'ko',{numeric:true}));
+    $('ffn').textContent=sel.size+'개 고름';
+    $('fflist').innerHTML=R.map(x=>`<label style="display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);${other.has(x.id)?'opacity:.5':'cursor:pointer'}"><input type="checkbox" data-id="${esc(x.id)}" ${sel.has(x.id)?'checked':''} ${other.has(x.id)?'disabled':''}><span style="flex:1">${esc(x.name.trim())}${other.has(x.id)?' <span class="muted">(다른 묶음에 있음)</span>':''}</span><span class="pill">${esc(x.batch||'차수 없음')}</span><span class="muted" style="white-space:nowrap">${wonx(x.qty)}개 · ${wonx(Math.round(calcItem(x).landed))}원</span></label>`).join('')||'<div class="empty">맞는 상품이 없어요</div>'};
+  draw();$('ffq').oninput=draw;
+  $('fflist').onchange=e=>{const i=e.target.dataset.id;if(!i)return;e.target.checked?sel.add(i):sel.delete(i);$('ffn').textContent=sel.size+'개 고름'};
+  const back=()=>{CV.edit=null;renderFifo(m);window.scrollTo(0,0)};$('dBack').onclick=back;
+  $('ffOk').onclick=async()=>{if(!sel.size)return toast('상품을 골라 주세요');const b=$('ffOk'),old=g?g.items.filter(x=>sel.has(x)):[],ids=old.concat(ffByDate(BOOK.items.filter(x=>sel.has(x.id)&&!old.includes(x.id)),BOOK).map(x=>x.id));b.disabled=true;
+    const nm=BOOK.items.find(x=>x.id===ids[0]).name.trim(),n=g?Object.assign({},g,{items:ids}):{id:'g'+Date.now().toString(36),name:nm,items:ids,losses:[]};
+    try{await ffSave(g?G.map((x,j)=>j===E.i?n:x):G.concat([n]),'묶었어요. 이익을 다시 계산하는 중이에요');back()}catch(e){toast(e.message);b.disabled=false}};
 }
 
 /* ── 차수 관리 ── */
