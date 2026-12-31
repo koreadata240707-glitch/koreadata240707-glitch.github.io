@@ -456,6 +456,14 @@ html.busy,html.busy *{cursor:progress!important}
 .cs-more{display:inline-block;margin-top:6px;font-size:12.5px;color:var(--brand);cursor:pointer}
 .cs-tip{font-size:13px;color:#334155;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:9px 12px;margin:12px 0}
 .cs-f a.cs-i{font-size:11px;line-height:1;padding:2px 2px;border-radius:5px;color:#475569;text-decoration:none}.cs-slot .cs-f a[data-mv],.cs-slot .cs-f a[data-del]{font-size:11px;padding:0 2px}.cs-f a.cs-i:hover{background:#eff6ff}.cs-slot .cs-f{gap:3px}.cs-slot .cs-f .n{margin-right:3px}.cs-slot .cs-f .s{font-size:11px;margin-right:2px}.cs-f a[data-mv]{color:#64748b}.cs-f .n[data-pv]{cursor:pointer}.cs-f .n[data-pv]:hover{color:var(--brand);text-decoration:underline}.cs-f a.cs-b{font-size:11.5px;font-weight:600;border:1px solid #cbd5e1;border-radius:6px;padding:1px 6px;white-space:nowrap;line-height:1.5}.cs-f a.cs-b:hover{background:#eff6ff}@media(max-width:480px){.cs-f{flex-wrap:wrap;row-gap:3px;padding:6px 0}.cs-f .n{flex:1 1 100%}.cs-f .s{margin-right:auto}}.ctmodal.cspv{z-index:950}.cspv .ctmbar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cspvb{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px}.cspvimg{display:block;max-width:100%;max-height:calc(100vh - 110px);margin:auto;background:#fff;object-fit:contain}.cspvpdf{width:100%;flex:1;min-height:70vh;border:0;background:#fff}.cspvpages{display:flex;flex-direction:column;gap:10px;align-items:center;width:100%}.cspvpages canvas{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.3);max-width:100%}.cspvtxt{background:#fff;width:100%;max-width:1000px;box-sizing:border-box;margin:0;padding:14px;border-radius:8px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}.cspvmsg{background:#fff;border-radius:10px;padding:18px;font-size:14px;line-height:1.7;text-align:center;max-width:520px;margin:auto}.cspvzip{background:#fff;border-radius:10px;padding:12px 14px;width:100%;max-width:760px;box-sizing:border-box;font-size:13px}.cspvzip h4{margin:0 0 6px;font-size:14px}.cspvzip div{display:flex;gap:8px;padding:3px 0;border-bottom:1px dashed #eef2f7}.cspvzip span{flex:1;min-width:0;word-break:break-all}.cspvzip em{color:var(--sub);font-style:normal;white-space:nowrap}.cs-mv{width:auto;max-width:150px;margin:0;padding:3px 4px;font-size:12px}
+.cs-m{display:none}
+@media (max-width:900px){.cs-m{display:block}.cs-pc,.cs-grid.sel>.cs-left,.ctmode.sel{display:none}.cs-back{width:100%;margin:0 0 10px;padding:12px;font-size:15px}
+  .cs-det{display:flex;flex-direction:column}.cs-det>.ctform{order:1;margin-top:14px}.cs-det>.ctlog{order:2}
+  .cs-slot .cs-f{flex-wrap:wrap;gap:6px;padding:8px 0}.cs-slot .cs-f .n{flex:1 1 100%;margin:0;font-size:14px;line-height:1.5;white-space:normal;word-break:break-all}.cs-slot .cs-f .s{margin-right:auto;font-size:12.5px}
+  .cs-slot .cs-f a.cs-i,.cs-slot .cs-f a[data-mv],.cs-slot .cs-f a[data-del]{display:flex;align-items:center;justify-content:center;width:42px;height:40px;padding:0;font-size:17px;background:#f1f5f9;border-radius:8px}
+  .cs-more{padding:8px 0;font-size:14px}
+  .cs-up{margin-top:10px;padding:11px;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-size:14.5px;font-weight:700;text-align:center;cursor:pointer}}
+.ctcard>.ctlab{max-width:100%}
 .cs-howto{margin:0;padding-left:20px;font-size:14px;line-height:1.75;color:#334155}
 @media (max-width:900px){.cs-grid{grid-template-columns:1fr}.cs-left{position:static;max-height:none}.ctrow.cs-info{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.cs-slots{grid-template-columns:1fr}.ctform .ctrow.cs-info{grid-template-columns:1fr}}
@@ -696,8 +704,9 @@ table.hk th.num{min-width:98px}   /* 금액 칸: -10,000,000,000(100억)까지 �
 
 <script>
 // 화면 버전: 화면(src/site.html)을 고쳐 올릴 때마다 0.1씩 올려 주세요 (업데이트 버튼·머리글에 표시)
-const APP_VER='12.1';document.title='한국데이터 매출 대시보드 v'+APP_VER;
+const APP_VER='12.2';document.title='한국데이터 매출 대시보드 v'+APP_VER;
 const APP_NOTES=[   /* 업데이트 내용 (새 버전을 맨 위에 추가) — 업데이트 창과 업데이트 뒤에 보여 줌 */
+{"v":"12.2","d":"2026-12-31","n":["폰에서 사건 자료함을 쓸 수 있어요: 사건을 누르면 목록 대신 그 사건 화면이 바로 열려요. [← 사건 목록]이나 폰의 뒤로가기로 돌아가요","폰에서는 칸마다 [⬆ 파일 올리기] 버튼이 있어요. 사진·파일을 여러 개 골라 한 번에 올릴 수 있어요 (PC는 지금처럼 끌어다 놓기)","폰에서 파일 칸이 사건 정보보다 먼저 보이고, 미리보기·다운로드 버튼이 커졌어요","폰에서 2번 계약서 화면이 옆으로 밀리던 것을 고쳤어요 (요율 버튼이 두 줄로 접혀요)","9. 누적 계약 진행사항 위쪽 요약에 수수료 합계를 넣고, 입금액이 비어 있는 건수를 알려 줘요"]},
 {"v":"12.1","d":"2026-12-28","n":["원가·마진 탭에 [같은 상품 묶기]가 생겼어요: 여러 차수로 사 온 상품을 묶으면 먼저 산 차수가 다 팔릴 때까지 그 원가, 그다음부터 다음 차수 원가로 이익을 계산해요 (선입선출)","차수 순서는 ▲▼로 직접 바꿀 수 있고, 아직 도착하지 않은 차수는 표시해 두면 계산에서 빠져요","같은 화면에 분실·반출·재입고 수량을 날짜와 함께 적을 수 있어요: 분실은 원가를 이익에서 빼고, 반출은 수량만 빼고, 재입고는 반출한 수량을 되돌려요","넓은 모니터에서 화면이 양옆 끝까지 넓어져요"]},
 {"v":"12.0","d":"2026-12-28","n":["정산 → 월별 결산이 빈 화면으로 나오던 오류를 고쳤어요 (연도별 결산도 같이)","쿠팡이 재고를 잃어버리거나 망가뜨렸을 때 주는 ‘재고 손실 보상금’을 월별·연도별 결산과 모든 이익에 더해요. 크롬 ‘KD 윙 알림’이 매일 받아 와요"]},
 {"v":"11.9","d":"2026-12-24","n":["원가·마진 탭 정렬에 이름순(가나다)·재고 많은순·재고 적은순·날짜순(차수 날짜 최신)을 넣었어요. 날짜순으로 보면 차수 옆에 날짜도 같이 보여요"]},
@@ -2599,9 +2608,13 @@ function csLocalSum(k){const F=CS.files||{};let count=0,bytes=0,filled=0;csList(
 async function csLoadFiles(id){csApplyFiles(await call('rsFiles',TOKEN,id))}
 function csApplyFiles(r){const id=r.case.id;if(r.case.removed||CS_GONE.has(id))return;
   CS_CACHE[id]={cur:r.case,files:r.files,folderUrl:r.folderUrl};
-  if(!CS.cur||CS.cur.id===id){CS.cur=r.case;CS.files=r.files;CS.folderUrl=r.folderUrl;CS.loading=false}   // 그 사이 다른 사건을 눌렀으면 화면은 그대로
+  if((!CS.cur&&CS.shut!==id)||(CS.cur&&CS.cur.id===id)){CS.cur=r.case;CS.files=r.files;CS.folderUrl=r.folderUrl;CS.loading=false}   // 그 사이 다른 사건을 눌렀으면 화면은 그대로
   const s={id:r.case.id,name:r.case.name,cname:r.case.cname,date:r.case.date,kind:r.case.kind,updated:r.case.updated,count:r.case.count,bytes:r.case.bytes,filled:r.case.filled,contracts:(r.case.contracts||[]).length,done:!!r.case.done,status:r.case.status||(r.case.done?'종료':'')};
   const i=CS.cases.findIndex(x=>x.id===s.id);if(i>=0)CS.cases[i]=s;else CS.cases.unshift(s);csSave();}
+/* 12.2: 폰 — 사건을 열면 목록을 숨기고 그 사건만 보여 줌. 폰 뒤로가기로도 목록에 돌아오게 주소를 하나 쌓음 */
+const csPhone=()=>matchMedia('(max-width:900px)').matches;
+function csGoIn(){if(!csPhone())return;CS.listY=window.scrollY;if(!(history.state&&history.state.cs))history.pushState({app:1,cs:1},'','#contract/case')}
+function csGoOut(){CS.shut=CS.cur&&CS.cur.id;CS.cur=null;CS.newForm=null;CS.imp=null;CS.loading=false}
 async function csView(m,head){
   if(!ctHere('case'))return;
   if(!CS||!CS.slots)csRestore();   // 기억해 둔 목록으로 바로 그리고, 뒤에서 새 목록을 받아 바뀌었으면 다시 그림
@@ -2614,29 +2627,31 @@ async function csView(m,head){
   const yrs={};CS.cases.forEach(x=>{const y=csYear(x);if(y)yrs[y]=(yrs[y]||0)+1});let yr='';try{yr=localStorage.getItem('cd_cs_year')||''}catch(e){}if(!yrs[yr])yr='';   /* 검색할 땐 연도 상관없이 다 찾음 */
   const list=csSorted(CS.cases.filter(x=>q?[x.name,x.cname,x.id].join(' ').includes(q):(!yr||csYear(x)===yr)));
   const lsTop=(m.querySelector('.cs-left')||{}).scrollTop||0;   /* 다시 그려도 왼쪽 사건 목록 스크롤 위치 그대로 */
-  m.innerHTML=head+`<div class="ctmode"><b>1. 사건 자료함</b> · 사건을 만들면 드라이브 '${esc(CS.rootName)}' 안에 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요 · 파일은 드라이브의 칸 폴더에 직접 넣어요</div>
-  <div class="cs-grid"><div class="card cs-left">
+  const sel=k||CS.imp||CS.newForm?' sel':'';
+  m.innerHTML=head+`<div class="ctmode${sel}"><b>1. 사건 자료함</b> · 사건을 만들면 드라이브 '${esc(CS.rootName)}' 안에 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요 · 사건을 누르면 파일을 보고 올릴 수 있어요</div>
+  <div class="cs-grid${sel}"><div class="card cs-left">
     <input id="csQ" class="fld" placeholder="사건·고객사 검색" value="${esc(q)}" style="margin:0 0 8px">
     <div style="display:flex;gap:6px"><select id="csYear" class="fld cs-sort" style="width:104px;flex:none" title="연도 고르기 (검색하면 모든 연도에서 찾아요)"><option value="">전체 (${CS.cases.length})</option>${Object.keys(yrs).sort().reverse().map(y=>`<option value="${y}"${y===yr?' selected':''}>${y} (${yrs[y]})</option>`).join('')}</select><select id="csSort" class="fld cs-sort">${CS_SORTS.map(([k,l])=>`<option value="${k}"${k===csSortKey()?' selected':''}>${l}</option>`).join('')}</select></div>
     <div class="cs-top3"><button class="btn" id="csNewBtn" title="새 사건 만들기">+ 새 사건</button><button class="btn sec" id="csImpBtn" title="기존 폴더 불러오기">📂 불러오기</button>${CS.rootUrl?`<a class="cs-root" href="${esc(CS.rootUrl)}" target="_blank" rel="noopener" title="${esc(CS.rootName)} 열기 · 공유">📂 열기·공유</a>`:''}</div>
     ${list.map(x=>`<div class="cs-case${k&&k.id===x.id?' on':''}${csSt(x)==='종료'?' dn':''}${csSt(x)==='취소'?' cx':''}" data-cs="${esc(x.id)}"><b>${esc(x.name)}</b><span><em class="cs-dn" style="background:${CS_ST[csSt(x)]}">${csSt(x)}</em>${x.filled||0}/${CS.slots.length}칸 · ${csSize(x.bytes)}</span>
       <div class="cs-bar"><i style="width:${Math.min(100,Math.round((x.filled||0)/CS.slots.length*100))}%"></i></div></div>`).join('')||'<div class="muted" style="font-size:13px;padding:8px 2px">아직 사건이 없어요</div>'}
-  </div><div id="csRight">${k?csDetail(k):CS.imp?csImpView():CS.newForm?csNewForm():`<div class="card"><h3 style="margin:0 0 8px">사건 자료함 쓰는 법</h3>
+  </div><div id="csRight">${sel?'<button type="button" class="btn sec cs-m cs-back" id="csBack">← 사건 목록</button>':''}${k?csDetail(k):CS.imp?csImpView():CS.newForm?csNewForm():`<div class="card"><h3 style="margin:0 0 8px">사건 자료함 쓰는 법</h3>
     <ol class="cs-howto"><li><b>[+ 새 사건]</b>을 누르고 계약서를 고르거나 고객사명만 넣으면 드라이브에 사건 폴더와 칸 ${CS.slots.length}개가 자동으로 생겨요.</li>
       <li>사건을 열고 파일을 <b>알맞은 칸에 끌어다 놓으면</b> 그 칸 폴더로 올라가요. 칸 이름을 누르면 드라이브에서 그 칸 폴더가 열려서 거기에 넣어도 돼요 (넣은 뒤 [↻ 새로고침]).</li>
       <li>잘못 들어간 파일은 ↔ 로 칸을 옮기고, 모아서 받을 땐 [📦 전체 파일 다운로드(zip)]를 눌러요.</li>
       <li><b>다른 구글 계정으로 드라이브 폴더를 열려면</b> 왼쪽 [📂 ${esc(CS.rootName)} 열기 · 공유]에서 그 계정을 <b>편집자</b>로 한 번만 공유하세요. 안에 있는 사건 폴더와 앞으로 만들 사건 폴더까지 모두 열려요.</li></ol></div>`}</div></div>`;
   {const L=m.querySelector('.cs-left');if(L&&lsTop)L.scrollTop=lsTop}
+  if(sel)$('csBack').onclick=()=>{if(CS_BUSY&&CS.imp){toast('폴더를 불러오는 중이에요');return}if(history.state&&history.state.cs){history.back();return}csGoOut();re();window.scrollTo(0,CS.listY||0)};
   $('csYear').onchange=e=>{try{localStorage.setItem('cd_cs_year',e.target.value)}catch(x){}m.querySelector('.cs-left').scrollTop=0;re()};
   $('csSort').onchange=e=>{try{localStorage.setItem('cd_cs_sort',e.target.value)}catch(x){}re()};
   const qi=$('csQ');qi.oninput=()=>{CS.q=qi.value;clearTimeout(csView._t);csView._t=setTimeout(()=>{re();const n=$('csQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
-  $('csNewBtn').onclick=()=>{if(CS_BUSY&&CS.imp)return;CS.cur=null;CS.imp=null;CS.newForm={};re()};
-  $('csImpBtn').onclick=()=>{if(CS_BUSY&&CS.imp)return;CS.cur=null;CS.newForm=null;csImpLoad(re)};
+  $('csNewBtn').onclick=()=>{if(CS_BUSY&&CS.imp)return;csGoIn();CS.cur=null;CS.imp=null;CS.newForm={};re();if(csPhone())window.scrollTo(0,0)};
+  $('csImpBtn').onclick=()=>{if(CS_BUSY&&CS.imp)return;csGoIn();CS.cur=null;CS.newForm=null;csImpLoad(re);if(csPhone())window.scrollTo(0,0)};
   // 누르자마자 그 사건 화면으로 (처음이면 칸마다 '불러오는 중', 전에 열었던 사건이면 기억해 둔 목록) → 서버 답이 오면 다시 그림
-  m.querySelectorAll('[data-cs]').forEach(el=>el.onclick=async()=>{if(CS_BUSY&&CS.imp){toast('폴더를 불러오는 중이에요');return}CS.newForm=null;CS.imp=null;const id=el.dataset.cs,c=CS_CACHE[id];
+  m.querySelectorAll('[data-cs]').forEach(el=>el.onclick=async()=>{if(CS_BUSY&&CS.imp){toast('폴더를 불러오는 중이에요');return}csGoIn();CS.shut=null;CS.newForm=null;CS.imp=null;const id=el.dataset.cs,c=CS_CACHE[id];
     if(c){CS.cur=c.cur;CS.files=c.files;CS.folderUrl=c.folderUrl;CS.loading=false}
     else{CS.cur=Object.assign({},CS.cases.find(x=>x.id===id),{contracts:[],log:[]});CS.files=null;CS.loading=true}
-    re();
+    re();if(csPhone())window.scrollTo(0,0);
     try{const before=c&&JSON.stringify([c.cur,c.files]);await csLoadFiles(id);
       if(CS.cur&&CS.cur.id===id&&CS.loading){CS.loading=false;CS.cur=null;CS.cases=CS.cases.filter(x=>x.id!==id);re();toast('지워진 사건이에요');return}   // 다른 사람이 지운 사건
       if(!CS.cur||CS.cur.id!==id)return;
@@ -2730,7 +2745,7 @@ function csDetail(k){
     <div class="cs-slots" style="margin-top:12px">${CS.slots.map(n=>`<div class="cs-slot"><h4>📁 ${esc(n)} <em class="no">불러오는 중…</em></h4></div>`).join('')}</div></div>`;
   const F=CS.files||{},linked=(k.contracts||[]);
   const cs=csAllContracts(),lab=x=>`${x.id} · ${x.sec==='ind'?(ctCase(x.caseName)||'법인_개인'):(x.cname||'')}`;
-  return `<div class="card"><div class="cs-head"><div><h2>${esc(k.name)}</h2><p>${esc(k.id)} · 자료 ${k.count||0}개 · ${csSize(k.bytes)} · ${k.filled||0}/${CS.slots.length}칸 · 수정 ${esc(k.updated||'')}</p></div>
+  return `<div class="card cs-det"><div class="cs-head"><div><h2>${esc(k.name)}</h2><p>${esc(k.id)} · 자료 ${k.count||0}개 · ${csSize(k.bytes)} · ${k.filled||0}/${CS.slots.length}칸 · 수정 ${esc(k.updated||'')}</p></div>
     <div class="cs-acts"><a class="btn" style="background:#0f766e" href="${esc(CS.folderUrl)}" target="_blank" rel="noopener" title="드라이브에서 이 사건 폴더 열기">📂 드라이브</a><button class="btn" id="csZip" style="background:#1d4ed8" title="전체 파일 다운로드(zip)">📦 전체 받기(zip)</button>
       <button class="btn sec" id="csRefresh">↻ 새로고침</button><button class="btn sec" id="csToRp" title="이 사건으로 결과보고서 만들기">결과보고서 →</button><select id="csSt" class="cs-stsel" style="background-color:${CS_ST[csSt(k)]}" title="사건 상태 · 종료는 1~6번 칸이 다 차야 해요 (7번 신고·기타는 비어 있으면 한 번 더 물어봐요)">${Object.keys(CS_ST).map(s=>`<option value="${s}"${csSt(k)===s?' selected':''}>${s}</option>`).join('')}</select><button class="btn sec" id="csRemove" style="color:#b91c1c">사건 지우기</button></div></div>
     <div class="ctform"><div class="ctrow cs-info"><label class="wide">사건 이름 (드라이브 폴더 이름)<input id="cs_name" value="${esc(k.name||'')}"></label><label>사건일<input id="cs_date" type="date" value="${esc(k.date||'')}"></label><label>고객사명<input id="cs_cname" value="${esc(k.cname||'')}"></label>
@@ -2739,13 +2754,14 @@ function csDetail(k){
       <div class="cs-ct"><b>연결된 계약서</b> ${linked.map(id=>{const x=cs.find(c=>c.id===id);return `<span class="cs-chip" data-open="${esc(id)}">${esc(x?lab(x):id)} <i data-unlink="${esc(id)}">×</i></span>`}).join('')||'<span class="muted">없음</span>'}
         <select id="csLink"><option value="">+ 계약서 연결 (2번·0번)</option>${cs.filter(x=>!linked.includes(x.id)).map(x=>`<option value="${esc(x.id)}">${esc(lab(x))}</option>`).join('')}</select>
         <button class="btn sec" id="csSaveInfo" style="padding:6px 12px">정보 저장</button></div></div>
-    <p class="cs-tip">📂 <b>파일을 칸에 끌어다 놓으면 그 칸 폴더로 바로 올라가요.</b> 칸 이름(📁 … 열기 ↗)을 누르면 드라이브에서 그 칸 폴더가 열려요. 잘못 넣은 파일은 ↔ 로 옮겨요.</p>
+    <p class="cs-tip cs-m">파일 이름을 누르면 미리보기, ⬇ 는 다운로드예요. 올릴 때는 알맞은 칸의 <b>[⬆ 파일 올리기]</b>를 눌러요.</p>
+    <p class="cs-tip cs-pc">📂 <b>파일을 칸에 끌어다 놓으면 그 칸 폴더로 바로 올라가요.</b> 칸 이름(📁 … 열기 ↗)을 누르면 드라이브에서 그 칸 폴더가 열려요. 잘못 넣은 파일은 ↔ 로 옮겨요.</p>
     <div class="cs-slots">${csList(k).map(({key:i,name,fixed})=>{const fs=F[i]||[],sz=fs.reduce((a,x)=>a+(x.size||0),0),open=CS_OPEN[i],show=open?fs:fs.slice(0,3);
       return `<div class="cs-slot${fs.length?'':' empty'}" data-slot="${i}"><h4>${k.slots&&k.slots[i]?`<a class="cs-open" href="https://drive.google.com/drive/folders/${esc(k.slots[i])}" target="_blank" rel="noopener" title="드라이브에서 이 칸 폴더 열기">📁 ${esc(name)} <small>열기 ↗</small></a>`:`📁 ${esc(name)}`} <span class="cs-h4r">${fs.length?`<em class="ok">${fs.length}개 · ${csSize(sz)}</em>`:'<em class="no">비어 있음</em>'}${fixed?'':`<a class="cs-delslot" data-delslot="${i}" data-nm="${esc(name)}" data-n="${fs.length}" title="이 칸(폴더) 지우기">🗑</a>`}</span></h4>
         ${show.map(f=>`<div class="cs-f"><span class="n" data-pv="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="${esc(f.path+f.name)} · 누르면 미리보기">${f.path?`<small>${esc(f.path)}</small>`:''}${esc(f.name)}</span><span class="s">${csSize(f.size)}</span>
           <a class="cs-i" data-pv="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="미리보기">👁️</a><a class="cs-i" data-get="${esc(f.id)}" data-fn="${esc(f.name)}" data-sz="${f.size||0}" title="다운로드">⬇</a><a class="cs-i" data-ren="${esc(f.id)}" data-fn="${esc(f.name)}" title="수정 (이름 바꾸기)">✏️</a><a data-mv="${esc(f.id)}" data-from="${i}" title="다른 칸으로 옮기기">↔</a><a data-del="${esc(f.id)}" data-fn="${esc(f.name)}" title="휴지통으로">×</a></div>`).join('')}
         ${fs.length>3?`<a class="cs-more" data-more="${i}">${open?'접기':`+ ${fs.length-3}개 더 보기`}</a>`:''}
-        </div>`}).join('')}
+        <label class="cs-m cs-up">⬆ 파일 올리기<input type="file" multiple hidden data-up="${i}"></label></div>`}).join('')}
       <div class="cs-slot cs-add"><h4>➕ 칸(폴더) 추가</h4><div class="cs-addf"><input id="csAddName" maxlength="60" placeholder="새 폴더 이름 (예: 추가자료)"><button type="button" class="btn sec" id="csAddBtn">만들기</button></div>
         <small>기본 ${CS.slots.length}칸은 이름을 바꾸거나 지울 수 없어요. 새로 만든 칸만 🗑 로 지울 수 있어요.</small></div></div>
     <div class="ctlog" style="margin-top:12px">${(k.log||[]).slice(-8).reverse().map(l=>`<div>${esc(l.at)} · ${esc(l.by)} · ${esc(l.action)}${l.memo?' — '+esc(l.memo):''}</div>`).join('')}</div></div>`;}
@@ -2773,6 +2789,8 @@ function csBind(m,re){const k=CS.cur;
       if(CS_BUSY){toast('전체 받기가 끝난 뒤에 올려 주세요');return}   // 다른 칸이 올라가는 중이어도 됨
       const list=(await csReadDrop(e.dataTransfer)).filter(x=>!/^(\.|~\$)|^thumbs\.db$|^desktop\.ini$/i.test(x.file.name));
       csUpload(list.map(x=>({file:x.file,slot:i,rel:x.path.split('/').slice(0,-1).join('/')})),re)};});
+  m.querySelectorAll('[data-up]').forEach(u=>u.onchange=()=>{const fs=[...u.files];u.value='';if(!fs.length)return;   // 12.2: 폰은 끌어다 놓기가 안 돼서 버튼으로
+    if(CS_BUSY){toast('전체 받기가 끝난 뒤에 올려 주세요');return}csUpload(fs.map(f=>({file:f,slot:+u.dataset.up,rel:''})),re)});
   const sv=(contracts)=>{const o={name:$('cs_name').value,cname:$('cs_cname').value,date:$('cs_date').value,kind:$('cs_kind').value,memo:$('cs_memo').value,contracts:contracts||k.contracts||[]};   /* 10.3: 화면 먼저, 저장은 뒤에서 */
     const cur=CS.cur,row=CS.cases.find(x=>x.id===k.id),was=cur&&JSON.parse(JSON.stringify(cur)),wasRow=row&&Object.assign({},row);
     if(cur)Object.assign(cur,{name:o.name.trim()||cur.name,cname:o.cname,date:o.date,kind:o.kind,memo:o.memo,contracts:o.contracts});if(row)Object.assign(row,{name:o.name.trim()||row.name,cname:o.cname,date:o.date,kind:o.kind,contracts:o.contracts.length});re();toast('저장했어요');
@@ -2963,7 +2981,9 @@ async function hkView(m,head){
     const vs=T.rows.map(x=>x.cells[i]).filter(v=>String(v).trim());return vs.length>0&&vs.filter(v=>hkNum(v)!==null).length>=vs.length*0.7});
   const sum=C.map((col,i)=>numCol[i]?T.rows.reduce((a,x)=>a+(skip[x.r+':'+col.c]?0:(hkNum(x.cells[i])||0)),0):null);
   const pick=k=>{const i=C.findIndex(c=>hkKey(c.label).includes(k));return i>=0&&sum[i]!=null?{l:C[i].label.replace(/\s+/g,' '),v:sum[i]}:null};
-  const chips=['해커출금액','입금액','법인수익','개인수익'].map(pick).filter(Boolean);
+  const oi=C.findIndex(c=>hkKey(c.label)==='해커출금액'),ii=C.findIndex(c=>hkKey(c.label)==='입금액');   // 12.2: 출금액은 있는데 입금액이 빈 줄 (합친 칸의 아래 줄은 빼고)
+  const noIn=oi<0||ii<0?0:T.rows.filter(x=>hkNum(x.cells[oi])&&!skip[x.r+':'+C[ii].c]&&!String(x.cells[ii]||'').trim()).length;
+  const chips=['해커출금액','수수료','입금액','법인수익','개인수익'].map(pick).filter(Boolean);
   const yellow=i=>/^#?(ffff00|fff2cc|ffe599|fef08a|ffff99)$/i.test(String((T.bg||[])[i]||'').replace('#',''));
   const coI=C.findIndex(c=>hkKey(c.label)==='업체명');
   // 맨 왼쪽 '합치기' 칸: ⤒ 윗줄과 입금 합치기 / ✂ 나누기 (합쳐진 줄의 아래쪽 줄)
@@ -2980,7 +3000,7 @@ async function hkView(m,head){
     <button class="btn sec" id="hkYear">+ 연도 추가</button><span class="hk-year" id="hkYearBox" hidden><input id="hkYearIn" type="number" inputmode="numeric" min="2018" max="${new Date().getFullYear()+1}" placeholder="예: 2023"><button class="btn" id="hkYearGo">만들기</button></span>
     ${T.url?`<a class="btn sec" href="${esc(T.url)}" target="_blank" rel="noopener" style="text-decoration:none">📄 시트에서 열기 ↗</a>`:''}<span class="muted" style="font-size:12px">${T.rows.length}건</span>
     <span class="hk-pan"><button class="btn sec" id="hkLeft" title="표를 왼쪽으로">◀</button><button class="btn sec" id="hkRight" title="표를 오른쪽으로">▶</button><button class="btn sec" id="hkFull">${HK_FULL?'✕ 작게 보기':'⛶ 크게 보기'}</button></span></div>
-  ${chips.length?`<div class="hk-sum">${chips.map(x=>`<div>${esc(x.l)}<b class="${x.v<0?'neg':''}">${hkFmt(x.v)}</b></div>`).join('')}</div>`:''}
+  ${chips.length?`<div class="hk-sum">${chips.map(x=>`<div>${esc(x.l)}<b class="${x.v<0?'neg':''}">${hkFmt(x.v)}</b>${noIn&&hkKey(x.l)==='입금액'?`<small style="color:#b45309">입금액이 빈 ${noIn}건은 빠져 있어요</small>`:''}</div>`).join('')}</div>`:''}
   <div class="hk-wrap"><table class="hk"><tbody><tr class="hk-h">${th}</tr>${tot}${body||`<tr><td colspan="${N+1}" class="muted" style="padding:14px">아직 줄이 없어요. [+ 줄 추가]를 눌러 주세요</td></tr>`}</tbody></table></div>
   <p class="muted" style="font-size:12px;margin:8px 0 0">회색 칸은 시트 수식이 계산해요. 계약서·입금·계산서 칸은 누를 때마다 ㅇ/빈칸이 바뀌어요. 시트에서 직접 고친 내용은 [↻ 새로고침]하면 보여요. 표는 ◀ ▶ 버튼이나 마우스로 끌어서 옆으로 옮길 수 있어요.</p></div>`;
   $('hkSheet').onchange=async e=>{const n=e.target.value;m.querySelector('.hk-wrap').style.opacity=.5;try{await hkLoad(n);re()}catch(err){toast(err.message);re()}};
@@ -3235,6 +3255,9 @@ function navHash(h,mode){
 }
 window.addEventListener('popstate',()=>{
   if(!DATA||!ME)return;
+  if(TAB==='contract'&&CT_MODE==='case'&&CS&&!(history.state&&history.state.cs)&&csPhone()){   // 12.2: 미리보기 → 사건 → 목록 순서로 돌아감
+    const pv=document.querySelector('.cspv');if(pv){$('csPvClose').click();history.pushState({app:1,cs:1},'','#contract/case');return}
+    if((CS.cur||CS.newForm||CS.imp)&&!(CS_BUSY&&CS.imp)){csGoOut();show('contract','pop');setTimeout(()=>window.scrollTo(0,CS.listY||0),0);return}}
   const parts=decodeURIComponent(location.hash.slice(1)).split('/');
   const t=parts[0],a=parts[1],b=parts.slice(2).join('/');
   const ok=[...document.querySelectorAll('nav button')].some(x=>x.dataset.t===t)||t==='contract'||(t==='staff'&&ME.role==='관리자');
